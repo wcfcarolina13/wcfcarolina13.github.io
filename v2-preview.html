@@ -1906,7 +1906,7 @@ h2{
 /* Testimonials */
 .quote-grid{
   display:grid;
-  grid-template-columns:repeat(2, minmax(0, 1fr));
+  grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:18px;
   margin-top:20px;
 }
@@ -1928,9 +1928,9 @@ h2{
 .quote-card:hover{border-color:rgba(255,255,255,.16)}
 .quote-card blockquote{
   margin:0;
-  font-size:15.5px;
+  font-size:14.75px;
   color:var(--ink);
-  line-height:1.58;
+  line-height:1.56;
 }
 .quote-author{
   display:flex;
@@ -1953,6 +1953,11 @@ h2{
   font-family:'Geist Mono',monospace;
   font-size:12px;
   font-weight:600;
+}
+.quote-avatar-star{
+  background:rgba(39,166,68,.16);
+  border-color:rgba(110,231,135,.38);
+  color:var(--pass-fg);
 }
 .quote-name{font-size:14px;font-weight:600}
 .quote-role{font-size:12.5px;color:var(--ink-subtle)}
@@ -2022,6 +2027,9 @@ footer{
   .bridge-track{height:46px}
   .bridge-icon{transform:rotate(90deg)}
   .grid-3{grid-template-columns:1fr}
+}
+@media (max-width: 1020px){
+  .quote-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width: 768px){
   .nav-links{display:none}
@@ -2773,6 +2781,58 @@ footer{
     <div class="quote-grid">
       <article class="quote-card">
         <blockquote>
+          "Bradley was great to work with. Gave us recommendations to improve our onboarding workflow and show us exactly where to use AI and where to keep normal automation or manual work. Would hire again and cannot recommend enough!"
+        </blockquote>
+        <div class="quote-author">
+          <span class="quote-avatar-fallback quote-avatar-star" aria-hidden="true">5★</span>
+          <div>
+            <div class="quote-name">Upwork Client</div>
+            <div class="quote-role">Verified 5.0 ★ Review · AI Automation Workflow</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "He's a powerhouse when it comes to data, and was a huge contributor to our data throughput as an organisation ... In his last months he built an agent workflow that finds data problems, proposes fixes with their sources attached and checks that each one landed."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-hatcher.jpg" alt="Jordan Hatcher" width="36" height="36">
+          <div>
+            <div class="quote-name">Jordan Hatcher</div>
+            <div class="quote-role">CLO/COO and Co-Founder, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "I worked with Bradley at The Grid on the engineering side, and he was always the one who caught what everyone else missed. ... He'd sit with a problem, test it again and again on real cases, and ask the right questions until it actually worked. Later he brought the same care into our AI data work, which made a big difference."
+        </blockquote>
+        <div class="quote-author">
+          <span class="quote-avatar-fallback" aria-hidden="true">OO</span>
+          <div>
+            <div class="quote-name">Oleg Ovsyannikov</div>
+            <div class="quote-role">Software Engineering, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "He turned messy data problems into clear specs and tickets, tested what engineering shipped against real cases, and kept at it until it worked. Reliable, curious, and easy to work with remotely."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-knegtel.jpg" alt="Jonathan Knegtel" width="36" height="36">
+          <div>
+            <div class="quote-name">Jonathan Knegtel</div>
+            <div class="quote-role">CEO and Co-Founder, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
           "Bradley has an incredible capacity to learn new material, synthesize large amounts of information and present it all in clear and easy to understand terms. He is also able to work with multiple stakeholders and manage large projects."
         </blockquote>
         <div class="quote-author">
@@ -2780,6 +2840,19 @@ footer{
           <div>
             <div class="quote-name">Tom Lyons</div>
             <div class="quote-role">Director of Communications and Content, Enterprise Ethereum Alliance</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "Bradley's unique gift of seeing the big picture and interpolating the necessary components for success has been a breath of fresh air."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-buckton.jpg" alt="Ray Buckton" width="36" height="36">
+          <div>
+            <div class="quote-name">Ray Buckton</div>
+            <div class="quote-role">Co-founder, HeavyZen LLC</div>
           </div>
         </div>
       </article>
@@ -2812,13 +2885,13 @@ footer{
 
       <article class="quote-card">
         <blockquote>
-          "Bradley's unique gift of seeing the big picture and interpolating the necessary components for success has been a breath of fresh air."
+          "Bradley helped me achieve viewership and readership on various platforms such as Medium, Quora, LinkedIn, and Instagram. He truly helped me understand how I can expand my brand and reach."
         </blockquote>
         <div class="quote-author">
-          <span class="quote-avatar-fallback" aria-hidden="true">RB</span>
+          <img src="./assets/av-gharte.jpg" alt="Amol Gharte" width="36" height="36">
           <div>
-            <div class="quote-name">Ray Buckton</div>
-            <div class="quote-role">Co-founder, HeavyZen LLC</div>
+            <div class="quote-name">Amol Gharte</div>
+            <div class="quote-role">Owner, Alpha Trades LLC</div>
           </div>
         </div>
       </article>
