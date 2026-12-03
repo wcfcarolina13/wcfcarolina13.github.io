@@ -1,0 +1,3426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bradley Stone | AI Workflows With Written Rules &amp; Human Sign-Off</title>
+<style>
+@font-face{
+  font-family:'Geist';
+  src:url('./assets/Geist-latin.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'Geist';
+  src:url('./assets/Geist-latin-ext.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D1,U+02D8-02E4,U+02EC,U+02EE,U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
+}
+@font-face{
+  font-family:'Geist Mono';
+  src:url('./assets/GeistMono-latin.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'Geist Mono';
+  src:url('./assets/GeistMono-latin-ext.woff2') format('woff2');
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D1,U+02D8-02E4,U+02EC,U+02EE;
+}
+
+:root{
+  --canvas:#0E1117;
+  --surface-1:rgba(21,26,35,.78);
+  --surface-2:rgba(28,34,46,.74);
+  --surface-3:rgba(37,45,61,.80);
+  --well:rgba(11,14,20,.64);
+  --hairline:rgba(255,255,255,.08);
+  --hairline-strong:rgba(255,255,255,.14);
+  --ink:#EEF2F7;
+  --ink-muted:#B6C0CE;
+  --ink-subtle:#8895A7;
+  --cream:#F3EDE3;
+  --cream-ink:#14161A;
+  --kiln:#E05A2B;
+  --kiln-hover:#EF6D3F;
+  --kiln-dim:rgba(224,90,43,.16);
+  --kiln-bd:rgba(224,90,43,.45);
+  --pass:#27A644;
+  --pass-bg:rgba(39,166,68,.15);
+  --pass-bd:rgba(39,166,68,.40);
+  --pass-fg:#6EE787;
+  --warn:#F59E0B;
+  --warn-bg:rgba(245,158,11,.15);
+  --warn-bd:rgba(245,158,11,.42);
+  --warn-fg:#FCD34D;
+  --flag:#F87171;
+  --flag-bg:rgba(248,113,113,.15);
+  --flag-bd:rgba(248,113,113,.42);
+  --flag-fg:#FCA5A5;
+  --sheen:linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,.012) 42%, rgba(255,255,255,0) 100%);
+  --highlight:inset 0 1px 0 rgba(255,255,255,.11);
+  --shadow-soft:0 12px 32px rgba(0,0,0,.28);
+  --shadow-chassis:0 28px 72px rgba(0,0,0,.44), 0 0 0 1px rgba(255,255,255,.04);
+  --ease-butter:cubic-bezier(.22,1,.36,1);
+  --radius-sm:8px;
+  --radius-md:11px;
+  --radius-lg:15px;
+  --radius-xl:22px;
+  --max-w:1180px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;
+  background-color:var(--canvas);
+  background-image:
+    radial-gradient(960px 620px at 8% -6%, rgba(224,90,43,.085) 0%, rgba(224,90,43,0) 62%),
+    radial-gradient(900px 600px at 94% 4%, rgba(116,152,214,.07) 0%, rgba(116,152,214,0) 60%),
+    radial-gradient(1100px 720px at 50% 48%, rgba(28,36,52,.35) 0%, rgba(14,17,23,0) 70%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:16px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+a{color:inherit}
+button,input{font-family:inherit}
+
+.mono{
+  font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+}
+
+.wrap{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* Sticky Top Navigation */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background-color:rgba(14,17,23,.78);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border-bottom:1px solid var(--hairline);
+  box-shadow:var(--highlight), 0 8px 24px rgba(0,0,0,.22);
+}
+.topbar-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  min-width:0;
+}
+.brand-mark{
+  width:28px;
+  height:28px;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
+  color:#FFF9F5;
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:-.02em;
+  flex:0 0 auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 4px 12px rgba(224,90,43,.28);
+}
+.brand-name{
+  font-weight:600;
+  font-size:15px;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+}
+.loc-pill{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--ink-subtle);
+  background:var(--surface-2);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-sm);
+  padding:2px 8px;
+  white-space:nowrap;
+  box-shadow:var(--highlight);
+}
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  font-size:14px;
+  color:var(--ink-muted);
+}
+.nav-links a{
+  text-decoration:none;
+  transition:color .22s var(--ease-butter);
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 16px;
+  min-height:40px;
+  border-radius:var(--radius-md);
+  background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
+  color:#FFF9F5;
+  font-size:13.5px;
+  font-weight:600;
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 6px 20px rgba(224,90,43,.28);
+  transition:background .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+  white-space:nowrap;
+}
+.nav-cta:hover{
+  background:linear-gradient(180deg, #F3794E 0%, #DF5A2B 100%);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(224,90,43,.36);
+}
+
+/* Buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:10px 18px;
+  border-radius:var(--radius-md);
+  font-size:14px;
+  font-weight:600;
+  text-decoration:none;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.btn-primary{
+  background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
+  color:#FFF9F5;
+  border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 6px 20px rgba(224,90,43,.28);
+}
+.btn-primary:hover{
+  background:linear-gradient(180deg, #F3794E 0%, #DF5A2B 100%);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 10px 26px rgba(224,90,43,.36);
+}
+.btn-secondary{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  color:var(--ink);
+  border-color:var(--hairline-strong);
+  box-shadow:var(--highlight), 0 6px 18px rgba(0,0,0,.20);
+}
+.btn-secondary:hover{
+  background-color:var(--surface-3);
+  border-color:rgba(255,255,255,.24);
+  transform:translateY(-1px);
+  box-shadow:var(--highlight), 0 10px 24px rgba(0,0,0,.28);
+}
+.btn-ghost{
+  background:rgba(255,255,255,.02);
+  color:var(--ink-muted);
+  border-color:var(--hairline);
+}
+.btn-ghost:hover{
+  color:var(--ink);
+  border-color:var(--hairline-strong);
+  background:var(--surface-1);
+  transform:translateY(-1px);
+}
+
+/* Hero */
+.hero{
+  padding:56px 0 40px;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.25fr 0.9fr;
+  gap:32px;
+  align-items:center;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.09em;
+  color:var(--ink-muted);
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--hairline);
+  border-radius:999px;
+  padding:5px 13px;
+  margin-bottom:18px;
+  box-shadow:var(--highlight), 0 4px 16px rgba(0,0,0,.18);
+}
+.led{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--pass);
+  box-shadow:0 0 10px rgba(39,166,68,.75);
+  flex:0 0 auto;
+}
+.led-kiln{
+  background:var(--kiln);
+  box-shadow:0 0 10px rgba(224,90,43,.75);
+}
+.led-warn{
+  background:var(--warn);
+  box-shadow:0 0 10px rgba(245,158,11,.65);
+}
+h1{
+  margin:0 0 18px;
+  font-size:clamp(34px,4.8vw,56px);
+  font-weight:600;
+  line-height:1.06;
+  letter-spacing:-.035em;
+}
+.hero-lead{
+  margin:0 0 22px;
+  font-size:17.5px;
+  line-height:1.60;
+  color:var(--ink-muted);
+  max-width:600px;
+}
+.solo-strip{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 15px;
+  border-radius:var(--radius-lg);
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline);
+  box-shadow:var(--highlight), var(--shadow-soft);
+  max-width:540px;
+  margin-bottom:24px;
+}
+.solo-strip img{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1px solid var(--hairline-strong);
+  flex:0 0 auto;
+}
+.solo-strip-text{
+  font-size:14px;
+  color:var(--ink);
+  line-height:1.4;
+}
+.solo-strip-text span{
+  display:block;
+  font-size:12.5px;
+  color:var(--ink-subtle);
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+/* Video Storyboard Card */
+.video-slot{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-xl);
+  padding:18px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+}
+.video-slot-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  letter-spacing:.07em;
+  color:var(--ink-subtle);
+}
+.video-frame{
+  position:relative;
+  background-color:var(--well);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-lg);
+  padding:18px;
+  overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.video-frame-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--hairline);
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  color:var(--ink-muted);
+}
+.sample-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:'Geist Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.07em;
+  padding:3px 9px;
+  border-radius:var(--radius-sm);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink-muted);
+  box-shadow:var(--highlight);
+}
+.mini-checks{
+  display:grid;
+  gap:8px;
+  margin-bottom:14px;
+}
+.mini-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 11px;
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-sm);
+  font-size:12.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.badge{
+  font-family:'Geist Mono',monospace;
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.06em;
+  padding:2px 8px;
+  border-radius:var(--radius-sm);
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+.badge-pass{background:var(--pass-bg);color:var(--pass-fg);border-color:var(--pass-bd)}
+.badge-warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.badge-flag{background:var(--flag-bg);color:var(--flag-fg);border-color:var(--flag-bd)}
+.badge-neutral{background:var(--surface-2);color:var(--ink-muted);border-color:var(--hairline-strong)}
+
+.video-caption{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:12px;
+  font-size:12.5px;
+  color:var(--ink-subtle);
+}
+.play-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:var(--radius-sm);
+  background:var(--kiln-dim);
+  border:1px solid var(--kiln-bd);
+  color:#FFC4AD;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  white-space:nowrap;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  transition:background .22s var(--ease-butter), transform .22s var(--ease-butter);
+}
+.play-pill:hover{background:rgba(224,90,43,.26);transform:translateY(-1px)}
+.script-drawer{
+  margin-top:12px;
+  padding:13px;
+  border-radius:var(--radius-md);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  font-size:12.5px;
+  color:var(--ink-muted);
+  display:none;
+  box-shadow:var(--highlight);
+}
+.script-drawer.open{display:block}
+.script-drawer p{margin:0 0 8px}
+.script-drawer p:last-child{margin:0}
+
+/* Section Headers */
+section{padding:44px 0}
+.section-head{
+  margin-bottom:24px;
+}
+.section-eyebrow{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.09em;
+  color:var(--kiln-hover);
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+h2{
+  margin:0 0 8px;
+  font-size:clamp(26px,3.3vw,36px);
+  font-weight:600;
+  line-height:1.12;
+  letter-spacing:-.03em;
+}
+.section-sub{
+  margin:0;
+  color:var(--ink-muted);
+  max-width:680px;
+  font-size:15.5px;
+}
+
+/* Workbench Chassis */
+.chassis{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-xl);
+  padding:24px;
+  box-shadow:var(--highlight), var(--shadow-chassis);
+}
+.chassis-top{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--hairline);
+  margin-bottom:20px;
+}
+.chassis-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  letter-spacing:.07em;
+  color:var(--ink-muted);
+}
+
+/* Preset Tabs */
+.preset-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.preset-btn{
+  min-height:40px;
+  padding:8px 15px;
+  border-radius:var(--radius-md);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  color:var(--ink-muted);
+  border:1px solid var(--hairline);
+  font-size:13.5px;
+  font-weight:500;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.preset-btn:hover{
+  color:var(--ink);
+  border-color:var(--hairline-strong);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 6px 16px rgba(0,0,0,.20);
+}
+.preset-btn.active{
+  background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
+  color:var(--cream-ink);
+  border-color:rgba(255,255,255,.7);
+  font-weight:600;
+  box-shadow:0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* 1-Line Upfront Prompt */
+.prompt-box{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  margin-bottom:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 24px rgba(0,0,0,.18);
+}
+.prompt-label{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px 12px;
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.06em;
+  color:var(--ink-muted);
+  margin-bottom:10px;
+}
+.prompt-form{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.prompt-input{
+  flex:1 1 320px;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:var(--radius-md);
+  background:var(--well);
+  color:var(--ink);
+  border:1px solid var(--hairline-strong);
+  font-size:15px;
+  outline:none;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.28);
+  transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter), background-color .22s var(--ease-butter);
+}
+.prompt-input:focus{
+  border-color:var(--kiln);
+  background:rgba(11,14,20,.82);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.25), 0 0 0 3px rgba(224,90,43,.24);
+}
+.example-chips{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+.example-chips-label{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  color:var(--ink-subtle);
+}
+.chip-btn{
+  padding:5px 11px;
+  min-height:32px;
+  border-radius:var(--radius-sm);
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  color:var(--ink-muted);
+  font-size:12px;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
+  text-align:left;
+}
+.chip-btn:hover{
+  border-color:var(--kiln-bd);
+  color:var(--ink);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 6px 14px rgba(0,0,0,.20);
+}
+.mode-switch{
+  display:inline-flex;
+  padding:3px;
+  border-radius:var(--radius-md);
+  background:var(--well);
+  border:1px solid var(--hairline-strong);
+  gap:3px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.28);
+}
+.mode-btn{
+  min-height:34px;
+  padding:6px 14px;
+  border-radius:var(--radius-sm);
+  border:none;
+  background:transparent;
+  color:var(--ink-subtle);
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.06em;
+  cursor:pointer;
+  transition:background .22s var(--ease-butter), color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.mode-btn:hover{color:var(--ink)}
+.mode-btn.active{
+  background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
+  color:var(--cream-ink);
+  box-shadow:0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.is-hidden{display:none !important}
+
+/* Causal Triage & Receipt Banner */
+.triage-banner{
+  border-radius:var(--radius-lg);
+  padding:15px 17px;
+  margin-bottom:20px;
+  border:1px solid var(--hairline-strong);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 24px rgba(0,0,0,.18);
+  transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.triage-banner.tone-match{
+  border-color:var(--pass-bd);
+  background:linear-gradient(180deg, rgba(39,166,68,.10) 0%, var(--surface-2) 100%);
+}
+.triage-banner.tone-offtopic{
+  border-color:var(--warn-bd);
+  background:linear-gradient(180deg, rgba(245,158,11,.11) 0%, var(--surface-2) 100%);
+}
+.triage-banner.tone-boundary{
+  border-color:var(--flag-bd);
+  background:linear-gradient(180deg, rgba(248,113,113,.11) 0%, var(--surface-2) 100%);
+}
+.triage-banner.tone-vague{
+  border-color:var(--kiln-bd);
+  background:linear-gradient(180deg, rgba(224,90,43,.11) 0%, var(--surface-2) 100%);
+}
+.triage-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.triage-title{
+  font-size:14.5px;
+  font-weight:600;
+  color:var(--ink);
+}
+.triage-sub{
+  font-size:13.5px;
+  color:var(--ink-muted);
+  margin:0;
+}
+.causal-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.causal-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:var(--radius-sm);
+  background:var(--well);
+  border:1px solid var(--hairline-strong);
+  font-size:12px;
+  color:var(--ink-muted);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.causal-chip strong{color:var(--ink)}
+.causal-arrow{
+  color:var(--kiln-hover);
+  font-family:'Geist Mono',monospace;
+  font-weight:700;
+}
+.triage-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+/* Simple 4-Step Linear Causal Flow */
+.simple-flow-wrap{
+  margin-bottom:20px;
+}
+.simple-flow{
+  display:grid;
+  grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;
+  gap:10px;
+  align-items:stretch;
+}
+.causal-card{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-lg);
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.20);
+  transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.mobile-step-tabs{
+  display:none;
+}
+.mobile-delta-bar{
+  display:none;
+}
+.causal-card.locked{
+  border-color:var(--pass-bd);
+  background:linear-gradient(180deg, rgba(39,166,68,.10) 0%, var(--surface-2) 100%);
+}
+.causal-connector{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:var(--kiln-hover);
+  font-family:'Geist Mono',monospace;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.06em;
+  padding:0 2px;
+}
+.causal-connector-arrow{
+  font-size:15px;
+  line-height:1;
+}
+.simple-chip-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.brick-pill{
+  min-height:34px;
+  padding:5px 11px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--hairline);
+  background-color:var(--well);
+  background-image:var(--sheen);
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.brick-pill:hover{
+  border-color:var(--hairline-strong);
+  color:var(--ink);
+  transform:translateY(-1px);
+}
+.brick-pill.on{
+  background:linear-gradient(180deg, rgba(224,90,43,.24) 0%, rgba(224,90,43,.12) 100%);
+  border-color:var(--kiln-bd);
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(224,90,43,.16);
+}
+.mode-bridge-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--hairline);
+}
+.link-btn{
+  background:none;
+  border:none;
+  padding:4px 0;
+  color:var(--kiln-hover);
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  transition:color .22s var(--ease-butter);
+}
+.link-btn:hover{color:var(--ink)}
+
+/* 5-Stage Brick Rail (Expert) */
+.rail-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.rail-header-label{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.08em;
+  color:var(--ink-subtle);
+}
+.rail-grid{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:12px;
+  margin-bottom:18px;
+}
+.stage-card{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-lg);
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.20);
+  transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.stage-card.locked{
+  border-color:var(--pass-bd);
+  background:linear-gradient(180deg, rgba(39,166,68,.10) 0%, var(--surface-2) 100%);
+}
+.stage-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+.stage-num{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--ink-subtle);
+}
+.stage-title{
+  font-size:14px;
+  font-weight:600;
+  color:var(--ink);
+}
+.brick-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.workflow-brick{
+  width:100%;
+  min-height:38px;
+  padding:7px 11px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--hairline);
+  background-color:var(--well);
+  background-image:var(--sheen);
+  color:var(--ink-muted);
+  font-size:12.5px;
+  font-weight:500;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.workflow-brick:hover{
+  border-color:var(--hairline-strong);
+  color:var(--ink);
+  transform:translateY(-1px);
+}
+.workflow-brick.on{
+  background:linear-gradient(180deg, rgba(224,90,43,.24) 0%, rgba(224,90,43,.12) 100%);
+  border-color:var(--kiln-bd);
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(224,90,43,.16);
+}
+.workflow-brick .state-dot{
+  width:7px;
+  height:7px;
+  border-radius:2px;
+  background:var(--hairline-strong);
+  flex:0 0 auto;
+  transition:background .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.workflow-brick.on .state-dot{
+  background:var(--kiln);
+  box-shadow:0 0 8px rgba(224,90,43,.85);
+}
+
+@keyframes flashBrick{
+  0%{box-shadow:0 0 0 2px var(--kiln), inset 0 1px 0 rgba(255,255,255,.18)}
+  100%{box-shadow:none}
+}
+.flash-brick{
+  animation:flashBrick .85s var(--ease-butter);
+}
+.locked-pill{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:9px 10px;
+  border-radius:var(--radius-sm);
+  background:var(--pass-bg);
+  border:1px solid var(--pass-bd);
+  color:var(--pass-fg);
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.locked-note{
+  font-size:12px;
+  line-height:1.45;
+  color:var(--ink-muted);
+  margin:0;
+}
+.lock-callout{
+  margin-top:4px;
+  padding:9px 11px;
+  border-radius:var(--radius-sm);
+  background:var(--well);
+  border:1px solid var(--pass-bd);
+  font-size:11.5px;
+  color:var(--pass-fg);
+  display:none;
+}
+.lock-callout.open{display:block}
+
+/* Custom Brick Adder & Custom Bricks */
+.custom-adder-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  padding:13px 15px;
+  background:var(--well);
+  border:1px dashed var(--hairline-strong);
+  border-radius:var(--radius-lg);
+  margin-bottom:18px;
+}
+.custom-adder-bar input{
+  flex:1 1 240px;
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:var(--radius-sm);
+  background:var(--surface-1);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink);
+  font-size:13.5px;
+  outline:none;
+  transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.custom-adder-bar input:focus{
+  border-color:var(--kiln);
+  box-shadow:0 0 0 3px rgba(224,90,43,.22);
+}
+.custom-bricks-wrap{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  flex:1 1 100%;
+}
+.custom-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 11px;
+  border-radius:var(--radius-sm);
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  color:var(--warn-fg);
+  font-size:12.5px;
+  font-weight:500;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.custom-chip button{
+  background:none;
+  border:none;
+  color:inherit;
+  cursor:pointer;
+  font-size:15px;
+  line-height:1;
+  padding:0 2px;
+}
+
+/* Add-Ons Tray */
+.addons-tray{
+  padding:15px 17px;
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-lg);
+  margin-bottom:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.addons-title{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.07em;
+  color:var(--ink-subtle);
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.addons-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.addon-btn{
+  min-height:38px;
+  padding:7px 13px;
+  border-radius:var(--radius-sm);
+  background-color:var(--well);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  color:var(--ink-muted);
+  font-size:12.5px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
+}
+.addon-btn:hover{
+  border-color:var(--hairline-strong);
+  color:var(--ink);
+  transform:translateY(-1px);
+}
+.addon-btn.on{
+  background:linear-gradient(180deg, rgba(224,90,43,.22) 0%, var(--surface-3) 100%);
+  border-color:rgba(243,237,227,.55);
+  color:var(--cream);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(0,0,0,.22);
+}
+.addon-btn.included{
+  background:var(--pass-bg);
+  border-color:var(--pass-bd);
+  color:var(--pass-fg);
+  cursor:default;
+}
+
+/* Live Split Console (Input -> Bridge -> Checked Output) */
+.console-split{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 108px minmax(0, 1.25fr);
+  gap:0;
+  align-items:stretch;
+  margin-bottom:20px;
+  transition:opacity .25s var(--ease-butter);
+}
+.console-split.dimmed{
+  opacity:.58;
+}
+.console-pane{
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-lg);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+.pane-raw{
+  background-color:var(--well);
+  background-image:var(--sheen);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(0,0,0,.22);
+}
+.pane-out{
+  background:linear-gradient(180deg, rgba(31,38,52,.84) 0%, rgba(20,25,35,.86) 100%);
+  border-color:rgba(224,90,43,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.26);
+}
+.pane-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--hairline);
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  letter-spacing:.07em;
+  color:var(--ink-subtle);
+}
+.pane-bridge{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  position:relative;
+}
+.bridge-line{
+  width:2px;
+  flex:1;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(224,90,43,.45), rgba(255,255,255,.04));
+}
+.bridge-badge{
+  padding:6px 11px;
+  border-radius:999px;
+  background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
+  color:#FFF9F5;
+  display:grid;
+  place-items:center;
+  font-family:'Geist Mono',monospace;
+  font-weight:700;
+  font-size:10px;
+  letter-spacing:.05em;
+  text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 0 4px rgba(21,26,35,.85), 0 6px 18px rgba(224,90,43,.28);
+}
+.defect-list{
+  display:grid;
+  gap:6px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px dashed var(--hairline);
+}
+.defect-item{
+  font-size:12px;
+  color:var(--warn-fg);
+  display:flex;
+  gap:6px;
+  align-items:baseline;
+}
+.defect-num{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  color:var(--kiln-hover);
+  font-weight:700;
+}
+.payload-drawer{
+  margin-top:14px;
+  padding:13px;
+  border-radius:var(--radius-md);
+  background:var(--well);
+  border:1px solid var(--hairline);
+  display:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.payload-drawer.open{display:block}
+.payload-drawer pre{
+  margin:0;
+  white-space:pre-wrap;
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  color:var(--ink-muted);
+  line-height:1.45;
+}
+.raw-card{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-md);
+  padding:13px;
+  font-size:13px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.raw-card-meta{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  color:var(--ink-subtle);
+  margin-bottom:6px;
+}
+.raw-snippet{
+  margin:0;
+  color:var(--ink-muted);
+  white-space:pre-line;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.raw-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.out-checks{
+  display:grid;
+  gap:8px;
+}
+.out-row{
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr) auto;
+  align-items:start;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:var(--radius-sm);
+  background-color:var(--well);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline);
+  font-size:13px;
+  overflow-wrap:anywhere;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .22s var(--ease-butter), background-color .22s var(--ease-butter);
+}
+.out-row strong{display:block;font-size:13px;color:var(--ink)}
+.out-row span.detail{display:block;font-size:12px;color:var(--ink-muted)}
+.out-rule{
+  font-family:'Geist Mono',monospace;
+  font-size:10.5px;
+  color:var(--ink-subtle);
+  white-space:nowrap;
+}
+.draft-action-box{
+  background-color:var(--well);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-md);
+  padding:13px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.draft-action-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  color:var(--ink-subtle);
+}
+.draft-action-body{
+  margin:0 0 10px;
+  font-size:13px;
+  color:var(--ink-muted);
+  white-space:pre-line;
+}
+.approve-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.mini-btn{
+  min-height:34px;
+  padding:6px 12px;
+  border-radius:var(--radius-sm);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), color .22s var(--ease-butter);
+}
+.mini-btn-approve{
+  background:var(--pass-bg);
+  color:var(--pass-fg);
+  border-color:var(--pass-bd);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mini-btn-approve:hover{background:rgba(39,166,68,.26);transform:translateY(-1px)}
+.mini-btn-flag{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  color:var(--ink-muted);
+  border-color:var(--hairline-strong);
+}
+.mini-btn-flag:hover{color:var(--ink);transform:translateY(-1px)}
+.approve-status{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  color:var(--ink-subtle);
+}
+
+/* Booking & Telemetry Bar */
+.booking-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:17px 19px;
+  border-radius:var(--radius-lg);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 24px rgba(0,0,0,.20);
+}
+.scope-readout{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.scope-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.scope-badge{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.07em;
+  padding:3px 10px;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
+  color:var(--cream-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+.scope-summary{
+  font-size:13px;
+  color:var(--ink-muted);
+}
+.booking-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+/* Cards & Grids for Start / Process / Proof */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:18px;
+}
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:18px;
+}
+.card{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-lg);
+  padding:22px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+  transition:border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.card:hover{
+  border-color:rgba(255,255,255,.16);
+}
+.card-featured{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border-color:var(--kiln-bd);
+}
+.card-featured:hover{
+  border-color:rgba(239,109,63,.65);
+}
+.card h3{
+  margin:0 0 8px;
+  font-size:19px;
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+.card p{
+  margin:0 0 12px;
+  color:var(--ink-muted);
+  font-size:14.5px;
+}
+.card p:last-child{margin:0}
+.card-meta{
+  font-family:'Geist Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.05em;
+  color:var(--kiln-hover);
+  margin-bottom:8px;
+}
+.clean-list{
+  margin:0;
+  padding-left:18px;
+  color:var(--ink-muted);
+  font-size:14.5px;
+}
+.clean-list li{margin-bottom:8px}
+.clean-list li:last-child{margin-bottom:0}
+
+.compat-strip{
+  padding:15px 19px;
+  border-radius:var(--radius-md);
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline);
+  margin-bottom:18px;
+  font-size:14.5px;
+  color:var(--ink-muted);
+  box-shadow:var(--highlight), var(--shadow-soft);
+}
+
+/* Testimonials */
+.quote-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:18px;
+  margin-top:20px;
+}
+.quote-card{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:16px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+  transition:border-color .22s var(--ease-butter);
+}
+.quote-card:hover{border-color:rgba(255,255,255,.16)}
+.quote-card blockquote{
+  margin:0;
+  font-size:14.5px;
+  color:var(--ink);
+  line-height:1.58;
+}
+.quote-author{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.quote-author img, .quote-avatar-fallback{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1px solid var(--hairline-strong);
+  flex:0 0 auto;
+}
+.quote-avatar-fallback{
+  background:var(--surface-3);
+  color:var(--ink);
+  display:grid;
+  place-items:center;
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+}
+.quote-name{font-size:13.5px;font-weight:600}
+.quote-role{font-size:12px;color:var(--ink-subtle)}
+
+/* Footer CTA */
+.footer-cta{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid var(--hairline-strong);
+  border-radius:var(--radius-xl);
+  padding:32px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+}
+.footer-cta h2{margin-bottom:8px}
+.footer-cta p{margin:0;color:var(--ink-muted);max-width:560px}
+.footer-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+footer{
+  padding:28px 0 48px;
+  color:var(--ink-subtle);
+  font-size:13px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+  border-top:1px solid var(--hairline);
+  margin-top:44px;
+}
+
+/* Responsive */
+@media (max-width: 1024px){
+  .hero-grid{grid-template-columns:1fr}
+  .rail-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .simple-flow{grid-template-columns:1fr}
+  .causal-connector{flex-direction:row;padding:2px 0}
+  .causal-connector-arrow{transform:rotate(90deg)}
+  .console-split{grid-template-columns:1fr;gap:12px}
+  .pane-bridge{flex-direction:row;padding:4px 0}
+  .bridge-line{height:2px;width:auto}
+  .grid-3{grid-template-columns:1fr}
+}
+@media (max-width: 768px){
+  .nav-links{display:none}
+  .grid-2, .quote-grid, .rail-grid{grid-template-columns:1fr}
+  .chassis{padding:16px}
+  .topbar-inner{padding:10px 16px}
+  .wrap{padding:0 16px}
+  .loc-pill{display:none}
+  .mobile-step-tabs{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:6px;
+    margin-bottom:10px;
+  }
+  .mobile-step-tab{
+    min-height:38px;
+    padding:6px 6px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--hairline);
+    background-color:var(--well);
+    background-image:var(--sheen);
+    color:var(--ink-muted);
+    font-family:'Geist Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+    text-align:center;
+    transition:background .22s var(--ease-butter), color .22s var(--ease-butter), border-color .22s var(--ease-butter);
+  }
+  .mobile-step-tab.active{
+    background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
+    color:var(--cream-ink);
+    border-color:rgba(255,255,255,.7);
+    box-shadow:0 4px 12px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .simple-flow .causal-connector{display:none}
+  .simple-flow .causal-card{display:none}
+  .simple-flow .causal-card.mobile-active{display:flex}
+  .mobile-delta-bar{
+    display:block;
+    margin-top:10px;
+    padding:8px 11px;
+    border-radius:var(--radius-sm);
+    background:var(--well);
+    border:1px solid var(--hairline);
+    font-family:'Geist Mono',monospace;
+    font-size:11.5px;
+    color:var(--pass-fg);
+  }
+  .pane-out{order:-1}
+  .pane-bridge{order:0}
+  .pane-raw{order:1}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    transition:none !important;
+    animation:none !important;
+  }
+  .nav-cta:hover, .btn:hover, .preset-btn:hover, .chip-btn:hover, .brick-pill:hover, .workflow-brick:hover, .addon-btn:hover, .play-pill:hover, .mini-btn-approve:hover, .mini-btn-flag:hover{
+    transform:none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-group" href="#">
+      <span class="brand-mark">b</span>
+      <span class="brand-name">Bradley Stone</span>
+      <span class="loc-pill">CHARLOTTE, NC</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#workbench">Workbench</a>
+      <a href="#start">Start Free</a>
+      <a href="#process">How It Works</a>
+      <a href="#proof">Track Record</a>
+    </nav>
+    <a class="nav-cta" id="nav-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Discovery Call</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Section 1: Hero -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="led"></span>
+          <span>AI WORKFLOWS WITH WRITTEN RULES AND HUMAN SIGN-OFF</span>
+        </div>
+        <h1>AI workflows your team can actually check.</h1>
+        <p class="hero-lead">
+          AI tools fail teams when one confident mistake sends everyone back to checking PDFs by hand. I set up pre-check workflows that run against your own checklist, flag missing items and mismatches with citations, and hold every action for your team's sign-off.
+        </p>
+        <div class="solo-strip">
+          <img src="./assets/bradley.webp" alt="Bradley Stone" width="42" height="42">
+          <div class="solo-strip-text">
+            You work with me directly. I'm one person, with no hand-offs.
+            <span>Fixed-scope workflows · Runs inside your own accounts · Kill switch included</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="hero-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Discovery Call</a>
+          <a class="btn btn-secondary" href="#workbench">Build Your Workflow Below</a>
+          <a class="btn btn-ghost" href="#start">Try the Free 3-File Test</a>
+        </div>
+      </div>
+
+      <!-- 75s Walkthrough Slot -->
+      <aside class="video-slot" aria-label="Workflow walkthrough">
+        <div class="video-slot-head">
+          <span>75-SECOND WALKTHROUGH</span>
+          <span class="sample-tag">LIVE WORKFLOW VIEW</span>
+        </div>
+        <div class="video-frame">
+          <div class="video-frame-top">
+            <span>WHAT A FINISHED CHECK LOOKS LIKE</span>
+            <span style="color:var(--pass-fg)">● HELD FOR APPROVAL</span>
+          </div>
+          <div class="mini-checks">
+            <div class="mini-row">
+              <span>Site photo serial # check</span>
+              <span class="badge badge-pass">PASS · R-01</span>
+            </div>
+            <div class="mini-row">
+              <span>Missing owner ID or form check</span>
+              <span class="badge badge-flag">FLAG · R-04</span>
+            </div>
+            <div class="mini-row">
+              <span>Line-item pricing or name match</span>
+              <span class="badge badge-warn">CHECK · R-07</span>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-subtle);line-height:1.45">
+            Drafted quote or follow-up waits for one click from your team. Test your own workflow below.
+          </div>
+        </div>
+        <div class="video-caption">
+          <span>75-second screen walkthrough</span>
+          <button type="button" class="play-pill" id="toggle-script-btn" aria-expanded="false">▶ Read 75s Script</button>
+        </div>
+        <div class="script-drawer" id="script-drawer">
+          <p><strong>[0:00–0:15]</strong> Most teams test AI on a messy document queue, hit one confident mistake, and go right back to checking every PDF by hand. The issue isn't the model. Nobody wrote down the rules and checks first.</p>
+          <p><strong>[0:15–0:45]</strong> When a packet or invoice comes in, the check reads it against your checklist before a reviewer opens a single file, flagging gaps with each rule cited and holding the drafted email for sign-off.</p>
+          <p><strong>[0:45–1:15]</strong> Your tools stay untouched, and everything runs in your own accounts. Send three old redacted files and your checklist, and I'll run them free so you see the output on your own rules in 15 minutes.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Dynamic Workflow Workbench -->
+  <section id="workbench">
+    <div class="section-head">
+      <div class="section-eyebrow">Interactive Workflow Configurator</div>
+      <h2>Tell it your bottleneck, or swap the bricks yourself.</h2>
+      <p class="section-sub">
+        Every workflow runs on the same five-brick engine. Type what eats your week or pick an industry preset, then watch why each step changes.
+      </p>
+    </div>
+
+    <div class="chassis">
+      <div class="chassis-top">
+        <div class="chassis-title">
+          <span class="led led-kiln"></span>
+          <span id="chassis-engine-label">STONEWORK WORKBENCH · HOW YOUR WORKFLOW RUNS</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            <div class="mode-switch" role="tablist" aria-label="Workbench detail mode">
+              <button type="button" class="mode-btn active" id="mode-simple-btn" data-mode="simple" role="tab" aria-selected="true">SIMPLE</button>
+              <button type="button" class="mode-btn" id="mode-expert-btn" data-mode="expert" role="tab" aria-selected="false">EXPERT</button>
+            </div>
+          </div>
+          <span class="mono" style="font-size:10.5px;color:var(--ink-subtle)">Simple: 4-step flow · Expert: rulebook, custom bricks &amp; booking brief</span>
+        </div>
+      </div>
+
+      <!-- 1-Click Vertical Presets -->
+      <div class="preset-row" role="tablist" aria-label="Industry presets">
+        <button type="button" class="preset-btn active" data-preset="trades">Home Trades</button>
+        <button type="button" class="preset-btn" data-preset="fintech">Fintech KYB</button>
+        <button type="button" class="preset-btn" data-preset="freight">Freight / 3PL</button>
+        <button type="button" class="preset-btn" data-preset="staffing">Staffing</button>
+        <button type="button" class="preset-btn" data-preset="accounting">Accounting</button>
+        <button type="button" class="preset-btn" data-preset="custom">Custom</button>
+      </div>
+
+      <!-- Upfront 1-Line Bottleneck Input -->
+      <div class="prompt-box">
+        <div class="prompt-label">
+          <span>DESCRIBE YOUR WEEKLY PAPERWORK OR DATA QUEUE</span>
+          <span style="color:var(--ink-subtle)">INSTANT WORKFLOW MAP</span>
+        </div>
+        <form class="prompt-form" id="bottleneck-form">
+          <input
+            type="text"
+            id="bottleneck-input"
+            class="prompt-input"
+            maxlength="180"
+            placeholder="e.g. Techs text job photos and the office retypes them into Jobber..."
+            aria-label="What weekly paperwork or data queue eats your team's time?"
+          >
+          <button type="submit" class="btn btn-primary" id="snap-bricks-btn">Show My Workflow</button>
+          <button type="button" class="btn btn-ghost is-hidden" id="reset-prompt-btn">Reset</button>
+        </form>
+        <div class="example-chips">
+          <span class="example-chips-label">Try one:</span>
+          <button type="button" class="chip-btn" data-example="Techs text job photos and the office retypes them into Jobber and chases missing invoices">Techs text job photos → Jobber</button>
+          <button type="button" class="chip-btn" data-example="Merchant KYB packets with missing owner IDs and bank letter mismatches">Merchant KYB packets</button>
+          <button type="button" class="chip-btn" data-example="Carrier rate confirmations and BOLs keyed by hand into our TMS">Freight rate cons → TMS</button>
+          <button type="button" class="chip-btn" data-example="Client tax receipts and duplicate invoices scattered across Gmail">Tax receipts across Gmail</button>
+        </div>
+      </div>
+
+      <!-- Honest Triage & Causal Receipt Banner -->
+      <div class="triage-banner tone-match" id="triage-banner" aria-live="polite">
+        <div class="triage-head">
+          <span class="triage-title" id="triage-title">Active workflow: Home Trades</span>
+          <span class="badge badge-pass" id="triage-badge">LIVE FLOW</span>
+        </div>
+        <p class="triage-sub" id="triage-sub"></p>
+        <div class="causal-chips" id="causal-chips"></div>
+        <div class="triage-actions is-hidden" id="triage-actions"></div>
+      </div>
+
+      <!-- SIMPLE MODE: 4-Step Linear Causal Chain -->
+      <div class="simple-flow-wrap" id="simple-flow-wrap">
+        <div class="rail-header">
+          <span class="rail-header-label">SIMPLE VIEW · THIS HAPPENS, THEREFORE THIS HAPPENS</span>
+          <span class="rail-header-label" id="simple-brick-count">0 STEPS ACTIVE</span>
+        </div>
+        <div class="mobile-step-tabs" id="mobile-step-tabs">
+          <button type="button" class="mobile-step-tab active" data-step="0">01 Arrives</button>
+          <button type="button" class="mobile-step-tab" data-step="1">02 Checks</button>
+          <button type="button" class="mobile-step-tab" data-step="2">03 Draft</button>
+          <button type="button" class="mobile-step-tab" data-step="3">04 Approve</button>
+        </div>
+        <div class="simple-flow">
+          <div class="causal-card mobile-active" id="simple-card-ingest" data-step="0">
+            <span class="stage-num">01 / WHEN THIS ARRIVES</span>
+            <div class="stage-title">Messy Input</div>
+            <div class="simple-chip-grid" id="simple-ingest-chips"></div>
+          </div>
+          <div class="causal-connector" aria-hidden="true">
+            <span class="causal-connector-arrow">➔</span>
+            <span>THEREFORE</span>
+          </div>
+          <div class="causal-card" id="simple-card-checks" data-step="1">
+            <span class="stage-num">02 / THEREFORE CHECK</span>
+            <div class="stage-title">Catch These Gaps</div>
+            <div class="simple-chip-grid" id="simple-check-chips"></div>
+            <div class="custom-bricks-wrap" id="simple-custom-wrap"></div>
+          </div>
+          <div class="causal-connector" aria-hidden="true">
+            <span class="causal-connector-arrow">➔</span>
+            <span>THEREFORE</span>
+          </div>
+          <div class="causal-card" id="simple-card-outputs" data-step="2">
+            <span class="stage-num">03 / THEREFORE DRAFT</span>
+            <div class="stage-title">Ready in Your Tools</div>
+            <div class="simple-chip-grid" id="simple-output-chips"></div>
+          </div>
+          <div class="causal-connector" aria-hidden="true">
+            <span class="causal-connector-arrow">➔</span>
+            <span>SO</span>
+          </div>
+          <div class="causal-card locked" id="simple-card-approve" data-step="3">
+            <span class="stage-num" style="color:var(--pass-fg)">04 / YOU APPROVE</span>
+            <div class="stage-title">Human Sign-Off</div>
+            <button type="button" class="locked-pill" id="simple-lock-btn" aria-expanded="false">
+              <span>🔒 LOCKED ON · OWNER APPROVES</span>
+            </button>
+            <p class="locked-note">Nothing sends or saves until a named person clicks Approve.</p>
+          </div>
+        </div>
+        <div class="mobile-delta-bar" id="mobile-delta-bar"></div>
+        <div class="mode-bridge-row">
+          <span style="font-size:13px;color:var(--ink-subtle)">Want to add custom rules, choose handoff add-ons, or view the booking brief?</span>
+          <button type="button" class="link-btn" id="switch-to-expert-btn">Switch to Expert View →</button>
+        </div>
+      </div>
+
+      <!-- EXPERT MODE: Full 5-Stage Brick Matrix + Custom Bricks + Add-Ons -->
+      <div class="is-hidden" id="expert-controls">
+        <div class="rail-header">
+          <span class="rail-header-label">EXPERT VIEW · CLICK ANY BRICK TO ADD, REMOVE, OR SWAP</span>
+          <span class="rail-header-label" id="active-brick-count">0 BRICKS ACTIVE</span>
+        </div>
+
+        <div class="rail-grid">
+          <!-- Slot 01 -->
+          <div class="stage-card">
+            <div class="stage-head">
+              <span class="stage-num">01 / INGEST</span>
+            </div>
+            <div class="stage-title">Messy Inputs</div>
+            <div class="brick-list" id="bricks-ingest">
+              <button type="button" class="workflow-brick" data-group="ingest" data-id="pdf"><span>PDF Packets</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="ingest" data-id="email"><span>Inbox / Email</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="ingest" data-id="photos"><span>Field Photos &amp; Notes</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="ingest" data-id="forms"><span>Forms / Spreadsheets</span><span class="state-dot"></span></button>
+            </div>
+          </div>
+
+          <!-- Slot 02 -->
+          <div class="stage-card">
+            <div class="stage-head">
+              <span class="stage-num">02 / RULEBOOK</span>
+            </div>
+            <div class="stage-title">Written Rules</div>
+            <div class="brick-list" id="bricks-rulebook">
+              <button type="button" class="workflow-brick" data-group="rulebook" data-id="checklist"><span>Existing Checklist / SOP</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="rulebook" data-id="pricing"><span>Pricing or Approval Rules</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="rulebook" data-id="exceptions"><span>Exception Log</span><span class="state-dot"></span></button>
+            </div>
+          </div>
+
+          <!-- Slot 03 -->
+          <div class="stage-card">
+            <div class="stage-head">
+              <span class="stage-num">03 / CHECK &amp; FLAG</span>
+            </div>
+            <div class="stage-title">Verification</div>
+            <div class="brick-list" id="bricks-checks">
+              <button type="button" class="workflow-brick" data-group="checks" data-id="missing"><span>Missing Items</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="checks" data-id="mismatch"><span>Rule Mismatches</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="checks" data-id="citations"><span>Rule Citations</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="checks" data-id="duplicates"><span>Duplicate Catch</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="checks" data-id="escalate"><span>Escalation Flag</span><span class="state-dot"></span></button>
+            </div>
+          </div>
+
+          <!-- Slot 04 -->
+          <div class="stage-card">
+            <div class="stage-head">
+              <span class="stage-num">04 / DRAFT OUTPUT</span>
+            </div>
+            <div class="stage-title">Next Action</div>
+            <div class="brick-list" id="bricks-outputs">
+              <button type="button" class="workflow-brick" data-group="outputs" data-id="followup"><span>Follow-Up Email Draft</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="outputs" data-id="system"><span>Job / Billing Tool Entry</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="outputs" data-id="sheet"><span>Clean Review Sheet</span><span class="state-dot"></span></button>
+              <button type="button" class="workflow-brick" data-group="outputs" data-id="ticket"><span>Action Ticket</span><span class="state-dot"></span></button>
+            </div>
+          </div>
+
+          <!-- Slot 05: Locked Human Sign-Off -->
+          <div class="stage-card locked">
+            <div class="stage-head">
+              <span class="stage-num" style="color:var(--pass-fg)">05 / SIGN-OFF</span>
+            </div>
+            <div class="stage-title">Human Approval</div>
+            <button type="button" class="locked-pill" id="signoff-lock-btn" aria-expanded="false">
+              <span>🔒 REQUIRED · OWNER APPROVES</span>
+            </button>
+            <p class="locked-note">
+              Every action waits for a named person on your team. Weekly flag reviews keep your rulebook current.
+            </p>
+            <div class="lock-callout" id="lock-callout">
+              Locked ON by design: AI prepares and flags against your rules; your named reviewer makes the final call.
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Custom Brick Adder -->
+        <div class="custom-adder-bar">
+          <span class="mono" style="font-size:11.5px;color:var(--ink-muted)">CUSTOM BRICK:</span>
+          <input type="text" id="custom-brick-input" maxlength="80" placeholder="+ Add your own check or step (e.g. Verify state license #)">
+          <button type="button" class="btn btn-secondary" id="add-brick-btn" style="min-height:40px;padding:8px 14px">Add Brick</button>
+          <span class="mono" id="custom-brick-hint" style="font-size:11px;color:var(--ink-subtle)"></span>
+          <div class="custom-bricks-wrap" id="custom-bricks-wrap"></div>
+        </div>
+
+        <!-- Optional Enablement Add-Ons -->
+        <div class="addons-tray">
+          <div class="addons-title">
+            <span>OPTIONAL HANDOFF &amp; ENABLEMENT BRICKS (FIXED-SCOPE ADD-ONS)</span>
+            <span>NO BUNDLED FLUFF — PICK ONLY WHAT YOUR TEAM NEEDS</span>
+          </div>
+          <div class="addons-list">
+            <span class="addon-btn included">✓ Kill Switch &amp; Manual Fallback (Included)</span>
+            <button type="button" class="addon-btn" data-addon="walkthrough">Recorded Walkthrough</button>
+            <button type="button" class="addon-btn" data-addon="handoff">Live Handoff Session</button>
+            <button type="button" class="addon-btn" data-addon="guides">Per-Role Guides</button>
+            <button type="button" class="addon-btn" data-addon="checkin">30-Day Check-In</button>
+            <button type="button" class="addon-btn" data-addon="maintenance">Maintenance &amp; Review</button>
+          </div>
+        </div>
+
+        <div class="mode-bridge-row" style="margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--hairline)">
+          <span style="font-size:13px;color:var(--ink-subtle)">Done customizing? Collapse back to the 4-step view at any time.</span>
+          <button type="button" class="link-btn" id="switch-to-simple-btn">← Back to Simple View</button>
+        </div>
+      </div>
+
+      <!-- Live Split Console Preview -->
+      <div class="console-split" id="console-split">
+        <div class="console-pane pane-raw">
+          <div class="pane-header">
+            <span id="raw-pane-heading">WHAT CAME IN</span>
+            <span id="raw-source-label">INCOMING QUEUE</span>
+          </div>
+          <div class="raw-card">
+            <div class="raw-card-meta" id="raw-meta"></div>
+            <p class="raw-snippet" id="raw-body"></p>
+            <div class="defect-list" id="raw-defects"></div>
+            <div class="raw-tags" id="raw-tags"></div>
+          </div>
+        </div>
+
+        <div class="pane-bridge" aria-hidden="true">
+          <div class="bridge-line"></div>
+          <div class="bridge-badge" id="bridge-badge">THEREFORE ➔</div>
+          <div class="bridge-line"></div>
+        </div>
+
+        <div class="console-pane pane-out">
+          <div class="pane-header">
+            <span style="color:var(--ink)" id="out-pane-heading">WHAT'S FLAGGED &amp; READY</span>
+            <span class="badge badge-pass" id="output-mode-badge">READY FOR REVIEW</span>
+          </div>
+          <div class="out-checks" id="out-checks"></div>
+          <div class="draft-action-box" id="draft-action-box">
+            <div class="draft-action-head">
+              <span id="draft-action-title">DRAFTED NEXT ACTION (HELD FOR APPROVAL)</span>
+              <span id="draft-target-tool" style="color:var(--kiln-hover)"></span>
+            </div>
+            <p class="draft-action-body" id="draft-action-body"></p>
+            <div class="approve-bar">
+              <button type="button" class="mini-btn mini-btn-approve" id="preview-approve-btn">Approve &amp; Queue</button>
+              <button type="button" class="mini-btn mini-btn-flag" id="preview-flag-btn">Flag Rule Gap</button>
+              <span class="approve-status" id="approve-status">Awaiting human sign-off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Scope & Booking Bar -->
+      <div class="booking-bar">
+        <div class="scope-readout">
+          <div class="scope-top">
+            <span class="scope-badge" id="scope-shape-badge">1-WORKFLOW FIT</span>
+            <span class="mono" style="font-size:12px;color:var(--ink-subtle)" id="scope-tools-label">EXISTING TOOLS KEPT</span>
+          </div>
+          <div class="scope-summary" id="scope-summary-text"></div>
+          <button type="button" class="link-btn is-hidden" id="toggle-payload-btn" style="align-self:flex-start">View Booking Brief</button>
+        </div>
+        <div class="booking-actions">
+          <button type="button" class="btn btn-secondary" id="copy-setup-btn">Copy Setup Summary</button>
+          <a class="btn btn-primary" id="workbench-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Discovery Call With This Setup →</a>
+        </div>
+      </div>
+
+      <div class="payload-drawer" id="payload-drawer">
+        <div class="mono" style="font-size:11px;color:var(--pass-fg);margin-bottom:8px">PII-SCRUBBED BRIEF · ATTACHED TO CAL.COM ?notes= ON CLICK</div>
+        <pre id="cal-payload-preview"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Zero-Risk Ways to Start -->
+  <section id="start">
+    <div class="section-head">
+      <div class="section-eyebrow">Zero-Risk Ways to Start</div>
+      <h2>See it on your own files before committing to a build.</h2>
+      <p class="section-sub">
+        Start with a small live check on redacted files or a fixed-scope floor map of the workflow.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card card-featured">
+        <div class="card-meta">$0 · NO SYSTEM ACCESS NEEDED</div>
+        <h3>Free 3-File Live Test</h3>
+        <p>
+          Send 3 old redacted files (merchant packets, invoices, or job sheets) plus your checklist. I'll run them free and walk you through the flagged output in 15 minutes on your own rules before you spend a dollar.
+        </p>
+        <p style="font-size:13.5px;color:var(--ink-subtle)">
+          Pre-agreement test prep is capped at roughly one hour, and I never ask for live customer PII or production logins upfront.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-meta">5 TO 7 WORKING DAYS · 100% CREDITED</div>
+        <h3>Fixed-Price Workflow Audit</h3>
+        <p>
+          You get a floor map of one workflow, three real runs timed, rulebook conflicts documented, and a fixed-price build quote.
+        </p>
+        <p style="font-size:13.5px;color:var(--ink-subtle)">
+          If you move forward with the build within 60 days, 100% of the audit fee comes off the build price.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 4: How a Build Works -->
+  <section id="process">
+    <div class="section-head">
+      <div class="section-eyebrow">How a Build Works</div>
+      <h2>Built around the tools your team already runs.</h2>
+    </div>
+
+    <div class="compat-strip">
+      Works with spreadsheets, CRMs, docs, email, and APIs you already use, with no rip-and-replace.
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="card-meta">01 · AUDIT &amp; RULEBOOK</div>
+        <h3>Map the real work first</h3>
+        <p>
+          I map how the work happens today, time three real runs, and write down what a correct output looks like so people and AI follow the same rules.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-meta">02 · BUILD WITH CHECKS</div>
+        <h3>Flags instead of guesses</h3>
+        <p>
+          Every run stays inside your own accounts, uses dry-runs before applying changes, flags uncertain items instead of guessing, and keeps a person on final sign-off.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-meta">03 · DOCUMENTED HANDOFF</div>
+        <h3>Run it without me</h3>
+        <p>
+          You get plain runbooks, a kill switch, and a manual fallback so your team runs the workflow on its own. Optional fixed-price live walkthroughs or check-ins are available if your team wants them.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 5: Track Record & Endorsements -->
+  <section id="proof">
+    <div class="section-head">
+      <div class="section-eyebrow">Track Record</div>
+      <h2>Measured checks and documented systems.</h2>
+      <p class="section-sub">
+        I've worked on AI research workflows since 2024 and built my first team AI assistant in January 2025. Before that, I led technical research and documentation for the Enterprise Ethereum Alliance (2023 Business Readiness Report), QualitaX (ERC-3643 and ERC-1400 security token standards), and Kava Labs.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-meta">CASE STUDY · ANONYMIZED</div>
+        <h3>Fintech Research Team (Anonymous)</h3>
+        <ul class="clean-list">
+          <li>Applied more than <strong>2,700 sourced data fixes</strong> in one overnight run (roughly three weeks of hand entry, estimated).</li>
+          <li>Consolidated conflicting guidelines into one shared rulebook for researchers and AI tools.</li>
+          <li>Turned findings into around <strong>300 tickets and specifications</strong> for an engineering team.</li>
+          <li>Cut one dated analysis from about <strong>271,000 tokens to about 4,000</strong> with higher accuracy.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-meta">INTERNAL OPERATIONS</div>
+        <h3>My Own One-Person Operations</h3>
+        <ul class="clean-list">
+          <li>Saves about <strong>5 hours a week</strong> on reading, filing, and morning briefs (gross, estimated from four weeks of activity logs).</li>
+          <li>Completed one-off runs across <strong>1,806 archived chats</strong>, <strong>1,028 funding entries</strong> screened down to 36 targets, and <strong>660 files</strong> organized with reversible change logs.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="quote-grid">
+      <article class="quote-card">
+        <blockquote>
+          "Bradley has an incredible capacity to learn new material, synthesize large amounts of information and present it all in clear and easy to understand terms. He is also able to work with multiple stakeholders and manage large projects."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-lyons.jpg" alt="Tom Lyons" width="36" height="36">
+          <div>
+            <div class="quote-name">Tom Lyons</div>
+            <div class="quote-role">Director of Communications and Content, Enterprise Ethereum Alliance</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "His drive to make things happen and pivot quickly when necessary is critical in the Web3 and crypto industries, and it was instrumental in helping us achieve goals in tight timeframes."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-willis.jpg" alt="Tristan Willis" width="36" height="36">
+          <div>
+            <div class="quote-name">Tristan Willis</div>
+            <div class="quote-role">Interim Marketing Director, Kava Labs</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "Bradley is an all-around pleasure to work with. He's never afraid to ask questions and furthermore, never shies away from trying things outside his immediate comfort zone."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-rubino.jpg" alt="Gina Rubino" width="36" height="36">
+          <div>
+            <div class="quote-name">Gina Rubino</div>
+            <div class="quote-role">Director of Marketing, Kava Labs</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "Bradley's unique gift of seeing the big picture and interpolating the necessary components for success has been a breath of fresh air."
+        </blockquote>
+        <div class="quote-author">
+          <span class="quote-avatar-fallback" aria-hidden="true">RB</span>
+          <div>
+            <div class="quote-name">Ray Buckton</div>
+            <div class="quote-role">Co-founder, HeavyZen LLC</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 6: Start Here -->
+  <section>
+    <div class="footer-cta">
+      <div>
+        <div class="section-eyebrow">Start Here</div>
+        <h2>Have a weekly document or data queue?</h2>
+        <p>Send 3 old redacted files or book 30 minutes to walk through how it runs today.</p>
+      </div>
+      <div class="footer-links">
+        <a class="btn btn-primary" id="footer-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Discovery Call</a>
+        <a class="btn btn-secondary" href="https://linkedin.com/in/stonebradley" target="_blank" rel="noopener">Message on LinkedIn</a>
+        <a class="btn btn-ghost" href="https://www.upwork.com/freelancers/~01092345b9fd738b19" target="_blank" rel="noopener">Upwork</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bradley Stone · Charlotte, NC · US citizen, working remotely</span>
+    <span class="mono">FIXED-SCOPE WORKFLOWS · RUNS IN YOUR OWN ACCOUNTS</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const CAL_BASE = 'https://cal.com/bradley-stone-8zvc5z/30min';
+
+  const PRESETS = {
+    fintech: {
+      label: 'Fintech KYB',
+      ingest: ['pdf', 'email'],
+      rulebook: ['checklist', 'exceptions'],
+      checks: ['missing', 'mismatch', 'citations'],
+      outputs: ['followup', 'system'],
+      addons: ['walkthrough', 'guides'],
+      defaultTool: 'CRM / Onboarding Queue',
+      defaultDoc: 'merchant KYB packets',
+      rawMeta: 'PACKET #KYB-042 · NORTHSTAR COMMERCIAL SUPPLY LLC',
+      rawBody: 'Received 5 PDFs via onboarding email: Articles of Organization, EIN CP-575, Voided Bank Letter, UBO list (2 owners >25%), and unsigned application.',
+      defects: [
+        { num: '[1]', text: 'Second owner (>25%) government ID is missing from packet' },
+        { num: '[2]', text: 'Bank letter says "Northstar Supply Co." instead of legal LLC name' }
+      ],
+      rawTags: ['5 PDFs', 'Compliance Checklist', 'Merchant Queue'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing owner photo ID (UBO #2)', detail: 'Because UBO #2 holds 34% with no ID attached ➔ therefore flagged before underwriting.', rule: 'Rule R-04' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Bank letter entity name mismatch', detail: 'Because bank letter disagrees with CP-575 legal name ➔ therefore held for correction.', rule: 'Rule R-07' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Articles & EIN match + cited', detail: 'Because filing date & EIN match registry rules ➔ therefore marked ready.', rule: 'Rule R-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate merchant record', detail: 'Because EIN + routing pair is unique ➔ therefore safe to queue.', rule: 'Rule R-11' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Escalated to Compliance Lead', detail: 'Because open gaps remain ➔ therefore held from sponsor-bank submission.', rule: 'Rule R-14' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED RFI EMAIL + CRM STATUS (HELD)',
+      draftBody: 'To: ops@northstarsupply.com\nSubject: Two quick items to finish your merchant review\n\nHi Northstar team, two items are needed before merchant review: (1) photo ID for the 34% beneficial owner, and (2) an updated bank letter matching "Northstar Commercial Supply LLC."'
+    },
+    trades: {
+      label: 'Home Trades',
+      ingest: ['photos', 'email'],
+      rulebook: ['checklist', 'pricing'],
+      checks: ['missing', 'mismatch', 'citations'],
+      outputs: ['system', 'followup'],
+      addons: ['walkthrough', 'handoff'],
+      defaultTool: 'ServiceTitan / Jobber',
+      defaultDoc: 'tech job sheets & photos',
+      rawMeta: 'JOB TEXT #JOB-108 · TECH MARCUS · 16:42',
+      rawBody: '"Wrapped condenser swap at 418 Oak Ridge. Replaced 3-ton unit, used 2 lbs refrigerant + new whip + pad. Customer asked about 10yr parts warranty."',
+      defects: [
+        { num: '[1]', text: 'Tech forgot to type the condenser serial # from the photo' },
+        { num: '[2]', text: 'Diagnostic credit rule not applied on refrigerant/whip lines' }
+      ],
+      rawTags: ['Field SMS', 'Site Photo', 'Dispatch Queue'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing condenser serial number', detail: 'Because warranty registration requires serial # ➔ therefore flagged from photo for admin confirm.', rule: 'Rule T-02' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Line-item pricing rule check', detail: 'Because flat-rate diagnostic credit is missing ➔ therefore highlighted before billing.', rule: 'Rule T-06' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Job address & tech matched', detail: 'Because 418 Oak Ridge matches work order #418-OR ➔ therefore linked automatically.', rule: 'Rule T-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate invoice open', detail: 'Because no invoice exists for 418 Oak Ridge in last 14 days ➔ therefore safe to draft.', rule: 'Rule T-09' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Warranty question flagged', detail: 'Because customer asked about 10yr parts ➔ therefore queued PDF attachment reminder.', rule: 'Rule T-12' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED QUOTE & INVOICE IN JOB TOOL (HELD)',
+      draftBody: 'Draft Invoice #418-OR: 3-Ton Condenser Replacement + Whip + Pad + 2 lbs Refrigerant.\nHeld items: Confirm serial # from attached nameplate photo and verify diagnostic credit before clicking Send.'
+    },
+    freight: {
+      label: 'Freight / 3PL',
+      ingest: ['pdf', 'email'],
+      rulebook: ['checklist', 'exceptions'],
+      checks: ['missing', 'mismatch', 'citations'],
+      outputs: ['system', 'followup'],
+      addons: ['guides', 'checkin'],
+      defaultTool: 'TMS Load Board',
+      defaultDoc: 'rate confirmations & BOLs',
+      rawMeta: 'LOAD #FRT-774 · CARRIER PACKET & RATE CON',
+      rawBody: 'Broker PDF lists pickup 07:00 Charlotte, NC -> drop Savannah, GA, $1,450 all-in. Carrier POD + detention claim attached.',
+      defects: [
+        { num: '[1]', text: 'Detention claim lacks signed in/out times and lumper receipt' },
+        { num: '[2]', text: 'POD shows 18 pallets while rate confirmation lists 20' }
+      ],
+      rawTags: ['Rate Con PDF', 'Signed BOL', 'AP Queue'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing lumper receipt & timestamp', detail: 'Because detention pay requires receiver timestamps ➔ therefore flagged before AP release.', rule: 'Rule F-03' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Pallet count mismatch (18 vs 20)', detail: 'Because POD disagrees with rate con count ➔ therefore placed on OS&D hold.', rule: 'Rule F-05' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Lane & base rate verified', detail: 'Because origin, destination, and $1,450 base match ➔ therefore pre-cleared.', rule: 'Rule F-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Unique load & MC number', detail: 'Because Load #FRT-774 has no prior settlement ➔ therefore no duplicate pay risk.', rule: 'Rule F-08' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Hold settlement pending OS&D', detail: 'Because 2-pallet variance is unresolved ➔ therefore routed to dispatcher.', rule: 'Rule F-10' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED TMS LOAD ENTRY & CARRIER EMAIL (HELD)',
+      draftBody: 'TMS Row #FRT-774 staged as "Hold — Pending Docs".\nDraft email to dispatch@bluewaterfreight.com requesting signed in/out times and lumper receipt before settlement release.'
+    },
+    staffing: {
+      label: 'Staffing',
+      ingest: ['pdf', 'forms'],
+      rulebook: ['checklist', 'exceptions'],
+      checks: ['missing', 'mismatch', 'duplicates'],
+      outputs: ['system', 'sheet'],
+      addons: ['guides', 'handoff'],
+      defaultTool: 'ATS / Onboarding Tracker',
+      defaultDoc: 'candidate onboarding & timesheets',
+      rawMeta: 'CANDIDATE PACKET #CND-319 · PLACEMENT OPS',
+      rawBody: 'Placement packet uploaded for Warehouse Lead role: resume, W-4, I-9 section 1, forklift card, and 44.5-hr weekly timesheet.',
+      defects: [
+        { num: '[1]', text: '4.5 overtime hours have no client supervisor initials' },
+        { num: '[2]', text: 'Forklift certification expired last month' }
+      ],
+      rawTags: ['Onboarding Docs', 'Timesheet', 'Ops Queue'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing supervisor overtime sign-off', detail: 'Because overtime >40 hrs needs client initials ➔ therefore held from payroll batch.', rule: 'Rule S-04' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Expired forklift credential', detail: 'Because expiration precedes start date ➔ therefore flagged before Monday shift.', rule: 'Rule S-02' },
+        citations: { num: '[✓]', status: 'PASS', title: 'W-4 & I-9 Section 1 present', detail: 'Because core eligibility docs pass placement list ➔ therefore marked complete.', rule: 'Rule S-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Matched existing candidate profile', detail: 'Because applicant matches existing ATS ID ➔ therefore linked without duplicate.', rule: 'Rule S-07' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Recruiter alert staged', detail: 'Because credential is expired ➔ therefore notified account lead.', rule: 'Rule S-09' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED ATS UPDATE & FOLLOW-UP (HELD)',
+      draftBody: 'ATS Candidate #CND-319 updated with checklist status.\nDraft message prepared asking candidate for renewed certification and reminding client supervisor to sign overtime line.'
+    },
+    accounting: {
+      label: 'Accounting',
+      ingest: ['pdf', 'email'],
+      rulebook: ['checklist', 'pricing'],
+      checks: ['missing', 'mismatch', 'duplicates'],
+      outputs: ['sheet', 'followup'],
+      addons: ['walkthrough', 'checkin'],
+      defaultTool: 'QuickBooks / Workpapers',
+      defaultDoc: 'client receipts & tax packets',
+      rawMeta: 'CLIENT CLOSE #ACC-512 · MONTHLY BOOKKEEPING',
+      rawBody: 'Client uploaded 14 PDFs and forwarded 9 vendor emails for March month-end close.',
+      defects: [
+        { num: '[1]', text: 'Three card charges over $500 have no receipt attached' },
+        { num: '[2]', text: 'Utility invoice #88412 appears twice across email and portal' }
+      ],
+      rawTags: ['Bank Feed CSV', 'Vendor PDFs', 'Month-End'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: 3 card charges missing receipts', detail: 'Because charges >$500 require PDF backup ➔ therefore added to client chase list.', rule: 'Rule A-02' },
+        mismatch: { num: '[!]', status: 'WARN', title: 'Vendor total differs from statement', detail: 'Because PDF ($412.50) disagrees with card feed ($437.50) ➔ therefore flagged.', rule: 'Rule A-05' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Chart-of-accounts rule applied', detail: 'Because recurring software rules matched ➔ therefore pre-coded in workpaper.', rule: 'Rule A-01' },
+        duplicates: { num: '[2]', status: 'FLAG', title: 'Caught [2]: Duplicate utility invoice #88412', detail: 'Because identical invoice # arrived in two channels ➔ therefore blocked double-entry.', rule: 'Rule A-06' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Partner review item queued', detail: 'Because variance exceeds $25 ➔ therefore held for reviewer sign-off.', rule: 'Rule A-09' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED WORKPAPER TABLE & CHASE EMAIL (HELD)',
+      draftBody: 'Workpaper table populated with 11 matched items + 3 open receipt requests.\nDraft email to client asks for the 3 missing receipts and confirms whether #88412 was billed twice.'
+    },
+    custom: {
+      label: 'Custom',
+      ingest: ['pdf', 'email'],
+      rulebook: ['checklist'],
+      checks: ['missing', 'mismatch', 'citations'],
+      outputs: ['followup', 'sheet'],
+      addons: [],
+      defaultTool: 'Your Existing Tools',
+      defaultDoc: 'incoming files & messages',
+      rawMeta: 'CUSTOM WORKFLOW #WRK-001 · CONFIGURED LIVE',
+      rawBody: 'Incoming records arrive across your email, forms, or shared drive. Each file is checked against your written checklist before someone spends time sorting it by hand.',
+      defects: [
+        { num: '[1]', text: 'Required attachment or field left blank on submission' },
+        { num: '[2]', text: 'Figure or name disagrees across two submitted files' }
+      ],
+      rawTags: ['Custom Input', 'Written Rules', 'Human Review'],
+      checksCopy: {
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing required fields', detail: 'Because required item is blank ➔ therefore flagged before manual review.', rule: 'Rule C-01' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Cross-document mismatch', detail: 'Because uploaded files disagree ➔ therefore highlighted side by side.', rule: 'Rule C-02' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Checklist rule cited per item', detail: 'Because every flag cites your rulebook ➔ therefore reviewer verifies in seconds.', rule: 'Rule C-03' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Duplicate entries caught', detail: 'Because recent queue is screened ➔ therefore stops repeat entries.', rule: 'Rule C-04' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Edge cases routed to owner', detail: 'Because rule is uncertain ➔ therefore escalated instead of guessing.', rule: 'Rule C-05' }
+      },
+      draftTitle: 'THEREFORE: DRAFTED NEXT ACTION IN YOUR TOOLS (HELD)',
+      draftBody: 'Checked summary + drafted follow-up or system entry waiting for one-click approval from your named reviewer.'
+    }
+  };
+
+  const BRICK_LABELS = {
+    ingest: { pdf: 'PDF Packets', email: 'Inbox / Email', photos: 'Field Photos & Notes', forms: 'Forms / Spreadsheets' },
+    rulebook: { checklist: 'Existing Checklist / SOP', pricing: 'Pricing or Approval Rules', exceptions: 'Exception Log' },
+    checks: { missing: 'Missing Items', mismatch: 'Rule Mismatches', citations: 'Rule Citations', duplicates: 'Duplicate Catch', escalate: 'Escalation Flag' },
+    outputs: { followup: 'Follow-Up Email Draft', system: 'Job / Billing Tool Entry', sheet: 'Clean Review Sheet', ticket: 'Action Ticket' },
+    addons: { walkthrough: 'Recorded Walkthrough', handoff: 'Live Handoff Session', guides: 'Per-Role Guides', checkin: '30-Day Check-In', maintenance: 'Maintenance & Review' }
+  };
+
+  const KNOWN_TOOLS = [
+    'ServiceTitan', 'Jobber', 'Housecall Pro', 'QuickBooks', 'HubSpot', 'Salesforce',
+    'Airtable', 'Notion', 'Excel', 'Google Sheets', 'Slack', 'Gmail', 'Outlook',
+    'TMS', 'ATS', 'Zendesk', 'Linear'
+  ];
+
+  const KNOWN_NOUNS = [
+    'job photos', 'pictures', 'pics', 'job sheets', 'merchant packets', 'KYB packets',
+    'rate confirmations', 'BOLs', 'invoices', 'receipts', 'tax docs', 'tax returns',
+    'resumes', 'timesheets', 'PDFs', 'emails', 'applications', 'owner IDs', 'quotes', 'estimates'
+  ];
+
+  const state = {
+    mode: 'simple',
+    mobileStep: 0,
+    preset: 'trades',
+    triageStatus: 'preset', // 'preset' | 'match' | 'vague' | 'offtopic' | 'boundary'
+    boundaryType: '',
+    bottleneckText: '',
+    detectedTools: [],
+    detectedNouns: [],
+    multiTeamHint: false,
+    causalReasons: [],
+    lastDeltaText: '',
+    ingest: new Set(PRESETS.trades.ingest),
+    rulebook: new Set(PRESETS.trades.rulebook),
+    checks: new Set(PRESETS.trades.checks),
+    outputs: new Set(PRESETS.trades.outputs),
+    addons: new Set(PRESETS.trades.addons),
+    customBricks: [],
+    previewStatus: 'Awaiting human sign-off',
+    flaggedGap: false,
+    lastChangedKeys: new Set(),
+    lastEffectPulse: ''
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function truncate(str, max) {
+    return str.length > max ? str.slice(0, max - 1) + '…' : str;
+  }
+
+  function escapeRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function hasTerm(lower, term) {
+    return new RegExp('\\b' + escapeRegex(term.toLowerCase()) + '\\b').test(lower);
+  }
+
+  function scrubPII(str) {
+    return (str || '')
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
+      .replace(/\b\d{3}[-.\s]?\d{2,3}[-.\s]?\d{4}\b/g, '[REDACTED_ID]')
+      .replace(/\b\d{7,}\b/g, '[REDACTED_ID]');
+  }
+
+  function clearFlashLater() {
+    setTimeout(() => {
+      document.querySelectorAll('.flash-brick').forEach(el => el.classList.remove('flash-brick'));
+      state.lastChangedKeys.clear();
+      state.lastEffectPulse = '';
+    }, 900);
+  }
+
+  function setMode(mode) {
+    state.mode = mode === 'expert' ? 'expert' : 'simple';
+    $('mode-simple-btn').classList.toggle('active', state.mode === 'simple');
+    $('mode-simple-btn').setAttribute('aria-selected', String(state.mode === 'simple'));
+    $('mode-expert-btn').classList.toggle('active', state.mode === 'expert');
+    $('mode-expert-btn').setAttribute('aria-selected', String(state.mode === 'expert'));
+
+    $('chassis-engine-label').textContent = state.mode === 'expert'
+      ? 'STONEWORK WORKBENCH · 5-BRICK CORE ENGINE'
+      : 'STONEWORK WORKBENCH · HOW YOUR WORKFLOW RUNS';
+
+    $('simple-flow-wrap').classList.toggle('is-hidden', state.mode !== 'simple');
+    $('expert-controls').classList.toggle('is-hidden', state.mode !== 'expert');
+    $('toggle-payload-btn').classList.toggle('is-hidden', state.mode !== 'expert');
+    if (state.mode !== 'expert') {
+      $('payload-drawer').classList.remove('open');
+    }
+    renderAll();
+  }
+
+  function stepRef(simpleLabel, expertLabel) {
+    return state.mode === 'expert' ? expertLabel : simpleLabel;
+  }
+
+  function loadPreset(key, opts) {
+    const options = opts || {};
+    const p = PRESETS[key] || PRESETS.custom;
+    state.preset = key;
+    state.ingest = new Set(p.ingest);
+    state.rulebook = new Set(p.rulebook);
+    state.checks = new Set(p.checks);
+    state.outputs = new Set(p.outputs);
+    state.addons = new Set(p.addons);
+    state.previewStatus = 'Awaiting human sign-off';
+    state.flaggedGap = false;
+    state.lastEffectPulse = '';
+
+    if (!options.keepPrompt) {
+      state.triageStatus = 'preset';
+      state.boundaryType = '';
+      state.bottleneckText = '';
+      state.detectedTools = [];
+      state.detectedNouns = [];
+      state.multiTeamHint = false;
+      state.customBricks = [];
+      state.lastDeltaText = 'Loaded ' + p.label + ' ➔ live output shows how gaps are caught before sign-off.';
+      state.causalReasons = [
+        { because: 'Selected "' + p.label + '"', therefore: stepRef('Step 1 accepts ', '01 Ingest: ') + p.ingest.map(id => BRICK_LABELS.ingest[id]).join(' + ') },
+        { because: 'This queue drops details', therefore: stepRef('Step 2 checks ', '03 Check: ') + p.checks.map(id => BRICK_LABELS.checks[id]).join(', ') },
+        { because: 'Actions stay safe', therefore: 'Human Sign-Off stays locked ON' }
+      ];
+      $('bottleneck-input').value = '';
+      if ($('custom-brick-hint')) $('custom-brick-hint').textContent = '';
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === key);
+    });
+    renderAll();
+  }
+
+  function parseBottleneck(text) {
+    const raw = (text || '').trim();
+    if (!raw) {
+      loadPreset(state.preset || 'trades');
+      return;
+    }
+    const lower = raw.toLowerCase();
+    state.bottleneckText = raw;
+    state.flaggedGap = false;
+    state.lastChangedKeys.clear();
+    state.lastEffectPulse = 'all';
+
+    // 1. Word-boundary compliance & scope guards
+    if (/\b(hipaa|patient charts?|medical records?|ehr|emr|clinical notes?|phi)\b/.test(lower)) {
+      state.triageStatus = 'boundary';
+      state.boundaryType = 'hipaa';
+      state.detectedTools = [];
+      state.detectedNouns = [];
+      state.multiTeamHint = false;
+      state.causalReasons = [];
+      state.lastDeltaText = 'Paused on HIPAA boundary ➔ Human Sign-Off remains locked ON.';
+      renderAll();
+      return;
+    }
+    if (/\b(trading bots?|crypto bots?|arbitrage|auto-trade|betting bots?|gambling|fire my|fire staff|get rid of staff|eliminate staff|cut headcount)\b/.test(lower)) {
+      state.triageStatus = 'boundary';
+      state.boundaryType = 'scope';
+      state.detectedTools = [];
+      state.detectedNouns = [];
+      state.multiTeamHint = false;
+      state.causalReasons = [];
+      state.lastDeltaText = 'Paused on scope boundary ➔ Human Sign-Off stays locked ON.';
+      renderAll();
+      return;
+    }
+
+    // 2. Score all verticals using word boundaries (no greedy first-match break)
+    const presetTriggers = [
+      { key: 'fintech', terms: ['kyb', 'kyc', 'merchant', 'merchants', 'underwriting', 'underwriter', 'compliance', 'ubo', 'onboarding packet', 'fintech', 'sponsor bank', 'ofac', 'aml'] },
+      { key: 'trades', terms: ['jobber', 'servicetitan', 'housecall', 'housecall pro', 'tech', 'techs', 'picture', 'pictures', 'pic', 'pics', 'guys', 'office lady', 'hvac', 'plumbing', 'plumber', 'roofing', 'roofer', 'condenser', 'work order', 'estimate', 'estimates', 'bid', 'bids', 'quote', 'quotes', 'broken unit', 'broken units'] },
+      { key: 'freight', terms: ['freight', 'tms', 'rate con', 'rate confirmation', 'rate confirmations', 'bol', 'bols', 'carrier', 'carriers', 'lumper', 'load', 'loads', 'truck', 'trucks', 'driver', 'drivers', 'broker', 'brokers', 'dispatch', 'dispatcher'] },
+      { key: 'staffing', terms: ['staffing', 'resume', 'resumes', 'candidate', 'candidates', 'ats', 'timesheet', 'timesheets', 'recruiter', 'recruiters', 'placement', 'placements', 'applicant', 'applicants', 'shift', 'shifts'] },
+      { key: 'accounting', terms: ['receipt', 'receipts', 'tax', 'taxes', 'quickbooks', 'bookkeeping', 'bookkeeper', 'cpa', 'accounting', 'workpaper', 'workpapers', 'reconciliation', 'reconcile', 'bills', 'expenses', 'books'] }
+    ];
+
+    let bestPreset = null;
+    let bestScore = 0;
+    presetTriggers.forEach(rule => {
+      const score = rule.terms.reduce((acc, term) => acc + (hasTerm(lower, term) ? 1 : 0), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestPreset = rule.key;
+      }
+    });
+
+    const foundTools = KNOWN_TOOLS.filter(t => hasTerm(lower, t));
+    const foundNouns = KNOWN_NOUNS.filter(n => hasTerm(lower, n));
+    const hasOpsAction = /\b(retype|retypes|retyping|re-type|type|typing|check|checks|checking|chase|chases|chasing|copy|copying|sort|sorting|verify|flag|match|extract|parse|enter|keyed|inbox|email|emails|gmail|outlook|pdf|pdfs|spreadsheet|spreadsheets|excel|sheet|sheets|form|forms|crm|ticket|tickets|report|reports|invoice|invoices|quote|quotes|photo|photos|packet|packets|follow-up|followup|onboarding|duplicate|duplicates|missing|mismatch|billing)\b/.test(lower);
+    const hasPainWord = /\b(messy|manual|admin|busywork|slow|chaos|hours|paperwork|waste time|overload|drowning|takes forever|bottleneck|backlog|tedious|stuck|repetitive|sloppy)\b/.test(lower);
+
+    // 3. Off-topic / dumb prompt or vague pain check
+    if (!bestPreset && foundTools.length === 0 && foundNouns.length === 0 && !hasOpsAction) {
+      state.detectedTools = [];
+      state.detectedNouns = [];
+      state.multiTeamHint = false;
+      if (hasPainWord) {
+        state.triageStatus = 'vague';
+        state.boundaryType = '';
+        loadPreset('custom', { keepPrompt: true });
+        state.causalReasons = [
+          { because: 'You named pain ("' + truncate(raw, 42) + '")', therefore: 'Loaded starter check flow so you can pick the file or tool below' }
+        ];
+        state.lastDeltaText = 'Pain noted ➔ pick which file or tool piles up to finish setup.';
+        renderAll();
+        return;
+      }
+      state.triageStatus = 'offtopic';
+      state.boundaryType = '';
+      state.causalReasons = [];
+      state.lastDeltaText = 'No paperwork or data queue spotted ➔ output paused without guessing.';
+      renderAll();
+      return;
+    }
+
+    // 4. Strong match
+    const finalPreset = bestPreset || 'custom';
+    state.triageStatus = 'match';
+    state.boundaryType = '';
+    loadPreset(finalPreset, { keepPrompt: true });
+
+    state.detectedTools = foundTools;
+    state.detectedNouns = foundNouns;
+    state.multiTeamHint = /\b(multiple|several teams|across teams|departments|handoffs)\b/.test(lower);
+
+    const matchedIngest = [];
+    if (/\b(pdf|pdfs|packet|packets|scan|scans|document|documents)\b/.test(lower)) matchedIngest.push('pdf');
+    if (/\b(email|emails|gmail|outlook|inbox|forward|forwarded)\b/.test(lower)) matchedIngest.push('email');
+    if (/\b(photo|photos|picture|pictures|pic|pics|text|texts|sms|field|note|notes|guy|guys)\b/.test(lower)) matchedIngest.push('photos');
+    if (/\b(sheet|sheets|excel|form|forms|csv|spreadsheet|spreadsheets)\b/.test(lower)) matchedIngest.push('forms');
+
+    if (finalPreset === 'custom' && matchedIngest.length > 0) {
+      state.ingest = new Set(matchedIngest);
+    } else {
+      matchedIngest.forEach(id => state.ingest.add(id));
+    }
+    matchedIngest.forEach(id => state.lastChangedKeys.add('ingest:' + id));
+
+    const reasons = [];
+    reasons.push({
+      because: bestPreset ? ('Described ' + PRESETS[finalPreset].label.toLowerCase() + ' work') : 'Matched workflow terms in your note',
+      therefore: 'Loaded ' + PRESETS[finalPreset].label + ' workflow & checks'
+    });
+
+    if (matchedIngest.includes('email')) reasons.push({ because: 'Mentioned email/inbox', therefore: stepRef('Step 1 (Arrives)', '01 Ingest') + ' includes Inbox / Email' });
+    if (matchedIngest.includes('photos')) reasons.push({ because: 'Mentioned texts/photos', therefore: stepRef('Step 1 (Arrives)', '01 Ingest') + ' includes Field Photos & Notes' });
+    if (matchedIngest.includes('forms')) reasons.push({ because: 'Mentioned sheets/forms', therefore: stepRef('Step 1 (Arrives)', '01 Ingest') + ' includes Forms / Spreadsheets' });
+    if (matchedIngest.includes('pdf') && !matchedIngest.includes('photos')) reasons.push({ because: 'Mentioned PDFs/packets', therefore: stepRef('Step 1 (Arrives)', '01 Ingest') + ' includes PDF Packets' });
+
+    if (/\b(duplicate|duplicates|twice|double)\b/.test(lower)) {
+      state.checks.add('duplicates');
+      state.lastChangedKeys.add('checks:duplicates');
+      reasons.push({ because: 'Mentioned duplicates', therefore: stepRef('Step 2 (Checks)', '03 Check') + ' turned ON Duplicate Catch' });
+    }
+    if (/\b(missing|chase|chases|chasing|forgot|incomplete)\b/.test(lower)) {
+      state.checks.add('missing');
+      state.lastChangedKeys.add('checks:missing');
+      reasons.push({ because: 'Mentioned missing items', therefore: stepRef('Step 2 (Checks)', '03 Check') + ' prioritizes Missing Items' });
+    }
+    if (/\b(mismatch|mismatches|wrong|conflict|error|disagree)\b/.test(lower)) {
+      state.checks.add('mismatch');
+      state.lastChangedKeys.add('checks:mismatch');
+      reasons.push({ because: 'Mentioned mismatches/errors', therefore: stepRef('Step 2 (Checks)', '03 Check') + ' turned ON Rule Mismatches' });
+    }
+    if (/\b(escalate|escalation|manager|approve|exception|exceptions)\b/.test(lower)) {
+      state.checks.add('escalate');
+      state.lastChangedKeys.add('checks:escalate');
+      reasons.push({ because: 'Mentioned escalation/exceptions', therefore: '03 Check turned ON Escalation Flag' });
+    }
+
+    if (/\b(quote|quotes|pricing|price|rate|rates|invoice|invoices|estimate|estimates|bid|bids)\b/.test(lower)) {
+      state.rulebook.add('pricing');
+      state.lastChangedKeys.add('rulebook:pricing');
+      reasons.push({ because: 'Mentioned quotes/invoices/pricing', therefore: stepRef('Step 2 checks', '02 Rulebook added') + ' pricing & billing rules' });
+    }
+    if (foundTools.length || /\b(retype|retypes|retyping|enter|keyed|crm|tms|ats|sheet)\b/.test(lower)) {
+      state.outputs.add('system');
+      state.lastChangedKeys.add('outputs:system');
+      reasons.push({
+        because: foundTools.length ? ('Named ' + foundTools.join(', ')) : 'Mentioned retyping into a tool',
+        therefore: stepRef('Step 3 (Drafts)', '04 Draft') + ' prepares ' + (foundTools.length ? foundTools.join(' / ') : 'Job / Billing Tool') + ' entry'
+      });
+    }
+    if (/\b(chase|chases|chasing|reply|follow|followup|follow-up|email|notify)\b/.test(lower)) {
+      state.outputs.add('followup');
+      state.lastChangedKeys.add('outputs:followup');
+    }
+    if (/\b(ticket|tickets|linear|task|tasks)\b/.test(lower)) {
+      state.outputs.add('ticket');
+      state.lastChangedKeys.add('outputs:ticket');
+      reasons.push({ because: 'Mentioned tickets/tasks', therefore: '04 Draft turned ON Action Ticket' });
+    }
+    if (/\b(training|new hire|new hires|turnover|staff)\b/.test(lower)) {
+      state.addons.add('handoff');
+      state.addons.add('guides');
+      reasons.push({ because: 'Mentioned staff/new hires', therefore: 'Pre-selected Live Handoff + Role Guides' });
+    }
+
+    state.causalReasons = reasons;
+    state.lastDeltaText = 'Matched ' + PRESETS[finalPreset].label + ' ➔ checks & draft updated for your queue.';
+    renderAll();
+    clearFlashLater();
+  }
+
+  function getScopeShape() {
+    const ioCount = state.ingest.size + state.outputs.size;
+    if (state.multiTeamHint || (ioCount >= 6 && state.checks.size >= 4)) {
+      return 'TEAM AUDIT RECOMMENDED';
+    }
+    if (ioCount >= 4 || state.outputs.size >= 3 || state.customBricks.length >= 2) {
+      return 'CONNECTED WORKFLOWS';
+    }
+    return '1-WORKFLOW FIT';
+  }
+
+  function buildSummaryText() {
+    const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
+    if (isPaused) {
+      return 'Workflow Discovery Brief\nStatus: Scope Check Needed (No automated spec attached)\nReason: ' +
+        (state.triageStatus === 'boundary' ? 'Boundary hold (' + state.boundaryType + ')' : 'Pending workflow details');
+    }
+    const p = PRESETS[state.preset] || PRESETS.custom;
+    const listNames = (group, set) => Array.from(set).map(id => BRICK_LABELS[group][id] || id);
+    const cleanBottleneck = scrubPII(state.bottleneckText);
+    const cleanCustom = state.customBricks.map(scrubPII);
+
+    const lines = [
+      'Workflow Discovery Brief (' + state.mode.toUpperCase() + ' view)',
+      'Lane / Preset: ' + p.label,
+      cleanBottleneck ? ('Bottleneck: ' + cleanBottleneck) : ('Bottleneck: ' + p.defaultDoc + ' into ' + p.defaultTool),
+      '01 Ingest: ' + (listNames('ingest', state.ingest).join(', ') || 'None'),
+      '02 Rulebook: ' + (listNames('rulebook', state.rulebook).join(', ') || 'None'),
+      '03 Checks: ' + (listNames('checks', state.checks).concat(cleanCustom).join(', ') || 'None'),
+      '04 Outputs: ' + (listNames('outputs', state.outputs).join(', ') || 'None'),
+      '05 Sign-Off: Human Approval (Locked ON)',
+      'Add-ons: Kill Switch (Included)' + (state.addons.size ? ', ' + listNames('addons', state.addons).join(', ') : ''),
+      'Engagement Scope: ' + getScopeShape()
+    ];
+    if (state.flaggedGap) {
+      lines.push('Reviewer Note: Flagged a rule gap');
+    }
+    return lines.join('\n');
+  }
+
+  function renderTriageBanner() {
+    const banner = $('triage-banner');
+    const titleEl = $('triage-title');
+    const badgeEl = $('triage-badge');
+    const subEl = $('triage-sub');
+    const chipsEl = $('causal-chips');
+    const actionsEl = $('triage-actions');
+
+    banner.className = 'triage-banner';
+    chipsEl.innerHTML = '';
+    actionsEl.innerHTML = '';
+    actionsEl.classList.add('is-hidden');
+
+    const showReset = Boolean(state.bottleneckText) || state.triageStatus !== 'preset';
+    $('reset-prompt-btn').classList.toggle('is-hidden', !showReset);
+
+    if (state.triageStatus === 'offtopic') {
+      banner.classList.add('tone-offtopic');
+      titleEl.textContent = 'I didn\'t spot a paperwork, inbox, or data-entry queue in "' + truncate(state.bottleneckText, 48) + '".';
+      badgeEl.className = 'badge badge-warn';
+      badgeEl.textContent = 'PICK WHAT\'S PILING UP';
+      subEl.textContent = 'Therefore, I didn\'t guess your setup. I only build rule-checked workflows for texts, photos, PDFs, or invoices.';
+
+      actionsEl.classList.remove('is-hidden');
+      [
+        { label: 'Load Home Trades workflow', fn: () => { $('bottleneck-input').value = 'Techs text job photos and the office retypes them into Jobber'; parseBottleneck($('bottleneck-input').value); } },
+        { label: 'Load Fintech KYB workflow', fn: () => { $('bottleneck-input').value = 'Merchant KYB packets with missing owner IDs and bank letter mismatches'; parseBottleneck($('bottleneck-input').value); } },
+        { label: 'Clear & type a real queue', fn: () => { loadPreset(state.preset || 'trades'); $('bottleneck-input').focus(); } }
+      ].forEach(act => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-btn';
+        b.textContent = act.label;
+        b.addEventListener('click', act.fn);
+        actionsEl.appendChild(b);
+      });
+      return;
+    }
+
+    if (state.triageStatus === 'boundary') {
+      banner.classList.add('tone-boundary');
+      badgeEl.className = 'badge badge-flag';
+      badgeEl.textContent = 'BOUNDARY HOLD';
+      if (state.boundaryType === 'hipaa') {
+        titleEl.textContent = 'Heads up: clinical or patient records require HIPAA & BAA compliance.';
+        subEl.textContent = 'Therefore, I paused auto-configuration because regulated clinical data is held out of standard quick builds. If you meant non-clinical scheduling or billing ops, pick a preset below.';
+      } else {
+        titleEl.textContent = 'Boundary check: I don\'t build autonomous trading bots or staff-removal setups.';
+        subEl.textContent = 'Therefore, I kept Human Sign-Off locked ON and paused auto-configuration. My workflows take tedious checking off your team while a named person approves every final action.';
+      }
+      actionsEl.classList.remove('is-hidden');
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'chip-btn';
+      resetBtn.textContent = 'Load Home Trades workflow instead';
+      resetBtn.addEventListener('click', () => loadPreset('trades'));
+      actionsEl.appendChild(resetBtn);
+      return;
+    }
+
+    if (state.triageStatus === 'vague') {
+      banner.classList.add('tone-vague');
+      titleEl.textContent = 'You named the pain ("' + truncate(state.bottleneckText, 40) + '"), not the file or tool yet.';
+      badgeEl.className = 'badge badge-warn';
+      badgeEl.textContent = 'PICK ONE TO NARROW';
+      subEl.textContent = 'Therefore, I loaded a starter check flow and flagged what to narrow next:';
+
+      actionsEl.classList.remove('is-hidden');
+      [
+        { label: 'It\'s mostly PDFs / invoices', text: 'Monthly invoices and PDFs checked by hand before billing' },
+        { label: 'It\'s field photos / quotes', text: 'Techs text job photos and the office retypes quotes into Jobber' },
+        { label: 'It\'s emails & CRM follow-ups', text: 'Inbound onboarding emails and missing docs tracked in CRM' }
+      ].forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-btn';
+        b.textContent = opt.label;
+        b.addEventListener('click', () => {
+          $('bottleneck-input').value = opt.text;
+          parseBottleneck(opt.text);
+        });
+        actionsEl.appendChild(b);
+      });
+      return;
+    }
+
+    // Preset or Strong Match or Manual Change
+    banner.classList.add('tone-match');
+    const p = PRESETS[state.preset] || PRESETS.custom;
+    if (state.triageStatus === 'match') {
+      titleEl.textContent = 'Matched "' + p.label + '" workflow.';
+      badgeEl.className = 'badge badge-pass';
+      badgeEl.textContent = 'CAUSE → EFFECT';
+      subEl.textContent = 'Because of the details in your note, here is what changed automatically:';
+    } else {
+      titleEl.textContent = 'Active workflow: ' + p.label;
+      badgeEl.className = 'badge badge-pass';
+      badgeEl.textContent = 'LIVE FLOW';
+      subEl.textContent = 'Because these pieces are active, therefore the check below catches these issues before sign-off:';
+    }
+
+    state.causalReasons.forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = 'causal-chip';
+      const b = document.createElement('span');
+      b.textContent = item.because;
+      const arr = document.createElement('span');
+      arr.className = 'causal-arrow';
+      arr.textContent = '➔';
+      const t = document.createElement('strong');
+      t.textContent = item.therefore;
+      chip.appendChild(b);
+      chip.appendChild(arr);
+      chip.appendChild(t);
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  function renderSimpleFlow() {
+    const fillChips = (containerId, group, ids) => {
+      const el = $(containerId);
+      el.innerHTML = '';
+      ids.forEach(id => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isOn = state[group].has(id);
+        btn.className = 'brick-pill' + (isOn ? ' on' : '') + (state.lastChangedKeys.has(group + ':' + id) ? ' flash-brick' : '');
+        btn.textContent = BRICK_LABELS[group][id];
+        btn.addEventListener('click', () => toggleBrick(group, id));
+        el.appendChild(btn);
+      });
+    };
+
+    fillChips('simple-ingest-chips', 'ingest', ['pdf', 'email', 'photos', 'forms']);
+    fillChips('simple-check-chips', 'checks', ['missing', 'mismatch', 'citations', 'duplicates']);
+    fillChips('simple-output-chips', 'outputs', ['followup', 'system', 'sheet']);
+
+    const simpleCustom = $('simple-custom-wrap');
+    simpleCustom.innerHTML = '';
+    state.customBricks.forEach((label, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'custom-chip';
+      const txt = document.createElement('span');
+      txt.textContent = '+ ' + label;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', 'Remove ' + label);
+      rm.textContent = '×';
+      rm.addEventListener('click', () => removeCustomBrick(idx));
+      chip.appendChild(txt);
+      chip.appendChild(rm);
+      simpleCustom.appendChild(chip);
+    });
+
+    // Mobile 4-step compact tab state
+    document.querySelectorAll('.mobile-step-tab').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.step) === state.mobileStep);
+    });
+    document.querySelectorAll('.simple-flow .causal-card').forEach(card => {
+      card.classList.toggle('mobile-active', Number(card.dataset.step) === state.mobileStep);
+    });
+    $('mobile-delta-bar').textContent = state.lastDeltaText || 'Tap any step above ➔ output below updates immediately.';
+
+    const visibleSimpleChecks = ['missing', 'mismatch', 'citations', 'duplicates'].filter(id => state.checks.has(id)).length;
+    const visibleSimpleOutputs = ['followup', 'system', 'sheet'].filter(id => state.outputs.has(id)).length;
+    const visibleTotal = state.ingest.size + visibleSimpleChecks + visibleSimpleOutputs + state.customBricks.length + 1;
+    const expertExtras = state.rulebook.size + (state.checks.has('escalate') ? 1 : 0) + (state.outputs.has('ticket') ? 1 : 0);
+    $('simple-brick-count').textContent =
+      visibleTotal + ' STEPS ACTIVE (APPROVAL LOCKED)' + (expertExtras ? ' · +' + expertExtras + ' EXPERT RULES' : '');
+  }
+
+  function renderExpertBricks() {
+    ['ingest', 'rulebook', 'checks', 'outputs'].forEach(group => {
+      document.querySelectorAll('.workflow-brick[data-group="' + group + '"]').forEach(btn => {
+        const isOn = state[group].has(btn.dataset.id);
+        btn.classList.toggle('on', isOn);
+        btn.classList.toggle('flash-brick', state.lastChangedKeys.has(group + ':' + btn.dataset.id));
+      });
+    });
+    document.querySelectorAll('.addon-btn[data-addon]').forEach(btn => {
+      btn.classList.toggle('on', state.addons.has(btn.dataset.addon));
+    });
+
+    const wrap = $('custom-bricks-wrap');
+    wrap.innerHTML = '';
+    state.customBricks.forEach((label, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'custom-chip';
+      const txt = document.createElement('span');
+      txt.textContent = '+ ' + label;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', 'Remove ' + label);
+      rm.textContent = '×';
+      rm.addEventListener('click', () => removeCustomBrick(idx));
+      chip.appendChild(txt);
+      chip.appendChild(rm);
+      wrap.appendChild(chip);
+    });
+
+    const total = state.ingest.size + state.rulebook.size + state.checks.size + state.outputs.size + state.customBricks.length + 1;
+    $('active-brick-count').textContent = total + ' BRICKS ACTIVE (INCL. SIGN-OFF)';
+  }
+
+  function getRulebookPrefix(cid) {
+    if (cid === 'mismatch' && state.rulebook.has('pricing')) return 'Pricing';
+    if (cid === 'escalate' && state.rulebook.has('exceptions')) return 'Exception Log';
+    if (state.rulebook.has('checklist')) return 'SOP';
+    if (state.rulebook.has('pricing')) return 'Pricing';
+    return 'Exception Log';
+  }
+
+  function renderConsole() {
+    const splitEl = $('console-split');
+    const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
+    splitEl.classList.toggle('dimmed', isPaused);
+
+    const approveBtn = $('preview-approve-btn');
+    const flagBtn = $('preview-flag-btn');
+    approveBtn.disabled = isPaused;
+    flagBtn.disabled = isPaused;
+
+    const tagsEl = $('raw-tags');
+    const defectsEl = $('raw-defects');
+    const checksEl = $('out-checks');
+    tagsEl.innerHTML = '';
+    defectsEl.innerHTML = '';
+    checksEl.innerHTML = '';
+
+    $('raw-pane-heading').textContent = state.mode === 'expert' ? 'RAW INPUT QUEUE' : 'WHAT CAME IN';
+    $('out-pane-heading').textContent = state.mode === 'expert' ? 'CHECKED OUTPUT · READY FOR REVIEW' : 'WHAT\'S FLAGGED & READY';
+
+    if (state.triageStatus === 'offtopic') {
+      $('raw-source-label').textContent = 'WAITING FOR WORKFLOW';
+      $('raw-meta').textContent = 'NO QUEUE SPOTTED IN "' + truncate(state.bottleneckText, 36).toUpperCase() + '"';
+      $('raw-body').textContent = 'Nothing was guessed from your text. Type a real paperwork or inbox queue, or click an industry preset above.';
+      $('bridge-badge').textContent = 'PAUSED';
+      $('output-mode-badge').className = 'badge badge-warn';
+      $('output-mode-badge').textContent = 'PICK A QUEUE';
+      const row = document.createElement('div');
+      row.className = 'out-row';
+      row.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>Output paused — no guesswork</strong><span class="detail">Because your note did not name a file, tool, or queue ➔ therefore no fake workflow was generated.</span></div><span class="out-rule">—</span>';
+      checksEl.appendChild(row);
+      $('draft-action-title').textContent = 'WAITING FOR INPUT OR PRESET';
+      $('draft-target-tool').textContent = 'NO SYSTEM SELECTED';
+      $('draft-action-body').textContent = 'Pick a preset or try one of the prompts in the box above.';
+      $('approve-status').textContent = 'Paused until a workflow is selected';
+      $('approve-status').style.color = '';
+      return;
+    }
+
+    if (state.triageStatus === 'boundary') {
+      $('raw-source-label').textContent = 'BOUNDARY CHECK';
+      $('raw-meta').textContent = 'OUTSIDE STANDARD QUICK-BUILD SCOPE';
+      $('raw-body').textContent = state.bottleneckText;
+      $('bridge-badge').textContent = 'HOLD';
+      $('output-mode-badge').className = 'badge badge-flag';
+      $('output-mode-badge').textContent = 'PAUSED · BOUNDARY';
+      const row = document.createElement('div');
+      row.className = 'out-row';
+      row.innerHTML = '<span class="badge badge-flag">HOLD</span><div><strong>Auto-configuration paused</strong><span class="detail">Because this touches a held boundary ➔ therefore Human Sign-Off stays locked ON and no build spec was drafted.</span></div><span class="out-rule">Rule B-01</span>';
+      checksEl.appendChild(row);
+      $('draft-action-title').textContent = 'DISCUSS SCOPE ON A CALL INSTEAD';
+      $('draft-target-tool').textContent = 'HUMAN REVIEW REQUIRED';
+      $('draft-action-body').textContent = 'Book 30 minutes if you want to check non-clinical ops or human-reviewed workflows.';
+      $('approve-status').textContent = 'Human Sign-Off locked ON';
+      $('approve-status').style.color = '';
+      return;
+    }
+
+    const p = PRESETS[state.preset] || PRESETS.custom;
+    const toolsText = state.detectedTools.length ? state.detectedTools.join(' + ') : p.defaultTool;
+    const nounText = state.detectedNouns.length ? state.detectedNouns.join(', ') : p.defaultDoc;
+    const showCitations = state.checks.has('citations');
+
+    $('raw-source-label').textContent = p.label.toUpperCase() + ' · INCOMING';
+    $('raw-meta').textContent = p.rawMeta;
+
+    const channelSuffix = [];
+    if (state.ingest.has('photos')) channelSuffix.push('Field photos / SMS notes attached');
+    if (state.ingest.has('pdf')) channelSuffix.push('PDF packets parsed locally');
+    if (state.ingest.has('email')) channelSuffix.push('Inbox thread captured');
+    if (state.ingest.has('forms')) channelSuffix.push('Spreadsheet / form fields read');
+
+    $('raw-body').textContent =
+      (state.bottleneckText ? ('Your note: "' + state.bottleneckText + '"\n\n') : '') +
+      p.rawBody +
+      (channelSuffix.length ? ('\n\nActive channels: ' + channelSuffix.join(' · ') + '.') : '');
+
+    p.defects.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'defect-item';
+      const num = document.createElement('span');
+      num.className = 'defect-num';
+      num.textContent = d.num;
+      const txt = document.createElement('span');
+      txt.textContent = d.text;
+      row.appendChild(num);
+      row.appendChild(txt);
+      defectsEl.appendChild(row);
+    });
+
+    const activeInputs = Array.from(state.ingest).map(id => BRICK_LABELS.ingest[id]);
+    const tagList = [...new Set([...activeInputs, ...state.detectedTools, ...state.detectedNouns])].slice(0, 6);
+    (tagList.length ? tagList : p.rawTags).forEach(tag => {
+      const s = document.createElement('span');
+      s.className = 'badge badge-neutral';
+      s.textContent = tag;
+      tagsEl.appendChild(s);
+    });
+
+    const activeChecks = Array.from(state.checks);
+    const hasAnyChecks = activeChecks.length > 0 || state.customBricks.length > 0;
+    $('bridge-badge').textContent = hasAnyChecks ? 'THEREFORE ➔' : 'UNCHECKED';
+
+    let hasComplianceHold = false;
+    const promptMentionsDuplicate = /\b(duplicate|duplicates|twice|double)\b/i.test(state.bottleneckText || '');
+
+    if (!hasAnyChecks) {
+      $('output-mode-badge').className = 'badge badge-warn';
+      $('output-mode-badge').textContent = 'UNCHECKED';
+      approveBtn.disabled = true;
+      const emptyRow = document.createElement('div');
+      emptyRow.className = 'out-row';
+      emptyRow.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>No check bricks selected</strong><span class="detail">Because 0 checks are active ➔ therefore no action is approved until you turn at least one check ON.</span></div><span class="out-rule">—</span>';
+      checksEl.appendChild(emptyRow);
+
+      $('draft-action-title').textContent = 'DRAFT HELD — ENABLE AT LEAST ONE CHECK';
+      $('draft-target-tool').textContent = toolsText;
+      $('draft-action-body').textContent = 'Draft held: turn on at least one check brick before generating an approval-ready action.';
+      $('approve-status').textContent = 'Enable a check rule to unlock approval';
+      $('approve-status').style.color = 'var(--warn-fg)';
+      return;
+    }
+
+    $('output-mode-badge').className = 'badge badge-pass';
+    $('output-mode-badge').textContent = state.mode === 'expert' ? 'PRE-CHECKED' : 'READY FOR REVIEW';
+
+    activeChecks.forEach(cid => {
+      const baseInfo = p.checksCopy[cid];
+      if (!baseInfo) return;
+      let info = baseInfo;
+      if (cid === 'duplicates' && promptMentionsDuplicate) {
+        info = {
+          status: 'FLAG',
+          title: 'Caught: Possible duplicate record in ' + toolsText,
+          detail: 'Because your queue flagged duplicate entries ➔ therefore held for reviewer merge check in ' + toolsText + '.',
+          rule: baseInfo.rule
+        };
+      }
+
+      const row = document.createElement('div');
+      row.className = 'out-row' + (state.lastEffectPulse === 'checks:' + cid || state.lastEffectPulse === 'all' ? ' flash-brick' : '');
+      const bClass = info.status === 'PASS' ? 'badge-pass' : (info.status === 'FLAG' ? 'badge-flag' : 'badge-warn');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + bClass;
+      badge.textContent = info.status;
+      const mid = document.createElement('div');
+      const st = document.createElement('strong');
+      st.textContent = info.title;
+      const det = document.createElement('span');
+      det.className = 'detail';
+      det.textContent = info.detail;
+      mid.appendChild(st);
+      mid.appendChild(det);
+      const rule = document.createElement('span');
+      rule.className = 'out-rule';
+      if (state.mode === 'expert') {
+        rule.textContent = showCitations ? (getRulebookPrefix(cid) + ' · ' + info.rule) : getRulebookPrefix(cid);
+      } else {
+        rule.textContent = showCitations ? 'CHECKED' : 'ACTIVE';
+      }
+      row.appendChild(badge);
+      row.appendChild(mid);
+      row.appendChild(rule);
+      checksEl.appendChild(row);
+    });
+
+    state.customBricks.forEach((customLabel, i) => {
+      const isRiskHold = /\b(ofac|sanction|sanctions|watchlist|pep|aml|fraud|compliance hold)\b/i.test(customLabel);
+      if (isRiskHold) hasComplianceHold = true;
+
+      const row = document.createElement('div');
+      row.className = 'out-row' + (state.lastEffectPulse === 'custom' ? ' flash-brick' : '');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (isRiskHold ? 'badge-flag' : 'badge-warn');
+      badge.textContent = isRiskHold ? 'HOLD' : 'CUSTOM';
+      const mid = document.createElement('div');
+      const st = document.createElement('strong');
+      st.textContent = customLabel;
+      const det = document.createElement('span');
+      det.className = 'detail';
+      det.textContent = isRiskHold
+        ? ('Because "' + customLabel + '" triggered a compliance check ➔ therefore outbound drafts are blocked pending manual clearance.')
+        : ('Because you added "' + customLabel + '" ➔ therefore ' + nounText + ' are verified for this rule before sign-off.');
+      mid.appendChild(st);
+      mid.appendChild(det);
+      const rule = document.createElement('span');
+      rule.className = 'out-rule';
+      const uNum = 'Rule U-' + String(i + 1).padStart(2, '0');
+      rule.textContent = state.mode === 'expert' ? (showCitations ? uNum : 'Custom') : 'CUSTOM';
+      row.appendChild(badge);
+      row.appendChild(mid);
+      row.appendChild(rule);
+      checksEl.appendChild(row);
+    });
+
+    // Conditional Draft Output based on active state.outputs
+    const outBlocks = [];
+    if (hasComplianceHold) {
+      outBlocks.push('COMPLIANCE HOLD — Outbound follow-ups and system writes blocked pending manual compliance clearance.');
+    }
+    if (state.outputs.has('system')) {
+      outBlocks.push('[' + toolsText + ' Draft] Pre-filled fields ready with missing/flagged items highlighted for review.');
+    }
+    if (state.outputs.has('followup')) {
+      outBlocks.push(p.draftBody);
+    }
+    if (state.outputs.has('sheet')) {
+      outBlocks.push('[Clean Review Sheet] Tabular check summary built with rule citations and variance columns.');
+    }
+    if (state.outputs.has('ticket')) {
+      outBlocks.push('[Action Ticket] Follow-up task queued with source link and assigned reviewer.');
+    }
+
+    const activeOutNames = Array.from(state.outputs).map(id => BRICK_LABELS.outputs[id]);
+    $('draft-action-title').textContent = hasComplianceHold
+      ? 'HELD FOR COMPLIANCE CLEARANCE'
+      : ('THEREFORE READY FOR APPROVAL: ' + (activeOutNames.join(' + ') || 'REVIEW SUMMARY').toUpperCase());
+    $('draft-target-tool').textContent = toolsText;
+    $('draft-action-body').textContent = outBlocks.join('\n\n');
+    $('draft-action-box').classList.toggle('flash-brick', state.lastEffectPulse.startsWith('outputs:'));
+    $('approve-status').textContent = state.previewStatus;
+    $('approve-status').style.color = '';
+  }
+
+  function renderBookingBar() {
+    const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
+    const wbLink = $('workbench-cal-link');
+
+    if (isPaused) {
+      $('scope-shape-badge').textContent = 'SCOPE HOLD';
+      $('scope-tools-label').textContent = 'SELECT A PRESET OR VALID QUEUE';
+      $('scope-summary-text').textContent = 'Auto-configuration is paused ➔ pick a workflow preset above or book a plain scope check.';
+      $('cal-payload-preview').textContent = buildSummaryText();
+      wbLink.textContent = 'Book a Scope Check (No Spec Attached) →';
+      wbLink.href = CAL_BASE;
+      ['nav-cal-link', 'hero-cal-link', 'footer-cal-link'].forEach(id => {
+        const el = $(id);
+        if (el) el.href = CAL_BASE;
+      });
+      return;
+    }
+
+    const shape = getScopeShape();
+    const p = PRESETS[state.preset] || PRESETS.custom;
+    $('scope-shape-badge').textContent = shape;
+    const toolsText = state.detectedTools.length ? state.detectedTools.join(', ') : p.defaultTool;
+    $('scope-tools-label').textContent = 'RUNS IN: ' + toolsText.toUpperCase();
+
+    $('scope-summary-text').textContent =
+      'Because ' + state.ingest.size + ' input' + (state.ingest.size === 1 ? '' : 's') +
+      ' + ' + state.outputs.size + ' output' + (state.outputs.size === 1 ? '' : 's') +
+      ' (' + (state.checks.size + state.customBricks.length) + ' checks) are active ➔ therefore this fits ' +
+      shape + ' with Human Sign-Off locked ON.';
+
+    const summary = buildSummaryText();
+    $('cal-payload-preview').textContent = summary;
+
+    let encoded = encodeURIComponent(summary);
+    if (encoded.length > 1750) {
+      encoded = encodeURIComponent(summary.slice(0, 1100) + '\n[truncated for URL]');
+    }
+    wbLink.textContent = 'Book a Discovery Call With This Setup →';
+    wbLink.href = CAL_BASE + '?notes=' + encoded;
+
+    // Keep global page CTAs clean
+    ['nav-cal-link', 'hero-cal-link', 'footer-cal-link'].forEach(id => {
+      const el = $(id);
+      if (el) el.href = CAL_BASE;
+    });
+  }
+
+  function renderAll() {
+    renderTriageBanner();
+    renderSimpleFlow();
+    renderExpertBricks();
+    renderConsole();
+    renderBookingBar();
+  }
+
+  function clearStaleHoldText() {
+    if (state.triageStatus === 'offtopic' || state.triageStatus === 'boundary') {
+      state.triageStatus = 'preset';
+      state.bottleneckText = '';
+      state.boundaryType = '';
+      $('bottleneck-input').value = '';
+    }
+  }
+
+  function toggleBrick(group, id) {
+    clearStaleHoldText();
+    const label = BRICK_LABELS[group][id] || id;
+    let actionVerb = 'Turned ON';
+    if (state[group].has(id)) {
+      if ((group === 'ingest' || group === 'rulebook' || group === 'outputs') && state[group].size <= 1) {
+        state.causalReasons = [{ because: 'At least one ' + group + ' brick is needed', therefore: 'Kept "' + label + '" ON so the workflow stays complete' }];
+        state.lastDeltaText = 'Kept "' + label + '" ON ➔ at least 1 ' + group + ' piece is required.';
+        renderAll();
+        return;
+      }
+      state[group].delete(id);
+      actionVerb = 'Turned OFF';
+    } else {
+      state[group].add(id);
+      state.lastChangedKeys.add(group + ':' + id);
+    }
+
+    const effectMap = {
+      ingest: actionVerb === 'Turned ON' ? ('Input now accepts ' + label) : ('Stopped pulling from ' + label),
+      rulebook: actionVerb === 'Turned ON' ? ('Checks now cite ' + label) : ('Removed ' + label + ' from rule sources'),
+      checks: actionVerb === 'Turned ON' ? ('Output now checks ' + label) : ('Output skips ' + label + ' checks'),
+      outputs: actionVerb === 'Turned ON' ? ('Ready box now drafts ' + label) : ('Hid ' + label + ' from draft box')
+    };
+
+    state.causalReasons = [{ because: actionVerb + ' "' + label + '"', therefore: effectMap[group] }];
+    state.lastDeltaText = actionVerb + ' "' + label + '" ➔ ' + effectMap[group] + '.';
+    state.lastEffectPulse = group + ':' + id;
+    state.previewStatus = 'Updated — awaiting human sign-off';
+    renderAll();
+    clearFlashLater();
+  }
+
+  function removeCustomBrick(idx) {
+    clearStaleHoldText();
+    const removed = state.customBricks.splice(idx, 1)[0];
+    state.causalReasons = [
+      { because: 'Removed custom brick "' + removed + '"', therefore: 'Removed its check row from Checked Output' }
+    ];
+    state.lastDeltaText = 'Removed "' + removed + '" ➔ output updated.';
+    if ($('custom-brick-hint')) $('custom-brick-hint').textContent = '';
+    renderAll();
+  }
+
+  function addCustomBrick() {
+    const inp = $('custom-brick-input');
+    const hint = $('custom-brick-hint');
+    const val = (inp.value || '').trim();
+    if (!val) return;
+    clearStaleHoldText();
+
+    if (state.customBricks.some(b => b.toLowerCase() === val.toLowerCase())) {
+      if (hint) hint.textContent = 'Already added.';
+      return;
+    }
+    if (state.customBricks.length >= 6) {
+      if (hint) hint.textContent = 'Max 6 custom bricks.';
+      return;
+    }
+
+    state.customBricks.push(val);
+    inp.value = '';
+    if (hint) hint.textContent = state.customBricks.length + '/6 custom bricks';
+    const uNum = 'Rule U-' + String(state.customBricks.length).padStart(2, '0');
+    state.causalReasons = [
+      { because: 'Added custom brick "' + val + '"', therefore: 'Added ' + uNum + ' to Checked Output and booking brief' }
+    ];
+    state.lastDeltaText = 'Added "' + val + '" ➔ appears in Checked Output.';
+    state.lastEffectPulse = 'custom';
+    state.previewStatus = 'Custom check added — awaiting human sign-off';
+    renderAll();
+    clearFlashLater();
+  }
+
+  // Event bindings
+  $('mode-simple-btn').addEventListener('click', () => setMode('simple'));
+  $('mode-expert-btn').addEventListener('click', () => setMode('expert'));
+  $('switch-to-expert-btn').addEventListener('click', () => setMode('expert'));
+  $('switch-to-simple-btn').addEventListener('click', () => setMode('simple'));
+
+  document.querySelectorAll('.mobile-step-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mobileStep = Number(btn.dataset.step);
+      renderSimpleFlow();
+    });
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  });
+
+  $('bottleneck-form').addEventListener('submit', e => {
+    e.preventDefault();
+    parseBottleneck($('bottleneck-input').value);
+  });
+
+  $('reset-prompt-btn').addEventListener('click', () => {
+    loadPreset(state.preset || 'trades');
+  });
+
+  document.querySelectorAll('.chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('bottleneck-input').value = btn.dataset.example;
+      parseBottleneck(btn.dataset.example);
+    });
+  });
+
+  document.querySelectorAll('.workflow-brick').forEach(btn => {
+    btn.addEventListener('click', () => toggleBrick(btn.dataset.group, btn.dataset.id));
+  });
+
+  document.querySelectorAll('.addon-btn[data-addon]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearStaleHoldText();
+      const id = btn.dataset.addon;
+      const turnedOn = !state.addons.has(id);
+      if (turnedOn) state.addons.add(id);
+      else state.addons.delete(id);
+      state.causalReasons = [
+        { because: (turnedOn ? 'Added "' : 'Removed "') + BRICK_LABELS.addons[id] + '"', therefore: 'Updated handoff add-ons in your booking brief' }
+      ];
+      renderAll();
+    });
+  });
+
+  $('add-brick-btn').addEventListener('click', addCustomBrick);
+  $('custom-brick-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCustomBrick();
+    }
+  });
+
+  $('signoff-lock-btn').addEventListener('click', () => {
+    const box = $('lock-callout');
+    const open = box.classList.toggle('open');
+    $('signoff-lock-btn').setAttribute('aria-expanded', String(open));
+  });
+
+  $('simple-lock-btn').addEventListener('click', () => {
+    state.causalReasons = [
+      { because: 'Human Sign-Off is locked ON', therefore: 'Every drafted check or email waits for your team\'s click' }
+    ];
+    state.lastDeltaText = 'Human Sign-Off is locked ON ➔ nothing sends automatically.';
+    renderTriageBanner();
+    renderSimpleFlow();
+  });
+
+  $('toggle-payload-btn').addEventListener('click', () => {
+    const drawer = $('payload-drawer');
+    const open = drawer.classList.toggle('open');
+    $('toggle-payload-btn').textContent = open ? 'Hide Booking Brief' : 'View Booking Brief';
+  });
+
+  $('preview-approve-btn').addEventListener('click', () => {
+    if (state.triageStatus === 'offtopic' || state.triageStatus === 'boundary') return;
+    if (state.checks.size === 0 && state.customBricks.length === 0) return;
+    state.flaggedGap = false;
+    state.previewStatus = '✓ Approved — ready to send';
+    $('approve-status').textContent = state.previewStatus;
+    $('approve-status').style.color = 'var(--pass-fg)';
+    renderBookingBar();
+  });
+
+  $('preview-flag-btn').addEventListener('click', () => {
+    if (state.triageStatus === 'offtopic' || state.triageStatus === 'boundary') return;
+    state.flaggedGap = true;
+    state.previewStatus = '⚑ Flagged for weekly rulebook review';
+    $('approve-status').textContent = state.previewStatus;
+    $('approve-status').style.color = 'var(--warn-fg)';
+    renderBookingBar();
+  });
+
+  $('copy-setup-btn').addEventListener('click', () => {
+    const text = buildSummaryText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        $('copy-setup-btn').textContent = 'Copied Setup ✓';
+        setTimeout(() => { $('copy-setup-btn').textContent = 'Copy Setup Summary'; }, 1800);
+      });
+    }
+  });
+
+  $('toggle-script-btn').addEventListener('click', () => {
+    const drawer = $('script-drawer');
+    const open = drawer.classList.toggle('open');
+    $('toggle-script-btn').setAttribute('aria-expanded', String(open));
+    $('toggle-script-btn').textContent = open ? '▼ Hide 75s Script' : '▶ Read 75s Script';
+  });
+
+  loadPreset('trades');
+})();
+</script>
+</script>
+</body>
+</html>
