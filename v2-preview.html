@@ -539,46 +539,204 @@ h2{
 .chassis-title{
   display:flex;
   align-items:center;
+  flex-wrap:wrap;
   gap:10px;
   font-family:'Geist Mono',monospace;
   font-size:12.5px;
   letter-spacing:.07em;
   color:var(--ink-muted);
 }
-
-/* Preset Tabs */
-.preset-row{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-bottom:18px;
-}
-.preset-btn{
-  min-height:42px;
-  padding:9px 16px;
-  border-radius:var(--radius-md);
+.back-industry-btn{
+  min-height:34px;
+  padding:5px 12px;
+  border-radius:var(--radius-sm);
   background-color:var(--surface-2);
   background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
   color:var(--ink-muted);
-  border:1px solid var(--hairline);
-  font-size:14.5px;
+  font-family:'Geist',sans-serif;
+  font-size:13px;
   font-weight:500;
+  letter-spacing:0;
   cursor:pointer;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
-  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:color .2s var(--ease-butter), border-color .2s var(--ease-butter), background-color .2s var(--ease-butter), transform .2s var(--ease-butter);
 }
-.preset-btn:hover{
+.back-industry-btn:hover{
   color:var(--ink);
-  border-color:var(--hairline-strong);
+  border-color:var(--kiln-bd);
+  background-color:var(--surface-3);
   transform:translateY(-1px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 6px 16px rgba(0,0,0,.20);
 }
-.preset-btn.active{
-  background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
-  color:var(--cream-ink);
-  border-color:rgba(255,255,255,.7);
+
+/* Step 1: Industry Selector & Interactive Word Cloud */
+.industry-stage{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.industry-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.industry-head h3{
+  margin:0;
+  font-size:20px;
   font-weight:600;
-  box-shadow:0 4px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.9);
+  letter-spacing:-.02em;
+  color:var(--ink);
+}
+.industry-head span{
+  font-size:14.5px;
+  color:var(--ink-subtle);
+}
+.industry-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+}
+.industry-tile{
+  min-height:76px;
+  padding:15px 18px;
+  border-radius:var(--radius-lg);
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  gap:13px;
+  text-align:left;
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 8px 20px rgba(0,0,0,.18);
+  transition:transform .22s var(--ease-butter), border-color .22s var(--ease-butter), background-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.industry-tile:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.26);
+  background-color:var(--surface-3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 12px 26px rgba(0,0,0,.26);
+}
+.industry-tile.active{
+  background:linear-gradient(180deg, rgba(224,90,43,.20) 0%, rgba(28,34,46,.92) 100%);
+  border-color:var(--kiln-hover);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 0 0 1px rgba(224,90,43,.28), 0 12px 28px rgba(224,90,43,.18);
+}
+.industry-icon{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:var(--well);
+  border:1px solid var(--hairline-strong);
+  color:var(--kiln-hover);
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), color .22s var(--ease-butter);
+}
+.industry-tile.active .industry-icon{
+  background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
+  border-color:rgba(255,255,255,.24);
+  color:#FFF9F5;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 4px 12px rgba(224,90,43,.34);
+}
+.industry-name{
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1.25;
+}
+.cloud-panel{
+  margin-top:6px;
+  padding:20px 22px;
+  border-radius:var(--radius-lg);
+  background-color:var(--well);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px rgba(0,0,0,.22);
+}
+.cloud-panel.is-animating{
+  animation:cloudReveal .26s var(--ease-butter);
+}
+@keyframes cloudReveal{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.cloud-top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px 14px;
+  margin-bottom:6px;
+}
+.cloud-title{
+  font-size:17px;
+  font-weight:600;
+  color:var(--ink);
+}
+.cloud-hint{
+  font-size:14px;
+  color:var(--ink-subtle);
+}
+.word-cloud{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:10px 12px;
+  padding:14px 4px 18px;
+}
+.cloud-word{
+  border-radius:999px;
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink-muted);
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.18);
+  transition:transform .2s var(--ease-butter), border-color .2s var(--ease-butter), background-color .2s var(--ease-butter), color .2s var(--ease-butter), box-shadow .2s var(--ease-butter);
+  animation:wordPop .28s var(--ease-butter) both;
+  animation-delay:calc(var(--i, 0) * 28ms);
+}
+.wc-lg{font-size:17.5px;font-weight:600;padding:9px 18px}
+.wc-md{font-size:15px;font-weight:500;padding:7px 15px}
+.wc-sm{font-size:13.5px;font-weight:500;padding:6px 13px}
+@keyframes wordPop{
+  from{opacity:0;transform:scale(.92) translateY(5px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.cloud-word:hover{
+  transform:translateY(-2px) scale(1.04);
+  border-color:var(--kiln-bd);
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 18px rgba(0,0,0,.24);
+}
+.cloud-word.selected{
+  background:linear-gradient(180deg, rgba(238,108,62,.32) 0%, rgba(217,83,36,.18) 100%);
+  border-color:var(--kiln-hover);
+  color:#FFF9F5;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(224,90,43,.24);
+}
+.cloud-footer{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-top:14px;
+  border-top:1px solid var(--hairline);
+}
+.builder-stage.stage-enter{
+  animation:stageFadeIn .32s var(--ease-butter);
+}
+@keyframes stageFadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
 }
 
 /* 1-Line Upfront Prompt */
@@ -1963,6 +2121,15 @@ footer{
   .bridge-badge{height:38px;min-width:38px}
   .chassis.is-simple .bridge-badge{width:38px}
   .bridge-icon{transform:rotate(-90deg)}
+  .industry-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px}
+  .industry-tile{padding:12px;min-height:64px;gap:9px}
+  .industry-icon{width:32px;height:32px;border-radius:8px}
+  .industry-name{font-size:14.5px}
+  .cloud-panel{padding:15px 14px}
+  .wc-lg{font-size:15.5px;padding:7px 14px}
+  .wc-md{font-size:14px;padding:6px 12px}
+  .wc-sm{font-size:13px;padding:5px 11px}
+  .cloud-footer .btn-primary{width:100%}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
@@ -1970,7 +2137,7 @@ footer{
     animation:none !important;
   }
   .pipe-pulse, .bridge-pulse{display:none !important}
-  .nav-cta:hover, .btn:hover, .preset-btn:hover, .chip-btn:hover, .brick-pill:hover, .workflow-brick:hover, .addon-btn:hover, .play-pill:hover, .mini-btn-approve:hover, .mini-btn-flag:hover{
+  .nav-cta:hover, .btn:hover, .industry-tile:hover, .cloud-word:hover, .back-industry-btn:hover, .chip-btn:hover, .brick-pill:hover, .workflow-brick:hover, .addon-btn:hover, .play-pill:hover, .mini-btn-approve:hover, .mini-btn-flag:hover{
     transform:none !important;
   }
 }
@@ -2100,9 +2267,10 @@ footer{
       <div class="chassis-top">
         <div class="chassis-title">
           <span class="led led-kiln"></span>
-          <span id="chassis-engine-label">WORKFLOW BUILDER</span>
+          <span id="chassis-engine-label">PICK YOUR INDUSTRY</span>
+          <button type="button" class="back-industry-btn is-hidden" id="change-industry-btn">← Change Industry</button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <div id="mode-controls" class="is-hidden" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
           <div class="mode-switch" role="tablist" aria-label="Workbench detail mode">
             <button type="button" class="mode-btn active" id="mode-simple-btn" data-mode="simple" role="tab" aria-selected="true">SIMPLE</button>
             <button type="button" class="mode-btn" id="mode-expert-btn" data-mode="expert" role="tab" aria-selected="false">EXPERT</button>
@@ -2111,16 +2279,68 @@ footer{
         </div>
       </div>
 
-      <!-- 1-Click Vertical Presets -->
-      <div class="preset-row" role="tablist" aria-label="Industry presets">
-        <button type="button" class="preset-btn active" data-preset="trades">Home Trades</button>
-        <button type="button" class="preset-btn" data-preset="fintech">Fintech KYB</button>
-        <button type="button" class="preset-btn" data-preset="freight">Freight / 3PL</button>
-        <button type="button" class="preset-btn" data-preset="staffing">Staffing</button>
-        <button type="button" class="preset-btn" data-preset="accounting">Accounting</button>
-        <button type="button" class="preset-btn" data-preset="custom">Custom</button>
+      <!-- STEP 1: Dynamic Industry Picker + Related Word Cloud -->
+      <div class="industry-stage" id="industry-stage">
+        <div class="industry-head">
+          <h3>What kind of business do you run?</h3>
+          <span>Pick one to explore related workflows, tools &amp; sectors</span>
+        </div>
+
+        <div class="industry-grid" role="group" aria-label="Select your industry">
+          <button type="button" class="industry-tile" data-industry="trades" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M12.7 3.8a3.8 3.8 0 0 0-4.9 4.9L3.5 13a1.5 1.5 0 1 0 2.1 2.1l4.3-4.3a3.8 3.8 0 0 0 4.9-4.9l-2 2-1.8-.4-.4-1.8 2.1-1.9Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="industry-name">Home Trades</span>
+          </button>
+          <button type="button" class="industry-tile" data-industry="fintech" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 2.5L16 5v4.5c0 3.9-2.5 7-6 8-3.5-1-6-4.1-6-8V5l6-2.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M7.5 10.2l1.7 1.7 3.5-3.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="industry-name">Fintech KYB</span>
+          </button>
+          <button type="button" class="industry-tile" data-industry="freight" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M2.5 5.5h9.5v7.5H2.5V5.5Zm9.5 2.5h3.2l2.3 2.5V13H12V8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6" cy="14.2" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="14.5" cy="14.2" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <span class="industry-name">Freight / 3PL</span>
+          </button>
+          <button type="button" class="industry-tile" data-industry="staffing" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><circle cx="7.5" cy="7" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="7.8" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 15.5c.6-2.5 2.3-3.8 4.5-3.8s3.9 1.3 4.5 3.8M12 15.5c.4-1.8 1.5-2.8 3.2-2.8 1.1 0 2 .5 2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span class="industry-name">Staffing</span>
+          </button>
+          <button type="button" class="industry-tile" data-industry="accounting" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><rect x="4" y="2.8" width="12" height="14.4" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 6.8h6M7 10h2m2 0h2M7 13h2m2 0h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span class="industry-name">Accounting</span>
+          </button>
+          <button type="button" class="industry-tile" data-industry="custom" aria-pressed="false">
+            <span class="industry-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6"/><path d="M14 11.5v5M11.5 14h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span class="industry-name">Something Else</span>
+          </button>
+        </div>
+
+        <div class="cloud-panel is-hidden" id="cloud-panel" aria-live="polite">
+          <div class="cloud-top">
+            <span class="cloud-title" id="cloud-title">Related in Home Trades</span>
+            <span class="cloud-hint" id="cloud-hint">Tap any that match your work (optional)</span>
+          </div>
+          <div class="word-cloud" id="word-cloud"></div>
+          <div class="cloud-footer">
+            <button type="button" class="link-btn is-hidden" id="clear-cloud-btn">Clear picks</button>
+            <span id="cloud-footer-spacer" style="flex:1 1 auto"></span>
+            <button type="button" class="btn btn-primary" id="accept-industry-btn">Continue →</button>
+          </div>
+        </div>
       </div>
 
+      <!-- STEP 2: Full Workflow Builder & Live Console -->
+      <div class="builder-stage is-hidden" id="builder-stage">
       <!-- Upfront 1-Line Bottleneck Input -->
       <div class="prompt-box">
         <div class="prompt-label">
@@ -2443,6 +2663,7 @@ footer{
         <div class="mono" style="font-size:11px;color:var(--pass-fg);margin-bottom:8px">PII-SCRUBBED BRIEF · ATTACHED TO CAL.COM ?notes= ON CLICK</div>
         <pre id="cal-payload-preview"></pre>
       </div>
+      </div><!-- /#builder-stage -->
     </div>
   </section>
 
@@ -2837,7 +3058,109 @@ footer{
     'resumes', 'timesheets', 'PDFs', 'emails', 'applications', 'owner IDs', 'quotes', 'estimates'
   ];
 
+  const WORD_CLOUDS = {
+    trades: [
+      { text: 'HVAC', size: 'lg' },
+      { text: 'Plumbing', size: 'lg' },
+      { text: 'Jobber', size: 'lg' },
+      { text: 'Site Photos', size: 'lg' },
+      { text: 'Electrical', size: 'md' },
+      { text: 'Roofing', size: 'md' },
+      { text: 'ServiceTitan', size: 'md' },
+      { text: 'Serial Numbers', size: 'md' },
+      { text: 'Quotes & Bids', size: 'md' },
+      { text: 'Missing Invoices', size: 'md' },
+      { text: 'Housecall Pro', size: 'sm' },
+      { text: 'Field Texts', size: 'sm' },
+      { text: 'Work Orders', size: 'sm' },
+      { text: 'Warranty Docs', size: 'sm' }
+    ],
+    fintech: [
+      { text: 'Merchant KYB', size: 'lg' },
+      { text: 'Underwriting', size: 'lg' },
+      { text: 'Sponsor Bank', size: 'lg' },
+      { text: 'Owner Photo ID', size: 'lg' },
+      { text: 'UBO Ownership', size: 'md' },
+      { text: 'EIN / CP-575', size: 'md' },
+      { text: 'Bank Letters', size: 'md' },
+      { text: 'Onboarding Packets', size: 'md' },
+      { text: 'Name Mismatches', size: 'md' },
+      { text: 'Compliance RFI', size: 'md' },
+      { text: 'Voided Checks', size: 'sm' },
+      { text: 'OFAC Screen', size: 'sm' },
+      { text: 'CRM Queue', size: 'sm' },
+      { text: 'Articles of Org', size: 'sm' }
+    ],
+    freight: [
+      { text: 'Rate Confirmations', size: 'lg' },
+      { text: 'Signed BOL / POD', size: 'lg' },
+      { text: 'TMS Load Board', size: 'lg' },
+      { text: 'Detention Claims', size: 'md' },
+      { text: 'Lumper Receipts', size: 'md' },
+      { text: 'OS&D Holds', size: 'md' },
+      { text: 'Pallet Counts', size: 'md' },
+      { text: 'AP Settlement', size: 'md' },
+      { text: 'Factoring', size: 'md' },
+      { text: 'Broker PDFs', size: 'sm' },
+      { text: 'Carrier Dispatch', size: 'sm' },
+      { text: 'Accessorials', size: 'sm' },
+      { text: 'Lane Verification', size: 'sm' },
+      { text: 'Check Calls', size: 'sm' }
+    ],
+    staffing: [
+      { text: 'Candidate Packets', size: 'lg' },
+      { text: 'Timesheets', size: 'lg' },
+      { text: 'ATS Tracker', size: 'lg' },
+      { text: 'Overtime Approvals', size: 'md' },
+      { text: 'Cert Expirations', size: 'md' },
+      { text: 'W-4 & I-9', size: 'md' },
+      { text: 'Payroll Batch', size: 'md' },
+      { text: 'Placement Ops', size: 'md' },
+      { text: 'Forklift Cards', size: 'sm' },
+      { text: 'Recruiter Alerts', size: 'sm' },
+      { text: 'Supervisor Initials', size: 'sm' },
+      { text: 'Background Docs', size: 'sm' },
+      { text: 'Light Industrial', size: 'sm' },
+      { text: 'Trade Staffing', size: 'sm' }
+    ],
+    accounting: [
+      { text: 'Client Receipts', size: 'lg' },
+      { text: 'Month-End Close', size: 'lg' },
+      { text: 'QuickBooks', size: 'lg' },
+      { text: 'Duplicate Invoices', size: 'md' },
+      { text: 'Workpapers', size: 'md' },
+      { text: 'Bank Feeds', size: 'md' },
+      { text: 'Tax Prep Packets', size: 'md' },
+      { text: 'Statement Variances', size: 'md' },
+      { text: 'Gmail Threads', size: 'sm' },
+      { text: 'Missing Backup', size: 'sm' },
+      { text: 'Card Charges', size: 'sm' },
+      { text: 'Chart of Accounts', size: 'sm' },
+      { text: 'AP / AR', size: 'sm' },
+      { text: 'Partner Review', size: 'sm' }
+    ],
+    custom: [
+      { text: 'Shared Inbox', size: 'lg' },
+      { text: 'PDF Packets', size: 'lg' },
+      { text: 'Spreadsheets', size: 'lg' },
+      { text: 'Web Forms', size: 'md' },
+      { text: 'HubSpot / Salesforce', size: 'md' },
+      { text: 'Airtable / Notion', size: 'md' },
+      { text: 'Missing Attachments', size: 'md' },
+      { text: 'Weekly Follow-Ups', size: 'md' },
+      { text: 'Approval Rules', size: 'sm' },
+      { text: 'Duplicate Records', size: 'sm' },
+      { text: 'Exception Log', size: 'sm' },
+      { text: 'Status Tracking', size: 'sm' },
+      { text: 'Vendor Docs', size: 'sm' },
+      { text: 'Handoff Notes', size: 'sm' }
+    ]
+  };
+
   const state = {
+    step: 'pick', // 'pick' | 'builder'
+    pendingIndustry: '',
+    selectedCloudTerms: new Set(),
     mode: 'simple',
     mobileStep: 0,
     preset: 'trades',
@@ -2930,7 +3253,10 @@ footer{
     $('mode-expert-btn').setAttribute('aria-selected', String(state.mode === 'expert'));
     $('workbench-chassis').classList.toggle('is-simple', state.mode === 'simple');
 
-    $('chassis-engine-label').textContent = 'WORKFLOW BUILDER';
+    if (state.step === 'builder') {
+      const p = PRESETS[state.preset] || PRESETS.custom;
+      $('chassis-engine-label').textContent = p.label.toUpperCase();
+    }
 
     $('simple-flow-wrap').classList.toggle('is-hidden', state.mode !== 'simple');
     $('expert-controls').classList.toggle('is-hidden', state.mode !== 'expert');
@@ -2958,6 +3284,10 @@ footer{
     state.flaggedGap = false;
     state.lastEffectPulse = '';
 
+    if (state.step === 'builder') {
+      $('chassis-engine-label').textContent = p.label.toUpperCase();
+    }
+
     if (!options.keepPrompt) {
       state.triageStatus = 'preset';
       state.hasInteracted = false;
@@ -2977,16 +3307,15 @@ footer{
       if ($('custom-brick-hint')) $('custom-brick-hint').textContent = '';
     }
 
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.preset === key);
-    });
     renderAll();
   }
 
-  function parseBottleneck(text) {
+  function parseBottleneck(text, opts) {
+    const options = opts || {};
+    const forcedPreset = options.forcedPreset || '';
     const raw = (text || '').trim();
     if (!raw) {
-      loadPreset(state.preset || 'trades');
+      loadPreset(forcedPreset || state.preset || 'trades');
       return;
     }
     const lower = raw.toLowerCase();
@@ -3029,15 +3358,17 @@ footer{
       { key: 'accounting', terms: ['receipt', 'receipts', 'tax', 'taxes', 'quickbooks', 'bookkeeping', 'bookkeeper', 'cpa', 'accounting', 'workpaper', 'workpapers', 'reconciliation', 'reconcile', 'bills', 'expenses', 'books'] }
     ];
 
-    let bestPreset = null;
-    let bestScore = 0;
-    presetTriggers.forEach(rule => {
-      const score = rule.terms.reduce((acc, term) => acc + (hasTerm(lower, term) ? 1 : 0), 0);
-      if (score > bestScore) {
-        bestScore = score;
-        bestPreset = rule.key;
-      }
-    });
+    let bestPreset = forcedPreset || null;
+    let bestScore = forcedPreset ? 1 : 0;
+    if (!forcedPreset) {
+      presetTriggers.forEach(rule => {
+        const score = rule.terms.reduce((acc, term) => acc + (hasTerm(lower, term) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestPreset = rule.key;
+        }
+      });
+    }
 
     const foundTools = KNOWN_TOOLS.filter(t => hasTerm(lower, t));
     const foundNouns = KNOWN_NOUNS.filter(n => hasTerm(lower, n));
@@ -3079,10 +3410,10 @@ footer{
     state.multiTeamHint = /\b(multiple|several teams|across teams|departments|handoffs)\b/.test(lower);
 
     const matchedIngest = [];
-    if (/\b(pdf|pdfs|packet|packets|scan|scans|document|documents)\b/.test(lower)) matchedIngest.push('pdf');
-    if (/\b(email|emails|gmail|outlook|inbox|forward|forwarded)\b/.test(lower)) matchedIngest.push('email');
+    if (/\b(pdf|pdfs|packet|packets|scan|scans|document|documents|articles|rate confirmations?|bol|pod)\b/.test(lower)) matchedIngest.push('pdf');
+    if (/\b(email|emails|gmail|outlook|inbox|forward|forwarded|threads?)\b/.test(lower)) matchedIngest.push('email');
     if (/\b(photo|photos|picture|pictures|pic|pics|text|texts|sms|field|note|notes|guy|guys)\b/.test(lower)) matchedIngest.push('photos');
-    if (/\b(sheet|sheets|excel|form|forms|csv|spreadsheet|spreadsheets)\b/.test(lower)) matchedIngest.push('forms');
+    if (/\b(sheet|sheets|excel|form|forms|csv|spreadsheet|spreadsheets|workpapers?)\b/.test(lower)) matchedIngest.push('forms');
 
     if (finalPreset === 'custom' && matchedIngest.length > 0) {
       state.ingest = new Set(matchedIngest);
@@ -3093,7 +3424,9 @@ footer{
 
     const reasons = [];
     reasons.push({
-      because: bestPreset ? ('Described ' + PRESETS[finalPreset].label.toLowerCase() + ' work') : 'Matched workflow terms in your note',
+      because: forcedPreset
+        ? ('Selected ' + PRESETS[finalPreset].label + ' terms')
+        : (bestPreset ? ('Described ' + PRESETS[finalPreset].label.toLowerCase() + ' work') : 'Matched workflow terms in your note'),
       therefore: 'Loaded ' + PRESETS[finalPreset].label + ' workflow & checks'
     });
 
@@ -3850,7 +4183,123 @@ footer{
     clearFlashLater();
   }
 
+  // Step 1: Industry Selector + Interactive Word Cloud
+  function updateAcceptButton() {
+    const key = state.pendingIndustry || 'trades';
+    const label = key === 'custom' ? 'Your Workflow' : (PRESETS[key] ? PRESETS[key].label : 'Selected Industry');
+    const count = state.selectedCloudTerms.size;
+    $('accept-industry-btn').textContent = count > 0
+      ? ('Continue With ' + label + ' (' + count + ' picked) →')
+      : ('Continue With ' + label + ' →');
+    $('clear-cloud-btn').classList.toggle('is-hidden', count === 0);
+  }
+
+  function renderWordCloud(key) {
+    const cloudEl = $('word-cloud');
+    const panelEl = $('cloud-panel');
+    const words = WORD_CLOUDS[key] || WORD_CLOUDS.custom;
+    const label = key === 'custom' ? 'General Ops' : (PRESETS[key] ? PRESETS[key].label : 'Selected Area');
+
+    $('cloud-title').textContent = 'Related in ' + label;
+    cloudEl.innerHTML = '';
+
+    words.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = state.selectedCloudTerms.has(item.text);
+      btn.className = 'cloud-word wc-' + item.size + (isSelected ? ' selected' : '');
+      btn.style.setProperty('--i', idx);
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.textContent = item.text;
+      btn.addEventListener('click', () => {
+        if (state.selectedCloudTerms.has(item.text)) {
+          state.selectedCloudTerms.delete(item.text);
+          btn.classList.remove('selected');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          state.selectedCloudTerms.add(item.text);
+          btn.classList.add('selected');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        updateAcceptButton();
+      });
+      cloudEl.appendChild(btn);
+    });
+
+    panelEl.classList.remove('is-hidden', 'is-animating');
+    void panelEl.offsetWidth;
+    panelEl.classList.add('is-animating');
+    updateAcceptButton();
+  }
+
+  function selectIndustryTile(key) {
+    if (state.pendingIndustry !== key) {
+      state.selectedCloudTerms.clear();
+    }
+    state.pendingIndustry = key;
+    document.querySelectorAll('.industry-tile').forEach(tile => {
+      const isMatch = tile.dataset.industry === key;
+      tile.classList.toggle('active', isMatch);
+      tile.setAttribute('aria-pressed', String(isMatch));
+    });
+    renderWordCloud(key);
+  }
+
+  function acceptIndustry() {
+    const key = state.pendingIndustry || state.preset || 'trades';
+    const p = PRESETS[key] || PRESETS.custom;
+    state.step = 'builder';
+
+    $('industry-stage').classList.add('is-hidden');
+    const builderEl = $('builder-stage');
+    builderEl.classList.remove('is-hidden', 'stage-enter');
+    void builderEl.offsetWidth;
+    builderEl.classList.add('stage-enter');
+
+    $('mode-controls').classList.remove('is-hidden');
+    $('change-industry-btn').classList.remove('is-hidden');
+    $('chassis-engine-label').textContent = p.label.toUpperCase();
+
+    if (state.selectedCloudTerms.size > 0) {
+      const pickedText = p.label + ': ' + Array.from(state.selectedCloudTerms).join(', ');
+      $('bottleneck-input').value = pickedText;
+      parseBottleneck(pickedText, { forcedPreset: key });
+    } else {
+      loadPreset(key);
+      triggerFlowSurge();
+    }
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('workbench').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function reopenIndustryPicker() {
+    state.step = 'pick';
+    $('builder-stage').classList.add('is-hidden');
+    $('mode-controls').classList.add('is-hidden');
+    $('change-industry-btn').classList.add('is-hidden');
+    $('industry-stage').classList.remove('is-hidden');
+    $('chassis-engine-label').textContent = 'PICK YOUR INDUSTRY';
+    if (state.pendingIndustry) {
+      renderWordCloud(state.pendingIndustry);
+    }
+  }
+
   // Event bindings
+  document.querySelectorAll('.industry-tile').forEach(tile => {
+    tile.addEventListener('click', () => selectIndustryTile(tile.dataset.industry));
+  });
+  $('clear-cloud-btn').addEventListener('click', () => {
+    state.selectedCloudTerms.clear();
+    document.querySelectorAll('.cloud-word').forEach(btn => {
+      btn.classList.remove('selected');
+      btn.setAttribute('aria-pressed', 'false');
+    });
+    updateAcceptButton();
+  });
+  $('accept-industry-btn').addEventListener('click', acceptIndustry);
+  $('change-industry-btn').addEventListener('click', reopenIndustryPicker);
+
   $('mode-simple-btn').addEventListener('click', () => setMode('simple'));
   $('mode-expert-btn').addEventListener('click', () => setMode('expert'));
 
@@ -3858,13 +4307,6 @@ footer{
     btn.addEventListener('click', () => {
       state.mobileStep = Number(btn.dataset.step);
       renderSimpleFlow();
-    });
-  });
-
-  document.querySelectorAll('.preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      loadPreset(btn.dataset.preset);
-      triggerFlowSurge();
     });
   });
 
