@@ -328,8 +328,8 @@ h1{
 .solo-strip{
   display:flex;
   align-items:center;
-  gap:12px;
-  padding:11px 15px;
+  gap:18px;
+  padding:14px 18px;
   border-radius:var(--radius-lg);
   background-color:var(--surface-1);
   background-image:var(--sheen);
@@ -337,15 +337,17 @@ h1{
   -webkit-backdrop-filter:blur(16px) saturate(135%);
   border:1px solid var(--hairline);
   box-shadow:var(--highlight), var(--shadow-soft);
-  max-width:540px;
+  max-width:600px;
   margin-bottom:24px;
 }
 .solo-strip img{
-  width:42px;
-  height:42px;
-  border-radius:50%;
+  width:96px;
+  height:96px;
+  border-radius:16px;
   object-fit:cover;
-  border:1px solid var(--hairline-strong);
+  object-position:center 15%;
+  border:1.5px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 26px rgba(0,0,0,.38), 0 0 0 1px rgba(224,90,43,.22);
   flex:0 0 auto;
 }
 .solo-strip-text{
@@ -2091,6 +2093,8 @@ footer{
   .topbar-inner{padding:10px 16px}
   .wrap{padding:0 16px}
   .loc-pill{display:none}
+  .solo-strip{padding:12px 14px;gap:14px}
+  .solo-strip img{width:76px;height:76px;border-radius:14px}
   .mobile-step-tabs{
     display:grid;
     grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);
@@ -2240,7 +2244,7 @@ footer{
           Most business owners try AI, get burned by one confident mistake, and go right back to checking every photo, quote, and PDF by hand. I build checks that follow your exact checklist, flag missing details and pricing errors, and hold every quote or email until someone in your office clicks Approve.
         </p>
         <div class="solo-strip">
-          <img src="./assets/bradley.webp" alt="Bradley Stone" width="42" height="42">
+          <img src="./assets/headshot.webp" alt="Bradley Stone" width="96" height="96">
           <div class="solo-strip-text">
             You work with me directly. I'm one person, with no hand-offs.
             <span>Fixed price · Runs in your own accounts · Instant off switch included</span>
