@@ -767,15 +767,16 @@ h2{
 
 /* Simple 4-Step Linear Causal Flow */
 .simple-flow-wrap{
-  margin-bottom:22px;
+  margin-bottom:0;
 }
 .simple-flow{
   display:grid;
-  grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;
-  gap:10px;
+  grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);
+  gap:0;
   align-items:stretch;
 }
 .causal-card{
+  position:relative;
   background-color:var(--surface-2);
   background-image:var(--sheen);
   border:1px solid var(--hairline-strong);
@@ -788,6 +789,9 @@ h2{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.20);
   transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
 }
+.causal-card[data-step="0"]{border-top-color:rgba(224,90,43,.42)}
+.causal-card[data-step="1"]{border-top-color:rgba(239,109,63,.45)}
+.causal-card[data-step="2"]{border-top-color:rgba(245,158,11,.42)}
 .mobile-step-tabs{
   display:none;
 }
@@ -796,24 +800,133 @@ h2{
 }
 .causal-card.locked{
   border-color:var(--pass-bd);
-  background:linear-gradient(180deg, rgba(39,166,68,.10) 0%, var(--surface-2) 100%);
+  border-top-color:rgba(110,231,135,.55);
+  background:linear-gradient(180deg, rgba(39,166,68,.11) 0%, var(--surface-2) 100%);
+}
+.causal-card.has-in::before,
+.causal-card.has-out::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  width:7px;
+  height:18px;
+  transform:translateY(-50%);
+  background:linear-gradient(180deg, rgba(11,14,20,.95), rgba(28,34,46,.95));
+  border:1px solid rgba(255,255,255,.14);
+  z-index:2;
+  pointer-events:none;
+}
+.causal-card.has-in::before{
+  left:-1px;
+  border-left:none;
+  border-radius:0 4px 4px 0;
+  box-shadow:inset -2px 0 0 rgba(239,109,63,.55);
+}
+.causal-card.has-out::after{
+  right:-1px;
+  border-right:none;
+  border-radius:4px 0 0 4px;
+  box-shadow:inset 2px 0 0 rgba(224,90,43,.65);
+}
+.causal-card[data-step="2"].has-out::after{
+  box-shadow:inset 2px 0 0 rgba(245,158,11,.65);
+}
+.causal-card.locked.has-in::before{
+  border-color:var(--pass-bd);
+  box-shadow:inset -2px 0 0 var(--pass-fg);
 }
 .causal-connector{
   display:flex;
-  flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:4px;
-  color:var(--kiln-hover);
-  font-family:'Geist Mono',monospace;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.06em;
-  padding:0 2px;
+  position:relative;
+  min-width:0;
+  overflow:visible;
 }
-.causal-connector-arrow{
-  font-size:18px;
-  line-height:1;
+.pipe-svg{
+  width:44px;
+  height:44px;
+  display:block;
+  overflow:visible;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));
+}
+.pipe-node{
+  transform-origin:22px 22px;
+  transition:transform .28s var(--ease-butter), filter .28s var(--ease-butter);
+}
+.pipe-pulse{
+  stroke-dasharray:12 56;
+  stroke-dashoffset:56;
+  opacity:.82;
+  animation:pipeFlow 3.2s linear infinite;
+}
+.causal-connector[data-conn="2"] .pipe-pulse{animation-delay:.55s}
+.causal-connector[data-conn="3"] .pipe-pulse{animation-delay:1.1s}
+@keyframes pipeFlow{
+  0%{stroke-dashoffset:56;opacity:0}
+  12%{opacity:.9}
+  75%{opacity:.9}
+  100%{stroke-dashoffset:-16;opacity:0}
+}
+.simple-flow-wrap.is-surging .pipe-node{
+  animation:nodeKick .55s var(--ease-butter);
+}
+.simple-flow-wrap.is-surging .causal-connector[data-conn="2"] .pipe-node{animation-delay:.08s}
+.simple-flow-wrap.is-surging .causal-connector[data-conn="3"] .pipe-node{animation-delay:.16s}
+.simple-flow-wrap.is-surging .pipe-rail{stroke-opacity:1}
+@keyframes nodeKick{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.14);filter:drop-shadow(0 0 8px rgba(239,109,63,.55))}
+  100%{transform:scale(1)}
+}
+.pipeline-bus{
+  display:flex;
+  flex-direction:column;
+  margin-top:-1px;
+}
+.pipeline-manifold{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);
+  height:16px;
+}
+.bus-tap{
+  position:relative;
+  height:16px;
+}
+.bus-tap::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:1.5px;
+  transform:translateX(-50%);
+  background:rgba(224,90,43,.45);
+}
+.bus-tap.tap-3::after{background:rgba(245,158,11,.45)}
+.bus-tap.tap-4::after{background:rgba(39,166,68,.50)}
+.bus-rail{
+  position:absolute;
+  left:calc((100% - 132px) / 8);
+  right:calc((100% - 132px) / 8);
+  bottom:0;
+  height:1.5px;
+  background:linear-gradient(90deg, rgba(224,90,43,.55) 0%, rgba(239,109,63,.75) 38%, rgba(245,158,11,.65) 70%, rgba(39,166,68,.65) 100%);
+  box-shadow:0 0 10px rgba(224,90,43,.22);
+}
+.pipeline-drop{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 84px minmax(0,1.25fr);
+  height:18px;
+}
+.bus-drop-stem{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+.simple-flow-wrap.is-surging .bus-rail{
+  filter:brightness(1.45);
 }
 .simple-chip-grid{
   display:flex;
@@ -1142,7 +1255,7 @@ h2{
   transition:opacity .25s var(--ease-butter);
 }
 .chassis.is-simple .console-split{
-  grid-template-columns:minmax(0, 1fr) 74px minmax(0, 1.3fr);
+  grid-template-columns:minmax(0, 1fr) 84px minmax(0, 1.25fr);
 }
 .chassis.is-simple .stage-title{font-size:18px}
 .chassis.is-simple .causal-card{padding:18px;gap:12px}
@@ -1206,6 +1319,7 @@ h2{
   opacity:.58;
 }
 .console-pane{
+  position:relative;
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-lg);
   padding:20px;
@@ -1224,6 +1338,31 @@ h2{
   border-color:rgba(224,90,43,.34);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.26);
 }
+.pane-raw::after,
+.pane-out::before{
+  content:"";
+  position:absolute;
+  top:98px;
+  width:7px;
+  height:20px;
+  transform:translateY(-50%);
+  background:linear-gradient(180deg, rgba(11,14,20,.95), rgba(28,34,46,.95));
+  border:1px solid rgba(255,255,255,.15);
+  z-index:2;
+  pointer-events:none;
+}
+.pane-raw::after{
+  right:-1px;
+  border-right:none;
+  border-radius:4px 0 0 4px;
+  box-shadow:inset 2px 0 0 rgba(224,90,43,.65);
+}
+.pane-out::before{
+  left:-1px;
+  border-left:none;
+  border-radius:0 4px 4px 0;
+  box-shadow:inset -2px 0 0 rgba(245,158,11,.75);
+}
 .pane-header{
   display:flex;
   justify-content:space-between;
@@ -1237,32 +1376,98 @@ h2{
   color:var(--ink-subtle);
 }
 .pane-bridge{
+  position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
-  gap:6px;
-  position:relative;
+  justify-content:flex-start;
+  padding-top:75px;
 }
-.bridge-line{
+.bridge-top-feed{
+  position:absolute;
+  top:0;
+  left:50%;
   width:2px;
-  flex:1;
-  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(224,90,43,.45), rgba(255,255,255,.04));
+  height:75px;
+  transform:translateX(-50%);
+  background:linear-gradient(180deg, rgba(239,109,63,.55) 0%, rgba(239,109,63,.22) 100%);
+}
+.chassis:not(.is-simple) .bridge-top-feed{display:none}
+.bridge-track{
+  position:relative;
+  width:100%;
+  height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.bridge-pipe-svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.bridge-pulse{
+  stroke-dasharray:16 96;
+  stroke-dashoffset:96;
+  animation:bridgeFlow 2.6s linear infinite;
+}
+@keyframes bridgeFlow{
+  0%{stroke-dashoffset:96;opacity:0}
+  15%{opacity:.95}
+  80%{opacity:.95}
+  100%{stroke-dashoffset:-20;opacity:0}
 }
 .bridge-badge{
-  padding:7px 12px;
+  position:relative;
+  z-index:2;
+  min-width:46px;
+  height:46px;
+  padding:0 12px;
   border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
   background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
   color:#FFF9F5;
-  display:grid;
-  place-items:center;
   font-family:'Geist Mono',monospace;
   font-weight:700;
-  font-size:11.5px;
+  font-size:11px;
   letter-spacing:.05em;
-  text-align:center;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 0 4px rgba(21,26,35,.85), 0 6px 18px rgba(224,90,43,.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.36),
+    0 0 0 5px rgba(14,17,23,.92),
+    0 0 0 6px rgba(239,109,63,.28),
+    0 8px 22px rgba(224,90,43,.34);
+  transition:transform .24s var(--ease-butter), box-shadow .24s var(--ease-butter), background .24s var(--ease-butter);
 }
+.chassis.is-simple .bridge-badge{
+  width:46px;
+  padding:0;
+}
+.chassis.is-simple .bridge-label{display:none}
+.console-split.is-surging .bridge-badge{
+  transform:scale(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    0 0 0 5px rgba(14,17,23,.92),
+    0 0 0 7px rgba(245,158,11,.45),
+    0 10px 28px rgba(224,90,43,.48);
+}
+.pane-bridge[data-state="paused"] .bridge-badge,
+.pane-bridge[data-state="hold"] .bridge-badge{
+  background:linear-gradient(180deg, rgba(45,54,72,.95) 0%, rgba(28,34,46,.98) 100%);
+  color:var(--warn-fg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 5px rgba(14,17,23,.92), 0 0 0 6px var(--warn-bd);
+}
+.pane-bridge[data-state="unchecked"] .bridge-badge{
+  background:var(--surface-2);
+  color:var(--ink-subtle);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 5px rgba(14,17,23,.92), 0 0 0 6px var(--hairline-strong);
+}
+.pane-bridge:not([data-state="active"]) .bridge-pulse{display:none}
+.pane-bridge:not([data-state="active"]) .bridge-rail{stroke-opacity:.22}
 .defect-list{
   display:grid;
   gap:8px;
@@ -1634,11 +1839,30 @@ footer{
   .hero-grid{grid-template-columns:1fr}
   .rail-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
   .simple-flow, .chassis.is-simple .simple-flow{grid-template-columns:1fr}
-  .causal-connector{flex-direction:row;padding:2px 0}
-  .causal-connector-arrow{transform:rotate(90deg)}
-  .console-split, .chassis.is-simple .console-split{grid-template-columns:1fr;gap:12px}
-  .pane-bridge{flex-direction:row;padding:4px 0}
-  .bridge-line{height:2px;width:auto}
+  .causal-card.has-in::before, .causal-card.has-out::after,
+  .pane-raw::after, .pane-out::before,
+  .pipeline-manifold, .pipeline-drop, .bridge-top-feed, .bridge-pipe-svg{display:none}
+  .simple-flow-wrap{margin-bottom:14px}
+  .causal-connector{height:36px}
+  .pipe-svg{transform:rotate(90deg)}
+  .console-split, .chassis.is-simple .console-split{grid-template-columns:1fr;gap:0}
+  .pane-bridge{
+    padding-top:0;
+    height:52px;
+    justify-content:center;
+  }
+  .pane-bridge::before{
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:50%;
+    width:2px;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg, rgba(224,90,43,.65), rgba(245,158,11,.65));
+  }
+  .bridge-track{height:46px}
+  .bridge-icon{transform:rotate(90deg)}
   .grid-3{grid-template-columns:1fr}
 }
 @media (max-width: 768px){
@@ -1650,37 +1874,71 @@ footer{
   .loc-pill{display:none}
   .mobile-step-tabs{
     display:grid;
-    grid-template-columns:repeat(4, minmax(0, 1fr));
-    gap:6px;
+    grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);
+    align-items:center;
+    gap:0;
+    padding:4px;
     margin-bottom:10px;
+    border-radius:var(--radius-md);
+    background:var(--well);
+    border:1px solid var(--hairline-strong);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.32);
   }
   .mobile-step-tab{
-    min-height:42px;
-    padding:6px 4px;
+    min-width:0;
+    min-height:44px;
+    padding:4px 2px;
     border-radius:var(--radius-sm);
-    border:1px solid var(--hairline);
-    background-color:var(--well);
-    background-image:var(--sheen);
+    border:1px solid transparent;
+    background:transparent;
     color:var(--ink-muted);
-    font-family:'Geist Mono',monospace;
-    font-size:12.5px;
-    font-weight:600;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1px;
     cursor:pointer;
-    text-align:center;
     transition:background .22s var(--ease-butter), color .22s var(--ease-butter), border-color .22s var(--ease-butter);
+  }
+  .mst-num{
+    font-family:'Geist Mono',monospace;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.06em;
+    opacity:.72;
+  }
+  .mst-lbl{
+    font-size:12px;
+    font-weight:600;
+    line-height:1.15;
+    white-space:nowrap;
   }
   .mobile-step-tab.active{
     background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
     color:var(--cream-ink);
-    border-color:rgba(255,255,255,.7);
-    box-shadow:0 4px 12px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.9);
+    border-color:rgba(255,255,255,.72);
+    box-shadow:0 4px 12px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.9);
   }
+  .mobile-step-tab.is-approve.active{
+    background:linear-gradient(180deg, rgba(39,166,68,.28) 0%, rgba(27,118,49,.26) 100%);
+    color:var(--pass-fg);
+    border-color:var(--pass-bd);
+    box-shadow:0 4px 12px rgba(39,166,68,.22), inset 0 1px 0 rgba(110,231,135,.32);
+  }
+  .mst-chev{
+    display:grid;
+    place-items:center;
+    color:rgba(239,109,63,.75);
+  }
+  .mst-chev.is-approve{color:rgba(110,231,135,.78)}
   .simple-flow .causal-connector{display:none}
   .simple-flow .causal-card{display:none}
   .simple-flow .causal-card.mobile-active{display:flex}
   .mobile-delta-bar{
+    position:relative;
     display:block;
     margin-top:10px;
+    margin-bottom:16px;
     padding:10px 12px;
     border-radius:var(--radius-sm);
     background:var(--well);
@@ -1689,15 +1947,29 @@ footer{
     font-size:13px;
     color:var(--pass-fg);
   }
+  .mobile-delta-bar::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:100%;
+    width:2px;
+    height:16px;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg, rgba(239,109,63,.65), rgba(239,109,63,.12));
+  }
   .pane-out{order:-1}
-  .pane-bridge{order:0}
+  .pane-bridge{order:0;height:46px}
   .pane-raw{order:1}
+  .bridge-badge{height:38px;min-width:38px}
+  .chassis.is-simple .bridge-badge{width:38px}
+  .bridge-icon{transform:rotate(-90deg)}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     transition:none !important;
     animation:none !important;
   }
+  .pipe-pulse, .bridge-pulse{display:none !important}
   .nav-cta:hover, .btn:hover, .preset-btn:hover, .chip-btn:hover, .brick-pill:hover, .workflow-brick:hover, .addon-btn:hover, .play-pill:hover, .mini-btn-approve:hover, .mini-btn-flag:hover{
     transform:none !important;
   }
@@ -1803,6 +2075,28 @@ footer{
     </div>
 
     <div class="chassis is-simple" id="workbench-chassis">
+      <svg class="svg-defs" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <defs>
+          <linearGradient id="pipeGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E05A2B"/>
+            <stop offset="100%" stop-color="#EF6D3F"/>
+          </linearGradient>
+          <linearGradient id="pipeGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#EF6D3F"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+          <linearGradient id="pipeGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F59E0B"/>
+            <stop offset="65%" stop-color="#27A644"/>
+            <stop offset="100%" stop-color="#6EE787"/>
+          </linearGradient>
+          <linearGradient id="bridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="rgba(224,90,43,.55)"/>
+            <stop offset="50%" stop-color="#EF6D3F"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+      </svg>
       <div class="chassis-top">
         <div class="chassis-title">
           <span class="led led-kiln"></span>
@@ -1867,38 +2161,74 @@ footer{
       <!-- SIMPLE MODE: 4-Step Linear Causal Chain -->
       <div class="simple-flow-wrap" id="simple-flow-wrap">
         <div class="mobile-step-tabs" id="mobile-step-tabs">
-          <button type="button" class="mobile-step-tab active" data-step="0">01 Input</button>
-          <button type="button" class="mobile-step-tab" data-step="1">02 Check</button>
-          <button type="button" class="mobile-step-tab" data-step="2">03 Draft</button>
-          <button type="button" class="mobile-step-tab" data-step="3">04 Approve</button>
+          <button type="button" class="mobile-step-tab active" data-step="0"><span class="mst-num">01</span><span class="mst-lbl">Input</span></button>
+          <span class="mst-chev" aria-hidden="true"><svg viewBox="0 0 10 14" width="10" height="14" fill="none"><path d="M2.5 2.5L7.5 7L2.5 11.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <button type="button" class="mobile-step-tab" data-step="1"><span class="mst-num">02</span><span class="mst-lbl">Check</span></button>
+          <span class="mst-chev" aria-hidden="true"><svg viewBox="0 0 10 14" width="10" height="14" fill="none"><path d="M2.5 2.5L7.5 7L2.5 11.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <button type="button" class="mobile-step-tab" data-step="2"><span class="mst-num">03</span><span class="mst-lbl">Draft</span></button>
+          <span class="mst-chev is-approve" aria-hidden="true"><svg viewBox="0 0 10 14" width="10" height="14" fill="none"><path d="M2.5 2.5L7.5 7L2.5 11.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <button type="button" class="mobile-step-tab is-approve" data-step="3"><span class="mst-num">04</span><span class="mst-lbl">Approve</span></button>
         </div>
         <div class="simple-flow">
-          <div class="causal-card mobile-active" id="simple-card-ingest" data-step="0">
+          <div class="causal-card has-out mobile-active" id="simple-card-ingest" data-step="0">
             <span class="stage-num">01 · INPUT</span>
             <div class="stage-title">What Arrives</div>
             <div class="simple-chip-grid" id="simple-ingest-chips"></div>
           </div>
-          <div class="causal-connector" aria-hidden="true">
-            <span class="causal-connector-arrow">➔</span>
+          <div class="causal-connector" data-conn="1" aria-hidden="true">
+            <svg class="pipe-svg" viewBox="0 0 44 44" fill="none">
+              <rect x="0" y="19" width="44" height="6" fill="rgba(11,14,20,.92)"/>
+              <line x1="0" y1="19" x2="44" y2="19" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+              <line x1="0" y1="25" x2="44" y2="25" stroke="rgba(0,0,0,.45)" stroke-width="1"/>
+              <line class="pipe-rail" x1="0" y1="22" x2="44" y2="22" stroke="url(#pipeGrad1)" stroke-width="2.5" stroke-opacity=".55"/>
+              <line class="pipe-pulse" x1="0" y1="22" x2="44" y2="22" stroke="#FFD6C2" stroke-width="2.5" stroke-linecap="round"/>
+              <g class="pipe-node">
+                <circle cx="22" cy="22" r="14.5" fill="rgba(20,25,36,.96)" stroke="url(#pipeGrad1)" stroke-width="1.5"/>
+                <circle cx="22" cy="22" r="11" fill="rgba(224,90,43,.16)"/>
+                <path d="M16.5 22H27M23 17.5L27.5 22L23 26.5" stroke="#FFF6F0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
           </div>
-          <div class="causal-card" id="simple-card-checks" data-step="1">
+          <div class="causal-card has-in has-out" id="simple-card-checks" data-step="1">
             <span class="stage-num">02 · CHECK</span>
             <div class="stage-title">Catch Gaps</div>
             <div class="simple-chip-grid" id="simple-check-chips"></div>
             <div class="custom-bricks-wrap" id="simple-custom-wrap"></div>
           </div>
-          <div class="causal-connector" aria-hidden="true">
-            <span class="causal-connector-arrow">➔</span>
+          <div class="causal-connector" data-conn="2" aria-hidden="true">
+            <svg class="pipe-svg" viewBox="0 0 44 44" fill="none">
+              <rect x="0" y="19" width="44" height="6" fill="rgba(11,14,20,.92)"/>
+              <line x1="0" y1="19" x2="44" y2="19" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+              <line x1="0" y1="25" x2="44" y2="25" stroke="rgba(0,0,0,.45)" stroke-width="1"/>
+              <line class="pipe-rail" x1="0" y1="22" x2="44" y2="22" stroke="url(#pipeGrad2)" stroke-width="2.5" stroke-opacity=".58"/>
+              <line class="pipe-pulse" x1="0" y1="22" x2="44" y2="22" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"/>
+              <g class="pipe-node">
+                <circle cx="22" cy="22" r="14.5" fill="rgba(20,25,36,.96)" stroke="url(#pipeGrad2)" stroke-width="1.5"/>
+                <circle cx="22" cy="22" r="11" fill="rgba(245,158,11,.15)"/>
+                <path d="M16.5 22H27M23 17.5L27.5 22L23 26.5" stroke="#FFF8EB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
           </div>
-          <div class="causal-card" id="simple-card-outputs" data-step="2">
+          <div class="causal-card has-in has-out" id="simple-card-outputs" data-step="2">
             <span class="stage-num">03 · DRAFT</span>
             <div class="stage-title">Next Step</div>
             <div class="simple-chip-grid" id="simple-output-chips"></div>
           </div>
-          <div class="causal-connector" aria-hidden="true">
-            <span class="causal-connector-arrow">➔</span>
+          <div class="causal-connector is-approve" data-conn="3" aria-hidden="true">
+            <svg class="pipe-svg" viewBox="0 0 44 44" fill="none">
+              <rect x="0" y="19" width="44" height="6" fill="rgba(11,14,20,.92)"/>
+              <line x1="0" y1="19" x2="44" y2="19" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+              <line x1="0" y1="25" x2="44" y2="25" stroke="rgba(0,0,0,.45)" stroke-width="1"/>
+              <line class="pipe-rail" x1="0" y1="22" x2="44" y2="22" stroke="url(#pipeGrad3)" stroke-width="2.5" stroke-opacity=".68"/>
+              <line class="pipe-pulse" x1="0" y1="22" x2="44" y2="22" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"/>
+              <g class="pipe-node">
+                <circle cx="22" cy="22" r="14.5" fill="rgba(18,28,24,.96)" stroke="url(#pipeGrad3)" stroke-width="1.5"/>
+                <circle cx="22" cy="22" r="11" fill="rgba(39,166,68,.18)"/>
+                <path d="M16.5 22H27M23 17.5L27.5 22L23 26.5" stroke="#DCFCE7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
           </div>
-          <div class="causal-card locked" id="simple-card-approve" data-step="3">
+          <div class="causal-card locked has-in" id="simple-card-approve" data-step="3">
             <span class="stage-num" style="color:var(--pass-fg)">04 · APPROVE</span>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
               <div class="stage-title">Your Sign-Off</div>
@@ -1908,6 +2238,25 @@ footer{
               <span>🔒 You Approve</span>
             </button>
             <p class="locked-note">Nothing sends without your click.</p>
+          </div>
+        </div>
+        <div class="pipeline-bus" aria-hidden="true">
+          <div class="pipeline-manifold">
+            <span class="bus-tap tap-1"></span><span></span>
+            <span class="bus-tap tap-2"></span><span></span>
+            <span class="bus-tap tap-3"></span><span></span>
+            <span class="bus-tap tap-4"></span>
+            <span class="bus-rail"></span>
+          </div>
+          <div class="pipeline-drop">
+            <span></span>
+            <span class="bus-drop-stem">
+              <svg viewBox="0 0 16 18" width="16" height="18" fill="none">
+                <line x1="8" y1="0" x2="8" y2="14" stroke="#EF6D3F" stroke-width="2" stroke-opacity=".7"/>
+                <path d="M4.2 10.5L8 14.5L11.8 10.5" stroke="#EF6D3F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span></span>
           </div>
         </div>
         <div class="mobile-delta-bar" id="mobile-delta-bar"></div>
@@ -2034,10 +2383,22 @@ footer{
           </div>
         </div>
 
-        <div class="pane-bridge" aria-hidden="true">
-          <div class="bridge-line"></div>
-          <div class="bridge-badge" id="bridge-badge">➔</div>
-          <div class="bridge-line"></div>
+        <div class="pane-bridge" id="pane-bridge" data-state="active" aria-hidden="true">
+          <span class="bridge-top-feed"></span>
+          <div class="bridge-track">
+            <svg class="bridge-pipe-svg" viewBox="0 0 84 48" preserveAspectRatio="none" fill="none">
+              <rect x="0" y="21" width="84" height="6" fill="rgba(11,14,20,.92)"/>
+              <line x1="0" y1="21" x2="84" y2="21" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+              <line class="bridge-rail" x1="0" y1="24" x2="84" y2="24" stroke="url(#bridgeGrad)" stroke-width="2.5" stroke-opacity=".75"/>
+              <line class="bridge-pulse" x1="0" y1="24" x2="84" y2="24" stroke="#FFE4D6" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="bridge-badge" id="bridge-badge">
+              <span class="bridge-label" id="bridge-label"></span>
+              <svg class="bridge-icon" id="bridge-icon" viewBox="0 0 22 22" width="20" height="20" fill="none">
+                <path d="M4.5 11H16.5M11.8 6L17 11L11.8 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
         </div>
 
         <div class="console-pane pane-out">
@@ -2530,6 +2891,37 @@ footer{
     }, 900);
   }
 
+  let surgeTimer = null;
+  function triggerFlowSurge() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = [$('simple-flow-wrap'), $('console-split')].filter(Boolean);
+    targets.forEach(el => el.classList.remove('is-surging'));
+    if (targets[0]) void targets[0].offsetWidth;
+    targets.forEach(el => el.classList.add('is-surging'));
+    clearTimeout(surgeTimer);
+    surgeTimer = setTimeout(() => {
+      targets.forEach(el => el.classList.remove('is-surging'));
+    }, 650);
+  }
+
+  function setBridgeState(stateName, expertLabel) {
+    const bridge = $('pane-bridge');
+    const lbl = $('bridge-label');
+    const icon = $('bridge-icon');
+    const isSimple = state.mode === 'simple';
+    if (bridge) bridge.dataset.state = stateName;
+    if (lbl) lbl.textContent = isSimple ? '' : (expertLabel || 'THEREFORE');
+    if (icon) {
+      if (stateName === 'paused' || stateName === 'hold') {
+        icon.innerHTML = '<path d="M8 6.5V15.5M14 6.5V15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+      } else if (stateName === 'unchecked') {
+        icon.innerHTML = '<path d="M6 11H16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+      } else {
+        icon.innerHTML = '<path d="M4.5 11H16.5M11.8 6L17 11L11.8 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+    }
+  }
+
   function setMode(mode) {
     state.mode = mode === 'expert' ? 'expert' : 'simple';
     $('mode-simple-btn').classList.toggle('active', state.mode === 'simple');
@@ -2762,6 +3154,7 @@ footer{
     state.causalReasons = reasons;
     state.lastDeltaText = 'Matched ' + PRESETS[finalPreset].label + ' ➔ checks & draft updated for your queue.';
     renderAll();
+    triggerFlowSurge();
     clearFlashLater();
   }
 
@@ -3051,7 +3444,7 @@ footer{
       $('raw-source-label').textContent = 'WAITING';
       $('raw-meta').textContent = 'NO QUEUE IN "' + truncate(state.bottleneckText, 36).toUpperCase() + '"';
       $('raw-body').textContent = 'Type a real paperwork or inbox queue above, or pick an industry preset.';
-      $('bridge-badge').textContent = isSimple ? '⏸' : 'PAUSED';
+      setBridgeState('paused', 'PAUSED');
       $('output-mode-badge').className = 'badge badge-warn';
       $('output-mode-badge').textContent = 'PICK A QUEUE';
       const row = document.createElement('div');
@@ -3072,7 +3465,7 @@ footer{
       $('raw-source-label').textContent = 'BOUNDARY HOLD';
       $('raw-meta').textContent = 'OUTSIDE QUICK-BUILD SCOPE';
       $('raw-body').textContent = state.bottleneckText;
-      $('bridge-badge').textContent = isSimple ? '⏸' : 'HOLD';
+      setBridgeState('hold', 'HOLD');
       $('output-mode-badge').className = 'badge badge-flag';
       $('output-mode-badge').textContent = 'PAUSED';
       const row = document.createElement('div');
@@ -3134,7 +3527,7 @@ footer{
 
     const activeChecks = Array.from(state.checks);
     const hasAnyChecks = activeChecks.length > 0 || state.customBricks.length > 0;
-    $('bridge-badge').textContent = hasAnyChecks ? (isSimple ? '➔' : 'THEREFORE ➔') : (isSimple ? '—' : 'UNCHECKED');
+    setBridgeState(hasAnyChecks ? 'active' : 'unchecked', hasAnyChecks ? 'THEREFORE' : 'UNCHECKED');
 
     let hasComplianceHold = false;
     const promptMentionsDuplicate = /\b(duplicate|duplicates|twice|double)\b/i.test(state.bottleneckText || '');
@@ -3409,6 +3802,7 @@ footer{
     state.lastEffectPulse = group + ':' + id;
     state.previewStatus = 'Updated — awaiting human sign-off';
     renderAll();
+    triggerFlowSurge();
     clearFlashLater();
   }
 
@@ -3452,6 +3846,7 @@ footer{
     state.lastEffectPulse = 'custom';
     state.previewStatus = 'Custom check added — awaiting human sign-off';
     renderAll();
+    triggerFlowSurge();
     clearFlashLater();
   }
 
@@ -3467,7 +3862,10 @@ footer{
   });
 
   document.querySelectorAll('.preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    btn.addEventListener('click', () => {
+      loadPreset(btn.dataset.preset);
+      triggerFlowSurge();
+    });
   });
 
   $('bottleneck-form').addEventListener('submit', e => {
