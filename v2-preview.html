@@ -75,7 +75,7 @@
   --radius-md:11px;
   --radius-lg:15px;
   --radius-xl:22px;
-  --max-w:1180px;
+  --max-w:1220px;
 }
 
 *{box-sizing:border-box}
@@ -90,7 +90,7 @@ body{
   background-attachment:fixed;
   color:var(--ink);
   font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  font-size:16px;
+  font-size:16.5px;
   line-height:1.62;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
@@ -186,12 +186,12 @@ button,input{font-family:inherit}
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:9px 16px;
-  min-height:40px;
+  padding:11px 20px;
+  min-height:46px;
   border-radius:var(--radius-md);
   background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
   color:#FFF9F5;
-  font-size:13.5px;
+  font-size:15px;
   font-weight:600;
   text-decoration:none;
   border:1px solid rgba(255,255,255,.16);
@@ -211,10 +211,10 @@ button,input{font-family:inherit}
   align-items:center;
   justify-content:center;
   gap:8px;
-  min-height:44px;
-  padding:10px 18px;
+  min-height:46px;
+  padding:11px 20px;
   border-radius:var(--radius-md);
-  font-size:14px;
+  font-size:15px;
   font-weight:600;
   text-decoration:none;
   cursor:pointer;
@@ -433,10 +433,10 @@ h1{
 }
 .badge{
   font-family:'Geist Mono',monospace;
-  font-size:10.5px;
+  font-size:11.5px;
   font-weight:600;
   letter-spacing:.06em;
-  padding:2px 8px;
+  padding:3px 9px;
   border-radius:var(--radius-sm);
   border:1px solid transparent;
   white-space:nowrap;
@@ -523,7 +523,7 @@ h2{
   -webkit-backdrop-filter:blur(18px) saturate(135%);
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-xl);
-  padding:24px;
+  padding:28px;
   box-shadow:var(--highlight), var(--shadow-chassis);
 }
 .chassis-top{
@@ -541,7 +541,7 @@ h2{
   align-items:center;
   gap:10px;
   font-family:'Geist Mono',monospace;
-  font-size:12px;
+  font-size:12.5px;
   letter-spacing:.07em;
   color:var(--ink-muted);
 }
@@ -554,14 +554,14 @@ h2{
   margin-bottom:18px;
 }
 .preset-btn{
-  min-height:40px;
-  padding:8px 15px;
+  min-height:42px;
+  padding:9px 16px;
   border-radius:var(--radius-md);
   background-color:var(--surface-2);
   background-image:var(--sheen);
   color:var(--ink-muted);
   border:1px solid var(--hairline);
-  font-size:13.5px;
+  font-size:14.5px;
   font-weight:500;
   cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
@@ -587,7 +587,7 @@ h2{
   background-image:var(--sheen);
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-lg);
-  padding:16px;
+  padding:18px;
   margin-bottom:22px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 24px rgba(0,0,0,.18);
 }
@@ -598,7 +598,7 @@ h2{
   align-items:center;
   gap:6px 12px;
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12.5px;
   letter-spacing:.06em;
   color:var(--ink-muted);
   margin-bottom:10px;
@@ -610,13 +610,13 @@ h2{
 }
 .prompt-input{
   flex:1 1 320px;
-  min-height:44px;
-  padding:10px 14px;
+  min-height:50px;
+  padding:12px 16px;
   border-radius:var(--radius-md);
   background:var(--well);
   color:var(--ink);
   border:1px solid var(--hairline-strong);
-  font-size:15px;
+  font-size:16.5px;
   outline:none;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.28);
   transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter), background-color .22s var(--ease-butter);
@@ -631,22 +631,22 @@ h2{
   flex-wrap:wrap;
   align-items:center;
   gap:8px;
-  margin-top:10px;
+  margin-top:12px;
 }
 .example-chips-label{
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:13px;
   color:var(--ink-subtle);
 }
 .chip-btn{
-  padding:5px 11px;
-  min-height:32px;
+  padding:6px 13px;
+  min-height:36px;
   border-radius:var(--radius-sm);
   background-color:var(--surface-1);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
   color:var(--ink-muted);
-  font-size:12px;
+  font-size:13.5px;
   cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
   transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
@@ -668,14 +668,14 @@ h2{
   box-shadow:inset 0 2px 6px rgba(0,0,0,.28);
 }
 .mode-btn{
-  min-height:34px;
-  padding:6px 14px;
+  min-height:38px;
+  padding:7px 16px;
   border-radius:var(--radius-sm);
   border:none;
   background:transparent;
   color:var(--ink-subtle);
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:13px;
   font-weight:600;
   letter-spacing:.06em;
   cursor:pointer;
@@ -692,7 +692,7 @@ h2{
 /* Causal Triage & Receipt Banner */
 .triage-banner{
   border-radius:var(--radius-lg);
-  padding:15px 17px;
+  padding:16px 18px;
   margin-bottom:20px;
   border:1px solid var(--hairline-strong);
   background-color:var(--surface-2);
@@ -727,12 +727,12 @@ h2{
   gap:8px;
 }
 .triage-title{
-  font-size:14.5px;
+  font-size:17.5px;
   font-weight:600;
   color:var(--ink);
 }
 .triage-sub{
-  font-size:13.5px;
+  font-size:15px;
   color:var(--ink-muted);
   margin:0;
 }
@@ -744,12 +744,12 @@ h2{
 .causal-chip{
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  padding:5px 11px;
+  gap:7px;
+  padding:6px 12px;
   border-radius:var(--radius-sm);
   background:var(--well);
   border:1px solid var(--hairline-strong);
-  font-size:12px;
+  font-size:13.5px;
   color:var(--ink-muted);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
 }
@@ -767,11 +767,11 @@ h2{
 
 /* Simple 4-Step Linear Causal Flow */
 .simple-flow-wrap{
-  margin-bottom:20px;
+  margin-bottom:22px;
 }
 .simple-flow{
   display:grid;
-  grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;
+  grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;
   gap:10px;
   align-items:stretch;
 }
@@ -780,10 +780,10 @@ h2{
   background-image:var(--sheen);
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-lg);
-  padding:15px;
+  padding:17px;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:11px;
   min-width:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.20);
   transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
@@ -806,29 +806,29 @@ h2{
   gap:4px;
   color:var(--kiln-hover);
   font-family:'Geist Mono',monospace;
-  font-size:10px;
+  font-size:11px;
   font-weight:700;
   letter-spacing:.06em;
   padding:0 2px;
 }
 .causal-connector-arrow{
-  font-size:15px;
+  font-size:18px;
   line-height:1;
 }
 .simple-chip-grid{
   display:flex;
   flex-wrap:wrap;
-  gap:6px;
+  gap:8px;
 }
 .brick-pill{
-  min-height:34px;
-  padding:5px 11px;
+  min-height:40px;
+  padding:7px 13px;
   border-radius:var(--radius-sm);
   border:1px solid var(--hairline);
   background-color:var(--well);
   background-image:var(--sheen);
   color:var(--ink-muted);
-  font-size:12px;
+  font-size:14.5px;
   font-weight:500;
   cursor:pointer;
   transition:background .22s var(--ease-butter), border-color .22s var(--ease-butter), transform .22s var(--ease-butter), box-shadow .22s var(--ease-butter), color .22s var(--ease-butter);
@@ -851,8 +851,8 @@ h2{
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  margin-top:12px;
-  padding-top:10px;
+  margin-top:14px;
+  padding-top:12px;
   border-top:1px solid var(--hairline);
 }
 .link-btn{
@@ -861,7 +861,7 @@ h2{
   padding:4px 0;
   color:var(--kiln-hover);
   font-family:'Geist Mono',monospace;
-  font-size:12px;
+  font-size:13.5px;
   font-weight:600;
   cursor:pointer;
   text-decoration:underline;
@@ -881,7 +881,7 @@ h2{
 }
 .rail-header-label{
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12.5px;
   letter-spacing:.08em;
   color:var(--ink-subtle);
 }
@@ -896,7 +896,7 @@ h2{
   background-image:var(--sheen);
   border:1px solid var(--hairline);
   border-radius:var(--radius-lg);
-  padding:15px;
+  padding:16px;
   display:flex;
   flex-direction:column;
   gap:10px;
@@ -915,12 +915,12 @@ h2{
 }
 .stage-num{
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12px;
   letter-spacing:.08em;
   color:var(--ink-subtle);
 }
 .stage-title{
-  font-size:14px;
+  font-size:17px;
   font-weight:600;
   color:var(--ink);
 }
@@ -931,14 +931,14 @@ h2{
 }
 .workflow-brick{
   width:100%;
-  min-height:38px;
-  padding:7px 11px;
+  min-height:42px;
+  padding:9px 12px;
   border-radius:var(--radius-sm);
   border:1px solid var(--hairline);
   background-color:var(--well);
   background-image:var(--sheen);
   color:var(--ink-muted);
-  font-size:12.5px;
+  font-size:14px;
   font-weight:500;
   text-align:left;
   cursor:pointer;
@@ -985,20 +985,20 @@ h2{
   align-items:center;
   justify-content:space-between;
   gap:6px;
-  padding:9px 10px;
+  padding:10px 12px;
   border-radius:var(--radius-sm);
   background:var(--pass-bg);
   border:1px solid var(--pass-bd);
   color:var(--pass-fg);
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12.5px;
   font-weight:600;
   cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
 }
 .locked-note{
-  font-size:12px;
-  line-height:1.45;
+  font-size:14px;
+  line-height:1.5;
   color:var(--ink-muted);
   margin:0;
 }
@@ -1008,7 +1008,7 @@ h2{
   border-radius:var(--radius-sm);
   background:var(--well);
   border:1px solid var(--pass-bd);
-  font-size:11.5px;
+  font-size:13px;
   color:var(--pass-fg);
   display:none;
 }
@@ -1028,13 +1028,13 @@ h2{
 }
 .custom-adder-bar input{
   flex:1 1 240px;
-  min-height:40px;
-  padding:8px 12px;
+  min-height:42px;
+  padding:9px 12px;
   border-radius:var(--radius-sm);
   background:var(--surface-1);
   border:1px solid var(--hairline-strong);
   color:var(--ink);
-  font-size:13.5px;
+  font-size:14.5px;
   outline:none;
   transition:border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
 }
@@ -1052,12 +1052,12 @@ h2{
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:5px 11px;
+  padding:6px 12px;
   border-radius:var(--radius-sm);
   background:var(--warn-bg);
   border:1px solid var(--warn-bd);
   color:var(--warn-fg);
-  font-size:12.5px;
+  font-size:13.5px;
   font-weight:500;
   max-width:100%;
   overflow-wrap:anywhere;
@@ -1067,14 +1067,14 @@ h2{
   border:none;
   color:inherit;
   cursor:pointer;
-  font-size:15px;
+  font-size:16px;
   line-height:1;
   padding:0 2px;
 }
 
 /* Add-Ons Tray */
 .addons-tray{
-  padding:15px 17px;
+  padding:16px 18px;
   background-color:var(--surface-2);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
@@ -1084,7 +1084,7 @@ h2{
 }
 .addons-title{
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12px;
   letter-spacing:.07em;
   color:var(--ink-subtle);
   margin-bottom:10px;
@@ -1099,14 +1099,14 @@ h2{
   gap:8px;
 }
 .addon-btn{
-  min-height:38px;
-  padding:7px 13px;
+  min-height:40px;
+  padding:7px 14px;
   border-radius:var(--radius-sm);
   background-color:var(--well);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
   color:var(--ink-muted);
-  font-size:12.5px;
+  font-size:13.5px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
@@ -1141,16 +1141,77 @@ h2{
   margin-bottom:20px;
   transition:opacity .25s var(--ease-butter);
 }
+.chassis.is-simple .console-split{
+  grid-template-columns:minmax(0, 1fr) 74px minmax(0, 1.3fr);
+}
+.chassis.is-simple .stage-title{font-size:18px}
+.chassis.is-simple .causal-card{padding:18px;gap:12px}
+.chassis.is-simple .simple-chip-grid{gap:8px}
+.chassis.is-simple .out-row{grid-template-columns:auto minmax(0, 1fr) auto;align-items:center}
+.chassis.is-simple .out-row span.detail{display:none}
+.chassis.is-simple .out-row strong{margin-bottom:0}
+.chassis.is-simple .out-rule{display:none}
+.chassis.is-simple .raw-tags{display:none}
+.chassis.is-simple .causal-card.locked .locked-note{display:none}
+.chassis.is-simple #scope-summary-text{display:none}
+.info-dot{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:1px solid var(--hairline-strong);
+  background:var(--surface-2);
+  color:var(--ink-subtle);
+  font-family:'Geist',sans-serif;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+  padding:0;
+  display:inline-grid;
+  place-items:center;
+  cursor:pointer;
+  flex:0 0 auto;
+  transition:color .18s var(--ease-butter), border-color .18s var(--ease-butter), background-color .18s var(--ease-butter);
+}
+.info-dot:hover, .info-dot:focus-visible{
+  color:var(--ink);
+  border-color:var(--kiln-bd);
+  background:var(--surface-3);
+  outline:none;
+}
+.ui-tooltip{
+  position:fixed;
+  z-index:200;
+  max-width:280px;
+  padding:10px 13px;
+  border-radius:var(--radius-md);
+  background:rgba(18,22,31,.96);
+  background-image:var(--sheen);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--hairline-strong);
+  box-shadow:var(--highlight), 0 14px 36px rgba(0,0,0,.48);
+  color:var(--ink);
+  font-size:13.5px;
+  line-height:1.48;
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .16s var(--ease-butter), transform .16s var(--ease-butter);
+}
+.ui-tooltip.open{
+  opacity:1;
+  transform:translateY(0);
+}
 .console-split.dimmed{
   opacity:.58;
 }
 .console-pane{
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-lg);
-  padding:18px;
+  padding:20px;
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:14px;
   min-width:0;
 }
 .pane-raw{
@@ -1171,7 +1232,7 @@ h2{
   padding-bottom:10px;
   border-bottom:1px solid var(--hairline);
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12.5px;
   letter-spacing:.07em;
   color:var(--ink-subtle);
 }
@@ -1189,7 +1250,7 @@ h2{
   background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(224,90,43,.45), rgba(255,255,255,.04));
 }
 .bridge-badge{
-  padding:6px 11px;
+  padding:7px 12px;
   border-radius:999px;
   background:linear-gradient(180deg, #EE6C3E 0%, #D95324 100%);
   color:#FFF9F5;
@@ -1197,34 +1258,35 @@ h2{
   place-items:center;
   font-family:'Geist Mono',monospace;
   font-weight:700;
-  font-size:10px;
+  font-size:11.5px;
   letter-spacing:.05em;
   text-align:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 0 4px rgba(21,26,35,.85), 0 6px 18px rgba(224,90,43,.28);
 }
 .defect-list{
   display:grid;
-  gap:6px;
-  margin-top:10px;
-  padding-top:10px;
+  gap:8px;
+  margin-top:12px;
+  padding-top:12px;
   border-top:1px dashed var(--hairline);
 }
 .defect-item{
-  font-size:12px;
+  font-size:14px;
+  line-height:1.48;
   color:var(--warn-fg);
   display:flex;
-  gap:6px;
+  gap:8px;
   align-items:baseline;
 }
 .defect-num{
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12px;
   color:var(--kiln-hover);
   font-weight:700;
 }
 .payload-drawer{
   margin-top:14px;
-  padding:13px;
+  padding:14px;
   border-radius:var(--radius-md);
   background:var(--well);
   border:1px solid var(--hairline);
@@ -1236,62 +1298,63 @@ h2{
   margin:0;
   white-space:pre-wrap;
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12.5px;
   color:var(--ink-muted);
-  line-height:1.45;
+  line-height:1.5;
 }
 .raw-card{
   background-color:var(--surface-1);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
   border-radius:var(--radius-md);
-  padding:13px;
-  font-size:13px;
+  padding:15px;
+  font-size:15px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
 }
 .raw-card-meta{
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12.5px;
   color:var(--ink-subtle);
-  margin-bottom:6px;
+  margin-bottom:8px;
 }
 .raw-snippet{
   margin:0;
   color:var(--ink-muted);
   white-space:pre-line;
-  font-size:13px;
+  font-size:15px;
+  line-height:1.58;
   overflow-wrap:anywhere;
 }
 .raw-tags{
   display:flex;
   flex-wrap:wrap;
   gap:6px;
-  margin-top:8px;
+  margin-top:10px;
 }
 .out-checks{
   display:grid;
-  gap:8px;
+  gap:10px;
 }
 .out-row{
   display:grid;
   grid-template-columns:auto minmax(0, 1fr) auto;
   align-items:start;
-  gap:10px;
-  padding:10px 12px;
+  gap:12px;
+  padding:12px 14px;
   border-radius:var(--radius-sm);
   background-color:var(--well);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
-  font-size:13px;
+  font-size:14.5px;
   overflow-wrap:anywhere;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
   transition:border-color .22s var(--ease-butter), background-color .22s var(--ease-butter);
 }
-.out-row strong{display:block;font-size:13px;color:var(--ink)}
-.out-row span.detail{display:block;font-size:12px;color:var(--ink-muted)}
+.out-row strong{display:block;font-size:15.5px;line-height:1.35;margin-bottom:2px;color:var(--ink)}
+.out-row span.detail{display:block;font-size:14px;line-height:1.48;color:var(--ink-muted)}
 .out-rule{
   font-family:'Geist Mono',monospace;
-  font-size:10.5px;
+  font-size:12px;
   color:var(--ink-subtle);
   white-space:nowrap;
 }
@@ -1300,7 +1363,7 @@ h2{
   background-image:var(--sheen);
   border:1px solid var(--hairline-strong);
   border-radius:var(--radius-md);
-  padding:13px;
+  padding:15px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
 }
 .draft-action-head{
@@ -1308,14 +1371,15 @@ h2{
   justify-content:space-between;
   align-items:center;
   gap:8px;
-  margin-bottom:6px;
+  margin-bottom:8px;
   font-family:'Geist Mono',monospace;
-  font-size:11px;
+  font-size:12.5px;
   color:var(--ink-subtle);
 }
 .draft-action-body{
-  margin:0 0 10px;
-  font-size:13px;
+  margin:0 0 12px;
+  font-size:15px;
+  line-height:1.58;
   color:var(--ink-muted);
   white-space:pre-line;
 }
@@ -1326,10 +1390,10 @@ h2{
   gap:8px;
 }
 .mini-btn{
-  min-height:34px;
-  padding:6px 12px;
+  min-height:38px;
+  padding:7px 14px;
   border-radius:var(--radius-sm);
-  font-size:12px;
+  font-size:13.5px;
   font-weight:600;
   cursor:pointer;
   border:1px solid transparent;
@@ -1351,7 +1415,7 @@ h2{
 .mini-btn-flag:hover{color:var(--ink);transform:translateY(-1px)}
 .approve-status{
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:13px;
   color:var(--ink-subtle);
 }
 
@@ -1362,7 +1426,7 @@ h2{
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  padding:17px 19px;
+  padding:18px 20px;
   border-radius:var(--radius-lg);
   background-color:var(--surface-2);
   background-image:var(--sheen);
@@ -1372,7 +1436,7 @@ h2{
 .scope-readout{
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:5px;
 }
 .scope-top{
   display:flex;
@@ -1382,17 +1446,17 @@ h2{
 }
 .scope-badge{
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12.5px;
   font-weight:600;
   letter-spacing:.07em;
-  padding:3px 10px;
+  padding:4px 11px;
   border-radius:var(--radius-sm);
   background:linear-gradient(180deg, #FAF6EF 0%, #ECE4D7 100%);
   color:var(--cream-ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
 }
 .scope-summary{
-  font-size:13px;
+  font-size:15px;
   color:var(--ink-muted);
 }
 .booking-actions{
@@ -1436,19 +1500,19 @@ h2{
 }
 .card h3{
   margin:0 0 8px;
-  font-size:19px;
+  font-size:19.5px;
   font-weight:600;
   letter-spacing:-.02em;
 }
 .card p{
   margin:0 0 12px;
   color:var(--ink-muted);
-  font-size:14.5px;
+  font-size:15.5px;
 }
 .card p:last-child{margin:0}
 .card-meta{
   font-family:'Geist Mono',monospace;
-  font-size:11.5px;
+  font-size:12px;
   letter-spacing:.05em;
   color:var(--kiln-hover);
   margin-bottom:8px;
@@ -1457,7 +1521,7 @@ h2{
   margin:0;
   padding-left:18px;
   color:var(--ink-muted);
-  font-size:14.5px;
+  font-size:15.5px;
 }
 .clean-list li{margin-bottom:8px}
 .clean-list li:last-child{margin-bottom:0}
@@ -1471,7 +1535,7 @@ h2{
   -webkit-backdrop-filter:blur(16px) saturate(135%);
   border:1px solid var(--hairline);
   margin-bottom:18px;
-  font-size:14.5px;
+  font-size:15.5px;
   color:var(--ink-muted);
   box-shadow:var(--highlight), var(--shadow-soft);
 }
@@ -1501,7 +1565,7 @@ h2{
 .quote-card:hover{border-color:rgba(255,255,255,.16)}
 .quote-card blockquote{
   margin:0;
-  font-size:14.5px;
+  font-size:15.5px;
   color:var(--ink);
   line-height:1.58;
 }
@@ -1527,8 +1591,8 @@ h2{
   font-size:12px;
   font-weight:600;
 }
-.quote-name{font-size:13.5px;font-weight:600}
-.quote-role{font-size:12px;color:var(--ink-subtle)}
+.quote-name{font-size:14px;font-weight:600}
+.quote-role{font-size:12.5px;color:var(--ink-subtle)}
 
 /* Footer CTA */
 .footer-cta{
@@ -1556,7 +1620,7 @@ h2{
 footer{
   padding:28px 0 48px;
   color:var(--ink-subtle);
-  font-size:13px;
+  font-size:13.5px;
   display:flex;
   flex-wrap:wrap;
   justify-content:space-between;
@@ -1569,10 +1633,10 @@ footer{
 @media (max-width: 1024px){
   .hero-grid{grid-template-columns:1fr}
   .rail-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
-  .simple-flow{grid-template-columns:1fr}
+  .simple-flow, .chassis.is-simple .simple-flow{grid-template-columns:1fr}
   .causal-connector{flex-direction:row;padding:2px 0}
   .causal-connector-arrow{transform:rotate(90deg)}
-  .console-split{grid-template-columns:1fr;gap:12px}
+  .console-split, .chassis.is-simple .console-split{grid-template-columns:1fr;gap:12px}
   .pane-bridge{flex-direction:row;padding:4px 0}
   .bridge-line{height:2px;width:auto}
   .grid-3{grid-template-columns:1fr}
@@ -1591,15 +1655,15 @@ footer{
     margin-bottom:10px;
   }
   .mobile-step-tab{
-    min-height:38px;
-    padding:6px 6px;
+    min-height:42px;
+    padding:6px 4px;
     border-radius:var(--radius-sm);
     border:1px solid var(--hairline);
     background-color:var(--well);
     background-image:var(--sheen);
     color:var(--ink-muted);
     font-family:'Geist Mono',monospace;
-    font-size:11px;
+    font-size:12.5px;
     font-weight:600;
     cursor:pointer;
     text-align:center;
@@ -1617,12 +1681,12 @@ footer{
   .mobile-delta-bar{
     display:block;
     margin-top:10px;
-    padding:8px 11px;
+    padding:10px 12px;
     border-radius:var(--radius-sm);
     background:var(--well);
     border:1px solid var(--hairline);
     font-family:'Geist Mono',monospace;
-    font-size:11.5px;
+    font-size:13px;
     color:var(--pass-fg);
   }
   .pane-out{order:-1}
@@ -1694,7 +1758,7 @@ footer{
         </div>
         <div class="video-frame">
           <div class="video-frame-top">
-            <span>WHAT A FINISHED CHECK LOOKS LIKE</span>
+            <span>CHECKED PACKET</span>
             <span style="color:var(--pass-fg)">● HELD FOR APPROVAL</span>
           </div>
           <div class="mini-checks">
@@ -1734,24 +1798,22 @@ footer{
       <div class="section-eyebrow">Interactive Workflow Configurator</div>
       <h2>Tell it your bottleneck, or swap the bricks yourself.</h2>
       <p class="section-sub">
-        Every workflow runs on the same five-brick engine. Type what eats your week or pick an industry preset, then watch why each step changes.
+        Pick your industry or describe what eats your week.
       </p>
     </div>
 
-    <div class="chassis">
+    <div class="chassis is-simple" id="workbench-chassis">
       <div class="chassis-top">
         <div class="chassis-title">
           <span class="led led-kiln"></span>
-          <span id="chassis-engine-label">STONEWORK WORKBENCH · HOW YOUR WORKFLOW RUNS</span>
+          <span id="chassis-engine-label">WORKFLOW BUILDER</span>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-            <div class="mode-switch" role="tablist" aria-label="Workbench detail mode">
-              <button type="button" class="mode-btn active" id="mode-simple-btn" data-mode="simple" role="tab" aria-selected="true">SIMPLE</button>
-              <button type="button" class="mode-btn" id="mode-expert-btn" data-mode="expert" role="tab" aria-selected="false">EXPERT</button>
-            </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <div class="mode-switch" role="tablist" aria-label="Workbench detail mode">
+            <button type="button" class="mode-btn active" id="mode-simple-btn" data-mode="simple" role="tab" aria-selected="true">SIMPLE</button>
+            <button type="button" class="mode-btn" id="mode-expert-btn" data-mode="expert" role="tab" aria-selected="false">EXPERT</button>
           </div>
-          <span class="mono" style="font-size:10.5px;color:var(--ink-subtle)">Simple: 4-step flow · Expert: rulebook, custom bricks &amp; booking brief</span>
+          <button type="button" class="info-dot" aria-label="About Simple and Expert views" data-tip="Simple: quick visual overview. Expert: full rulebook, custom bricks, add-ons, and booking brief.">i</button>
         </div>
       </div>
 
@@ -1768,8 +1830,7 @@ footer{
       <!-- Upfront 1-Line Bottleneck Input -->
       <div class="prompt-box">
         <div class="prompt-label">
-          <span>DESCRIBE YOUR WEEKLY PAPERWORK OR DATA QUEUE</span>
-          <span style="color:var(--ink-subtle)">INSTANT WORKFLOW MAP</span>
+          <span>WHAT'S EATING YOUR WEEK?</span>
         </div>
         <form class="prompt-form" id="bottleneck-form">
           <input
@@ -1778,22 +1839,22 @@ footer{
             class="prompt-input"
             maxlength="180"
             placeholder="e.g. Techs text job photos and the office retypes them into Jobber..."
-            aria-label="What weekly paperwork or data queue eats your team's time?"
+            aria-label="What's eating your week?"
           >
           <button type="submit" class="btn btn-primary" id="snap-bricks-btn">Show My Workflow</button>
           <button type="button" class="btn btn-ghost is-hidden" id="reset-prompt-btn">Reset</button>
         </form>
         <div class="example-chips">
           <span class="example-chips-label">Try one:</span>
-          <button type="button" class="chip-btn" data-example="Techs text job photos and the office retypes them into Jobber and chases missing invoices">Techs text job photos → Jobber</button>
+          <button type="button" class="chip-btn" data-example="Techs text job photos and the office retypes them into Jobber and chases missing invoices">Job photos → Jobber</button>
           <button type="button" class="chip-btn" data-example="Merchant KYB packets with missing owner IDs and bank letter mismatches">Merchant KYB packets</button>
-          <button type="button" class="chip-btn" data-example="Carrier rate confirmations and BOLs keyed by hand into our TMS">Freight rate cons → TMS</button>
-          <button type="button" class="chip-btn" data-example="Client tax receipts and duplicate invoices scattered across Gmail">Tax receipts across Gmail</button>
+          <button type="button" class="chip-btn" data-example="Carrier rate confirmations and BOLs keyed by hand into our TMS">Freight rate cons</button>
+          <button type="button" class="chip-btn" data-example="Client tax receipts and duplicate invoices scattered across Gmail">Tax receipts in Gmail</button>
         </div>
       </div>
 
       <!-- Honest Triage & Causal Receipt Banner -->
-      <div class="triage-banner tone-match" id="triage-banner" aria-live="polite">
+      <div class="triage-banner tone-match is-hidden" id="triage-banner" aria-live="polite">
         <div class="triage-head">
           <span class="triage-title" id="triage-title">Active workflow: Home Trades</span>
           <span class="badge badge-pass" id="triage-badge">LIVE FLOW</span>
@@ -1805,65 +1866,56 @@ footer{
 
       <!-- SIMPLE MODE: 4-Step Linear Causal Chain -->
       <div class="simple-flow-wrap" id="simple-flow-wrap">
-        <div class="rail-header">
-          <span class="rail-header-label">SIMPLE VIEW · THIS HAPPENS, THEREFORE THIS HAPPENS</span>
-          <span class="rail-header-label" id="simple-brick-count">0 STEPS ACTIVE</span>
-        </div>
         <div class="mobile-step-tabs" id="mobile-step-tabs">
-          <button type="button" class="mobile-step-tab active" data-step="0">01 Arrives</button>
-          <button type="button" class="mobile-step-tab" data-step="1">02 Checks</button>
+          <button type="button" class="mobile-step-tab active" data-step="0">01 Input</button>
+          <button type="button" class="mobile-step-tab" data-step="1">02 Check</button>
           <button type="button" class="mobile-step-tab" data-step="2">03 Draft</button>
           <button type="button" class="mobile-step-tab" data-step="3">04 Approve</button>
         </div>
         <div class="simple-flow">
           <div class="causal-card mobile-active" id="simple-card-ingest" data-step="0">
-            <span class="stage-num">01 / WHEN THIS ARRIVES</span>
-            <div class="stage-title">Messy Input</div>
+            <span class="stage-num">01 · INPUT</span>
+            <div class="stage-title">What Arrives</div>
             <div class="simple-chip-grid" id="simple-ingest-chips"></div>
           </div>
           <div class="causal-connector" aria-hidden="true">
             <span class="causal-connector-arrow">➔</span>
-            <span>THEREFORE</span>
           </div>
           <div class="causal-card" id="simple-card-checks" data-step="1">
-            <span class="stage-num">02 / THEREFORE CHECK</span>
-            <div class="stage-title">Catch These Gaps</div>
+            <span class="stage-num">02 · CHECK</span>
+            <div class="stage-title">Catch Gaps</div>
             <div class="simple-chip-grid" id="simple-check-chips"></div>
             <div class="custom-bricks-wrap" id="simple-custom-wrap"></div>
           </div>
           <div class="causal-connector" aria-hidden="true">
             <span class="causal-connector-arrow">➔</span>
-            <span>THEREFORE</span>
           </div>
           <div class="causal-card" id="simple-card-outputs" data-step="2">
-            <span class="stage-num">03 / THEREFORE DRAFT</span>
-            <div class="stage-title">Ready in Your Tools</div>
+            <span class="stage-num">03 · DRAFT</span>
+            <div class="stage-title">Next Step</div>
             <div class="simple-chip-grid" id="simple-output-chips"></div>
           </div>
           <div class="causal-connector" aria-hidden="true">
             <span class="causal-connector-arrow">➔</span>
-            <span>SO</span>
           </div>
           <div class="causal-card locked" id="simple-card-approve" data-step="3">
-            <span class="stage-num" style="color:var(--pass-fg)">04 / YOU APPROVE</span>
-            <div class="stage-title">Human Sign-Off</div>
-            <button type="button" class="locked-pill" id="simple-lock-btn" aria-expanded="false">
-              <span>🔒 LOCKED ON · OWNER APPROVES</span>
+            <span class="stage-num" style="color:var(--pass-fg)">04 · APPROVE</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="stage-title">Your Sign-Off</div>
+              <button type="button" class="info-dot" aria-label="Why human sign-off is locked" data-tip="Nothing sends or saves until a named person on your team clicks Approve. Kill switch included.">i</button>
+            </div>
+            <button type="button" class="locked-pill" id="simple-lock-btn" aria-expanded="false" data-tip="Nothing sends or saves until a named person on your team clicks Approve. Kill switch included.">
+              <span>🔒 You Approve</span>
             </button>
-            <p class="locked-note">Nothing sends or saves until a named person clicks Approve.</p>
+            <p class="locked-note">Nothing sends without your click.</p>
           </div>
         </div>
         <div class="mobile-delta-bar" id="mobile-delta-bar"></div>
-        <div class="mode-bridge-row">
-          <span style="font-size:13px;color:var(--ink-subtle)">Want to add custom rules, choose handoff add-ons, or view the booking brief?</span>
-          <button type="button" class="link-btn" id="switch-to-expert-btn">Switch to Expert View →</button>
-        </div>
       </div>
 
       <!-- EXPERT MODE: Full 5-Stage Brick Matrix + Custom Bricks + Add-Ons -->
       <div class="is-hidden" id="expert-controls">
-        <div class="rail-header">
-          <span class="rail-header-label">EXPERT VIEW · CLICK ANY BRICK TO ADD, REMOVE, OR SWAP</span>
+        <div class="rail-header" style="justify-content:flex-end">
           <span class="rail-header-label" id="active-brick-count">0 BRICKS ACTIVE</span>
         </div>
 
@@ -1954,8 +2006,7 @@ footer{
         <!-- Optional Enablement Add-Ons -->
         <div class="addons-tray">
           <div class="addons-title">
-            <span>OPTIONAL HANDOFF &amp; ENABLEMENT BRICKS (FIXED-SCOPE ADD-ONS)</span>
-            <span>NO BUNDLED FLUFF — PICK ONLY WHAT YOUR TEAM NEEDS</span>
+            <span>OPTIONAL ADD-ONS</span>
           </div>
           <div class="addons-list">
             <span class="addon-btn included">✓ Kill Switch &amp; Manual Fallback (Included)</span>
@@ -1965,11 +2016,6 @@ footer{
             <button type="button" class="addon-btn" data-addon="checkin">30-Day Check-In</button>
             <button type="button" class="addon-btn" data-addon="maintenance">Maintenance &amp; Review</button>
           </div>
-        </div>
-
-        <div class="mode-bridge-row" style="margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--hairline)">
-          <span style="font-size:13px;color:var(--ink-subtle)">Done customizing? Collapse back to the 4-step view at any time.</span>
-          <button type="button" class="link-btn" id="switch-to-simple-btn">← Back to Simple View</button>
         </div>
       </div>
 
@@ -1990,25 +2036,25 @@ footer{
 
         <div class="pane-bridge" aria-hidden="true">
           <div class="bridge-line"></div>
-          <div class="bridge-badge" id="bridge-badge">THEREFORE ➔</div>
+          <div class="bridge-badge" id="bridge-badge">➔</div>
           <div class="bridge-line"></div>
         </div>
 
         <div class="console-pane pane-out">
           <div class="pane-header">
-            <span style="color:var(--ink)" id="out-pane-heading">WHAT'S FLAGGED &amp; READY</span>
+            <span style="color:var(--ink)" id="out-pane-heading">WHAT'S READY</span>
             <span class="badge badge-pass" id="output-mode-badge">READY FOR REVIEW</span>
           </div>
           <div class="out-checks" id="out-checks"></div>
           <div class="draft-action-box" id="draft-action-box">
             <div class="draft-action-head">
-              <span id="draft-action-title">DRAFTED NEXT ACTION (HELD FOR APPROVAL)</span>
+              <span id="draft-action-title">READY TO APPROVE</span>
               <span id="draft-target-tool" style="color:var(--kiln-hover)"></span>
             </div>
             <p class="draft-action-body" id="draft-action-body"></p>
             <div class="approve-bar">
-              <button type="button" class="mini-btn mini-btn-approve" id="preview-approve-btn">Approve &amp; Queue</button>
-              <button type="button" class="mini-btn mini-btn-flag" id="preview-flag-btn">Flag Rule Gap</button>
+              <button type="button" class="mini-btn mini-btn-approve" id="preview-approve-btn">Approve</button>
+              <button type="button" class="mini-btn mini-btn-flag" id="preview-flag-btn">Flag Gap</button>
               <span class="approve-status" id="approve-status">Awaiting human sign-off</span>
             </div>
           </div>
@@ -2020,14 +2066,15 @@ footer{
         <div class="scope-readout">
           <div class="scope-top">
             <span class="scope-badge" id="scope-shape-badge">1-WORKFLOW FIT</span>
-            <span class="mono" style="font-size:12px;color:var(--ink-subtle)" id="scope-tools-label">EXISTING TOOLS KEPT</span>
+            <span class="mono" style="font-size:12.5px;color:var(--ink-subtle)" id="scope-tools-label">EXISTING TOOLS KEPT</span>
+            <button type="button" class="info-dot" id="scope-info-tip" aria-label="Scope details" data-tip="Fits a single fixed-scope workflow inside your existing accounts with human sign-off locked ON.">i</button>
           </div>
           <div class="scope-summary" id="scope-summary-text"></div>
           <button type="button" class="link-btn is-hidden" id="toggle-payload-btn" style="align-self:flex-start">View Booking Brief</button>
         </div>
         <div class="booking-actions">
-          <button type="button" class="btn btn-secondary" id="copy-setup-btn">Copy Setup Summary</button>
-          <a class="btn btn-primary" id="workbench-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Discovery Call With This Setup →</a>
+          <button type="button" class="btn btn-secondary" id="copy-setup-btn">Copy Setup</button>
+          <a class="btn btn-primary" id="workbench-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Call With This Setup →</a>
         </div>
       </div>
 
@@ -2218,6 +2265,8 @@ footer{
   </footer>
 </main>
 
+<div id="ui-tooltip" class="ui-tooltip" role="tooltip" aria-hidden="true"></div>
+
 <script>
 (function () {
   const CAL_BASE = 'https://cal.com/bradley-stone-8zvc5z/30min';
@@ -2240,11 +2289,11 @@ footer{
       ],
       rawTags: ['5 PDFs', 'Compliance Checklist', 'Merchant Queue'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing owner photo ID (UBO #2)', detail: 'Because UBO #2 holds 34% with no ID attached ➔ therefore flagged before underwriting.', rule: 'Rule R-04' },
-        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Bank letter entity name mismatch', detail: 'Because bank letter disagrees with CP-575 legal name ➔ therefore held for correction.', rule: 'Rule R-07' },
-        citations: { num: '[✓]', status: 'PASS', title: 'Articles & EIN match + cited', detail: 'Because filing date & EIN match registry rules ➔ therefore marked ready.', rule: 'Rule R-01' },
-        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate merchant record', detail: 'Because EIN + routing pair is unique ➔ therefore safe to queue.', rule: 'Rule R-11' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Escalated to Compliance Lead', detail: 'Because open gaps remain ➔ therefore held from sponsor-bank submission.', rule: 'Rule R-14' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing owner photo ID (UBO #2)', simpleTitle: 'Missing owner photo ID', detail: 'Because UBO #2 holds 34% with no ID attached ➔ therefore flagged before underwriting.', simpleDetail: '34% owner has no ID attached.', rule: 'Rule R-04' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Bank letter entity name mismatch', simpleTitle: 'Bank letter name mismatch', detail: 'Because bank letter disagrees with CP-575 legal name ➔ therefore held for correction.', simpleDetail: 'Differs from CP-575 legal LLC name.', rule: 'Rule R-07' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Articles & EIN match + cited', simpleTitle: 'Articles & EIN match', detail: 'Because filing date & EIN match registry rules ➔ therefore marked ready.', simpleDetail: 'Verified against registry rules.', rule: 'Rule R-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate merchant record', simpleTitle: 'No duplicate merchant', detail: 'Because EIN + routing pair is unique ➔ therefore safe to queue.', simpleDetail: 'EIN and routing pair is unique.', rule: 'Rule R-11' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Escalated to Compliance Lead', simpleTitle: 'Flagged for Compliance Lead', detail: 'Because open gaps remain ➔ therefore held from sponsor-bank submission.', simpleDetail: 'Held before sponsor-bank submission.', rule: 'Rule R-14' }
       },
       draftTitle: 'THEREFORE: DRAFTED RFI EMAIL + CRM STATUS (HELD)',
       draftBody: 'To: ops@northstarsupply.com\nSubject: Two quick items to finish your merchant review\n\nHi Northstar team, two items are needed before merchant review: (1) photo ID for the 34% beneficial owner, and (2) an updated bank letter matching "Northstar Commercial Supply LLC."'
@@ -2266,11 +2315,11 @@ footer{
       ],
       rawTags: ['Field SMS', 'Site Photo', 'Dispatch Queue'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing condenser serial number', detail: 'Because warranty registration requires serial # ➔ therefore flagged from photo for admin confirm.', rule: 'Rule T-02' },
-        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Line-item pricing rule check', detail: 'Because flat-rate diagnostic credit is missing ➔ therefore highlighted before billing.', rule: 'Rule T-06' },
-        citations: { num: '[✓]', status: 'PASS', title: 'Job address & tech matched', detail: 'Because 418 Oak Ridge matches work order #418-OR ➔ therefore linked automatically.', rule: 'Rule T-01' },
-        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate invoice open', detail: 'Because no invoice exists for 418 Oak Ridge in last 14 days ➔ therefore safe to draft.', rule: 'Rule T-09' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Warranty question flagged', detail: 'Because customer asked about 10yr parts ➔ therefore queued PDF attachment reminder.', rule: 'Rule T-12' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing condenser serial number', simpleTitle: 'Missing condenser serial #', detail: 'Because warranty registration requires serial # ➔ therefore flagged from photo for admin confirm.', simpleDetail: 'Flagged from photo before billing.', rule: 'Rule T-02' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Line-item pricing rule check', simpleTitle: 'Missing diagnostic credit', detail: 'Because flat-rate diagnostic credit is missing ➔ therefore highlighted before billing.', simpleDetail: 'Caught before invoice goes out.', rule: 'Rule T-06' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Job address & tech matched', simpleTitle: 'Address & work order matched', detail: 'Because 418 Oak Ridge matches work order #418-OR ➔ therefore linked automatically.', simpleDetail: 'Linked to work order #418-OR.', rule: 'Rule T-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'No duplicate invoice open', simpleTitle: 'No duplicate invoice', detail: 'Because no invoice exists for 418 Oak Ridge in last 14 days ➔ therefore safe to draft.', simpleDetail: 'Safe to draft — none in last 14 days.', rule: 'Rule T-09' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Warranty question flagged', simpleTitle: '10yr warranty question', detail: 'Because customer asked about 10yr parts ➔ therefore queued PDF attachment reminder.', simpleDetail: 'Queued PDF attachment reminder.', rule: 'Rule T-12' }
       },
       draftTitle: 'THEREFORE: DRAFTED QUOTE & INVOICE IN JOB TOOL (HELD)',
       draftBody: 'Draft Invoice #418-OR: 3-Ton Condenser Replacement + Whip + Pad + 2 lbs Refrigerant.\nHeld items: Confirm serial # from attached nameplate photo and verify diagnostic credit before clicking Send.'
@@ -2292,11 +2341,11 @@ footer{
       ],
       rawTags: ['Rate Con PDF', 'Signed BOL', 'AP Queue'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing lumper receipt & timestamp', detail: 'Because detention pay requires receiver timestamps ➔ therefore flagged before AP release.', rule: 'Rule F-03' },
-        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Pallet count mismatch (18 vs 20)', detail: 'Because POD disagrees with rate con count ➔ therefore placed on OS&D hold.', rule: 'Rule F-05' },
-        citations: { num: '[✓]', status: 'PASS', title: 'Lane & base rate verified', detail: 'Because origin, destination, and $1,450 base match ➔ therefore pre-cleared.', rule: 'Rule F-01' },
-        duplicates: { num: '[✓]', status: 'PASS', title: 'Unique load & MC number', detail: 'Because Load #FRT-774 has no prior settlement ➔ therefore no duplicate pay risk.', rule: 'Rule F-08' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Hold settlement pending OS&D', detail: 'Because 2-pallet variance is unresolved ➔ therefore routed to dispatcher.', rule: 'Rule F-10' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing lumper receipt & timestamp', simpleTitle: 'Missing lumper receipt & time', detail: 'Because detention pay requires receiver timestamps ➔ therefore flagged before AP release.', simpleDetail: 'Held before AP releases detention pay.', rule: 'Rule F-03' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Pallet count mismatch (18 vs 20)', simpleTitle: 'Pallet count mismatch (18 vs 20)', detail: 'Because POD disagrees with rate con count ➔ therefore placed on OS&D hold.', simpleDetail: 'POD disagrees with rate con — placed on hold.', rule: 'Rule F-05' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Lane & base rate verified', simpleTitle: 'Lane & $1,450 base matched', detail: 'Because origin, destination, and $1,450 base match ➔ therefore pre-cleared.', simpleDetail: 'Origin, drop, and rate pre-cleared.', rule: 'Rule F-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Unique load & MC number', simpleTitle: 'No duplicate settlement', detail: 'Because Load #FRT-774 has no prior settlement ➔ therefore no duplicate pay risk.', simpleDetail: 'Load #FRT-774 has no prior pay entry.', rule: 'Rule F-08' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Hold settlement pending OS&D', simpleTitle: 'Flagged for dispatcher review', detail: 'Because 2-pallet variance is unresolved ➔ therefore routed to dispatcher.', simpleDetail: '2-pallet variance routed to dispatch.', rule: 'Rule F-10' }
       },
       draftTitle: 'THEREFORE: DRAFTED TMS LOAD ENTRY & CARRIER EMAIL (HELD)',
       draftBody: 'TMS Row #FRT-774 staged as "Hold — Pending Docs".\nDraft email to dispatch@bluewaterfreight.com requesting signed in/out times and lumper receipt before settlement release.'
@@ -2318,11 +2367,11 @@ footer{
       ],
       rawTags: ['Onboarding Docs', 'Timesheet', 'Ops Queue'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing supervisor overtime sign-off', detail: 'Because overtime >40 hrs needs client initials ➔ therefore held from payroll batch.', rule: 'Rule S-04' },
-        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Expired forklift credential', detail: 'Because expiration precedes start date ➔ therefore flagged before Monday shift.', rule: 'Rule S-02' },
-        citations: { num: '[✓]', status: 'PASS', title: 'W-4 & I-9 Section 1 present', detail: 'Because core eligibility docs pass placement list ➔ therefore marked complete.', rule: 'Rule S-01' },
-        duplicates: { num: '[✓]', status: 'PASS', title: 'Matched existing candidate profile', detail: 'Because applicant matches existing ATS ID ➔ therefore linked without duplicate.', rule: 'Rule S-07' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Recruiter alert staged', detail: 'Because credential is expired ➔ therefore notified account lead.', rule: 'Rule S-09' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing supervisor overtime sign-off', simpleTitle: 'Missing overtime sign-off', detail: 'Because overtime >40 hrs needs client initials ➔ therefore held from payroll batch.', simpleDetail: '4.5 overtime hrs need supervisor initials.', rule: 'Rule S-04' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Expired forklift credential', simpleTitle: 'Expired forklift card', detail: 'Because expiration precedes start date ➔ therefore flagged before Monday shift.', simpleDetail: 'Expired last month — flagged before shift.', rule: 'Rule S-02' },
+        citations: { num: '[✓]', status: 'PASS', title: 'W-4 & I-9 Section 1 present', simpleTitle: 'W-4 & I-9 present', detail: 'Because core eligibility docs pass placement list ➔ therefore marked complete.', simpleDetail: 'Core onboarding docs passed.', rule: 'Rule S-01' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Matched existing candidate profile', simpleTitle: 'Linked to ATS profile', detail: 'Because applicant matches existing ATS ID ➔ therefore linked without duplicate.', simpleDetail: 'Matched existing ATS record.', rule: 'Rule S-07' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Recruiter alert staged', simpleTitle: 'Flagged for account lead', detail: 'Because credential is expired ➔ therefore notified account lead.', simpleDetail: 'Notified recruiter about credential.', rule: 'Rule S-09' }
       },
       draftTitle: 'THEREFORE: DRAFTED ATS UPDATE & FOLLOW-UP (HELD)',
       draftBody: 'ATS Candidate #CND-319 updated with checklist status.\nDraft message prepared asking candidate for renewed certification and reminding client supervisor to sign overtime line.'
@@ -2344,11 +2393,11 @@ footer{
       ],
       rawTags: ['Bank Feed CSV', 'Vendor PDFs', 'Month-End'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: 3 card charges missing receipts', detail: 'Because charges >$500 require PDF backup ➔ therefore added to client chase list.', rule: 'Rule A-02' },
-        mismatch: { num: '[!]', status: 'WARN', title: 'Vendor total differs from statement', detail: 'Because PDF ($412.50) disagrees with card feed ($437.50) ➔ therefore flagged.', rule: 'Rule A-05' },
-        citations: { num: '[✓]', status: 'PASS', title: 'Chart-of-accounts rule applied', detail: 'Because recurring software rules matched ➔ therefore pre-coded in workpaper.', rule: 'Rule A-01' },
-        duplicates: { num: '[2]', status: 'FLAG', title: 'Caught [2]: Duplicate utility invoice #88412', detail: 'Because identical invoice # arrived in two channels ➔ therefore blocked double-entry.', rule: 'Rule A-06' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Partner review item queued', detail: 'Because variance exceeds $25 ➔ therefore held for reviewer sign-off.', rule: 'Rule A-09' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: 3 card charges missing receipts', simpleTitle: '3 charges missing receipts', detail: 'Because charges >$500 require PDF backup ➔ therefore added to client chase list.', simpleDetail: 'Charges over $500 added to chase list.', rule: 'Rule A-02' },
+        mismatch: { num: '[!]', status: 'WARN', title: 'Vendor total differs from statement', simpleTitle: 'Statement total mismatch', detail: 'Because PDF ($412.50) disagrees with card feed ($437.50) ➔ therefore flagged.', simpleDetail: 'PDF ($412.50) differs from feed ($437.50).', rule: 'Rule A-05' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Chart-of-accounts rule applied', simpleTitle: 'Accounts pre-coded', detail: 'Because recurring software rules matched ➔ therefore pre-coded in workpaper.', simpleDetail: 'Matched recurring chart-of-accounts rules.', rule: 'Rule A-01' },
+        duplicates: { num: '[2]', status: 'FLAG', title: 'Caught [2]: Duplicate utility invoice #88412', simpleTitle: 'Duplicate invoice #88412', detail: 'Because identical invoice # arrived in two channels ➔ therefore blocked double-entry.', simpleDetail: 'Blocked double-entry across email & portal.', rule: 'Rule A-06' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Partner review item queued', simpleTitle: 'Queued for partner review', detail: 'Because variance exceeds $25 ➔ therefore held for reviewer sign-off.', simpleDetail: 'Variance over $25 held for review.', rule: 'Rule A-09' }
       },
       draftTitle: 'THEREFORE: DRAFTED WORKPAPER TABLE & CHASE EMAIL (HELD)',
       draftBody: 'Workpaper table populated with 11 matched items + 3 open receipt requests.\nDraft email to client asks for the 3 missing receipts and confirms whether #88412 was billed twice.'
@@ -2370,11 +2419,11 @@ footer{
       ],
       rawTags: ['Custom Input', 'Written Rules', 'Human Review'],
       checksCopy: {
-        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing required fields', detail: 'Because required item is blank ➔ therefore flagged before manual review.', rule: 'Rule C-01' },
-        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Cross-document mismatch', detail: 'Because uploaded files disagree ➔ therefore highlighted side by side.', rule: 'Rule C-02' },
-        citations: { num: '[✓]', status: 'PASS', title: 'Checklist rule cited per item', detail: 'Because every flag cites your rulebook ➔ therefore reviewer verifies in seconds.', rule: 'Rule C-03' },
-        duplicates: { num: '[✓]', status: 'PASS', title: 'Duplicate entries caught', detail: 'Because recent queue is screened ➔ therefore stops repeat entries.', rule: 'Rule C-04' },
-        escalate: { num: '[!]', status: 'WARN', title: 'Edge cases routed to owner', detail: 'Because rule is uncertain ➔ therefore escalated instead of guessing.', rule: 'Rule C-05' }
+        missing: { num: '[1]', status: 'FLAG', title: 'Caught [1]: Missing required fields', simpleTitle: 'Missing required fields', detail: 'Because required item is blank ➔ therefore flagged before manual review.', simpleDetail: 'Blank fields flagged before review.', rule: 'Rule C-01' },
+        mismatch: { num: '[2]', status: 'WARN', title: 'Caught [2]: Cross-document mismatch', simpleTitle: 'Mismatch across files', detail: 'Because uploaded files disagree ➔ therefore highlighted side by side.', simpleDetail: 'Conflicting numbers highlighted.', rule: 'Rule C-02' },
+        citations: { num: '[✓]', status: 'PASS', title: 'Checklist rule cited per item', simpleTitle: 'Rules cited per item', detail: 'Because every flag cites your rulebook ➔ therefore reviewer verifies in seconds.', simpleDetail: 'Reviewer checks each flag in seconds.', rule: 'Rule C-03' },
+        duplicates: { num: '[✓]', status: 'PASS', title: 'Duplicate entries caught', simpleTitle: 'Duplicates caught', detail: 'Because recent queue is screened ➔ therefore stops repeat entries.', simpleDetail: 'Stops repeat queue entries.', rule: 'Rule C-04' },
+        escalate: { num: '[!]', status: 'WARN', title: 'Edge cases routed to owner', simpleTitle: 'Unclear cases escalated', detail: 'Because rule is uncertain ➔ therefore escalated instead of guessing.', simpleDetail: 'Routed to owner instead of guessing.', rule: 'Rule C-05' }
       },
       draftTitle: 'THEREFORE: DRAFTED NEXT ACTION IN YOUR TOOLS (HELD)',
       draftBody: 'Checked summary + drafted follow-up or system entry waiting for one-click approval from your named reviewer.'
@@ -2387,6 +2436,32 @@ footer{
     checks: { missing: 'Missing Items', mismatch: 'Rule Mismatches', citations: 'Rule Citations', duplicates: 'Duplicate Catch', escalate: 'Escalation Flag' },
     outputs: { followup: 'Follow-Up Email Draft', system: 'Job / Billing Tool Entry', sheet: 'Clean Review Sheet', ticket: 'Action Ticket' },
     addons: { walkthrough: 'Recorded Walkthrough', handoff: 'Live Handoff Session', guides: 'Per-Role Guides', checkin: '30-Day Check-In', maintenance: 'Maintenance & Review' }
+  };
+
+  const SIMPLE_LABELS = {
+    ingest: { pdf: 'PDFs', email: 'Email', photos: 'Photos', forms: 'Sheets' },
+    checks: { missing: 'Missing Info', mismatch: 'Mismatches', citations: 'Rule Proof', duplicates: 'Duplicates' },
+    outputs: { followup: 'Email Draft', system: 'Tool Entry', sheet: 'Clean Sheet' }
+  };
+
+  const SIMPLE_TIPS = {
+    ingest: {
+      pdf: 'Reads incoming PDFs and scanned packets directly.',
+      email: 'Pulls details and attachments from your inbox threads.',
+      photos: 'Reads field job photos and texted work notes.',
+      forms: 'Parses spreadsheet rows and uploaded form entries.'
+    },
+    checks: {
+      missing: 'Flags missing IDs, receipts, signatures, or serial numbers.',
+      mismatch: 'Catches conflicts between forms, pricing rules, and totals.',
+      citations: 'Cites your exact rule or checklist line next to each flag.',
+      duplicates: 'Screens incoming items so duplicates don’t get entered twice.'
+    },
+    outputs: {
+      followup: 'Drafts the chase email or customer reply for your sign-off.',
+      system: 'Stages a pre-filled entry inside your existing job or CRM tool.',
+      sheet: 'Builds a clean tabular check summary with flags highlighted.'
+    }
   };
 
   const KNOWN_TOOLS = [
@@ -2406,6 +2481,7 @@ footer{
     mobileStep: 0,
     preset: 'trades',
     triageStatus: 'preset', // 'preset' | 'match' | 'vague' | 'offtopic' | 'boundary'
+    hasInteracted: false,
     boundaryType: '',
     bottleneckText: '',
     detectedTools: [],
@@ -2460,10 +2536,9 @@ footer{
     $('mode-simple-btn').setAttribute('aria-selected', String(state.mode === 'simple'));
     $('mode-expert-btn').classList.toggle('active', state.mode === 'expert');
     $('mode-expert-btn').setAttribute('aria-selected', String(state.mode === 'expert'));
+    $('workbench-chassis').classList.toggle('is-simple', state.mode === 'simple');
 
-    $('chassis-engine-label').textContent = state.mode === 'expert'
-      ? 'STONEWORK WORKBENCH · 5-BRICK CORE ENGINE'
-      : 'STONEWORK WORKBENCH · HOW YOUR WORKFLOW RUNS';
+    $('chassis-engine-label').textContent = 'WORKFLOW BUILDER';
 
     $('simple-flow-wrap').classList.toggle('is-hidden', state.mode !== 'simple');
     $('expert-controls').classList.toggle('is-hidden', state.mode !== 'expert');
@@ -2493,6 +2568,7 @@ footer{
 
     if (!options.keepPrompt) {
       state.triageStatus = 'preset';
+      state.hasInteracted = false;
       state.boundaryType = '';
       state.bottleneckText = '';
       state.detectedTools = [];
@@ -2523,6 +2599,7 @@ footer{
     }
     const lower = raw.toLowerCase();
     state.bottleneckText = raw;
+    state.hasInteracted = true;
     state.flaggedGap = false;
     state.lastChangedKeys.clear();
     state.lastEffectPulse = 'all';
@@ -2737,6 +2814,7 @@ footer{
     const actionsEl = $('triage-actions');
 
     banner.className = 'triage-banner';
+    subEl.classList.remove('is-hidden');
     chipsEl.innerHTML = '';
     actionsEl.innerHTML = '';
     actionsEl.classList.add('is-hidden');
@@ -2744,12 +2822,17 @@ footer{
     const showReset = Boolean(state.bottleneckText) || state.triageStatus !== 'preset';
     $('reset-prompt-btn').classList.toggle('is-hidden', !showReset);
 
+    if (state.mode === 'simple' && state.triageStatus === 'preset' && !state.hasInteracted) {
+      banner.classList.add('is-hidden');
+      return;
+    }
+
     if (state.triageStatus === 'offtopic') {
       banner.classList.add('tone-offtopic');
-      titleEl.textContent = 'I didn\'t spot a paperwork, inbox, or data-entry queue in "' + truncate(state.bottleneckText, 48) + '".';
+      titleEl.textContent = 'Didn\'t spot a paperwork, inbox, or data queue in "' + truncate(state.bottleneckText, 48) + '".';
       badgeEl.className = 'badge badge-warn';
       badgeEl.textContent = 'PICK WHAT\'S PILING UP';
-      subEl.textContent = 'Therefore, I didn\'t guess your setup. I only build rule-checked workflows for texts, photos, PDFs, or invoices.';
+      subEl.textContent = 'No guesswork — pick a queue below or type what files or messages pile up.';
 
       actionsEl.classList.remove('is-hidden');
       [
@@ -2772,11 +2855,11 @@ footer{
       badgeEl.className = 'badge badge-flag';
       badgeEl.textContent = 'BOUNDARY HOLD';
       if (state.boundaryType === 'hipaa') {
-        titleEl.textContent = 'Heads up: clinical or patient records require HIPAA & BAA compliance.';
-        subEl.textContent = 'Therefore, I paused auto-configuration because regulated clinical data is held out of standard quick builds. If you meant non-clinical scheduling or billing ops, pick a preset below.';
+        titleEl.textContent = 'Clinical / patient records require HIPAA & BAA compliance.';
+        subEl.textContent = 'Auto-setup paused — standard builds exclude regulated clinical data. Pick a preset below for billing or scheduling ops.';
       } else {
-        titleEl.textContent = 'Boundary check: I don\'t build autonomous trading bots or staff-removal setups.';
-        subEl.textContent = 'Therefore, I kept Human Sign-Off locked ON and paused auto-configuration. My workflows take tedious checking off your team while a named person approves every final action.';
+        titleEl.textContent = 'Boundary check: no autonomous trading bots or staff-removal setups.';
+        subEl.textContent = 'Human Sign-Off stays locked ON. Workflows clear tedious checking so your team signs off faster.';
       }
       actionsEl.classList.remove('is-hidden');
       const resetBtn = document.createElement('button');
@@ -2790,16 +2873,16 @@ footer{
 
     if (state.triageStatus === 'vague') {
       banner.classList.add('tone-vague');
-      titleEl.textContent = 'You named the pain ("' + truncate(state.bottleneckText, 40) + '"), not the file or tool yet.';
+      titleEl.textContent = 'Got the pain ("' + truncate(state.bottleneckText, 40) + '") — pick which queue piles up:';
       badgeEl.className = 'badge badge-warn';
-      badgeEl.textContent = 'PICK ONE TO NARROW';
-      subEl.textContent = 'Therefore, I loaded a starter check flow and flagged what to narrow next:';
+      badgeEl.textContent = 'NARROW DOWN';
+      subEl.classList.add('is-hidden');
 
       actionsEl.classList.remove('is-hidden');
       [
-        { label: 'It\'s mostly PDFs / invoices', text: 'Monthly invoices and PDFs checked by hand before billing' },
-        { label: 'It\'s field photos / quotes', text: 'Techs text job photos and the office retypes quotes into Jobber' },
-        { label: 'It\'s emails & CRM follow-ups', text: 'Inbound onboarding emails and missing docs tracked in CRM' }
+        { label: 'PDFs / invoices', text: 'Monthly invoices and PDFs checked by hand before billing' },
+        { label: 'Field photos / quotes', text: 'Techs text job photos and the office retypes quotes into Jobber' },
+        { label: 'Emails & CRM follow-ups', text: 'Inbound onboarding emails and missing docs tracked in CRM' }
       ].forEach(opt => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2820,16 +2903,20 @@ footer{
     if (state.triageStatus === 'match') {
       titleEl.textContent = 'Matched "' + p.label + '" workflow.';
       badgeEl.className = 'badge badge-pass';
-      badgeEl.textContent = 'CAUSE → EFFECT';
+      badgeEl.textContent = 'MATCHED';
       subEl.textContent = 'Because of the details in your note, here is what changed automatically:';
     } else {
       titleEl.textContent = 'Active workflow: ' + p.label;
       badgeEl.className = 'badge badge-pass';
-      badgeEl.textContent = 'LIVE FLOW';
+      badgeEl.textContent = state.mode === 'simple' ? 'UPDATED' : 'LIVE FLOW';
       subEl.textContent = 'Because these pieces are active, therefore the check below catches these issues before sign-off:';
     }
+    if (state.mode === 'simple') {
+      subEl.classList.add('is-hidden');
+    }
 
-    state.causalReasons.forEach(item => {
+    const visibleReasons = state.mode === 'simple' ? state.causalReasons.slice(0, 2) : state.causalReasons;
+    visibleReasons.forEach(item => {
       const chip = document.createElement('div');
       chip.className = 'causal-chip';
       const b = document.createElement('span');
@@ -2855,7 +2942,10 @@ footer{
         btn.type = 'button';
         const isOn = state[group].has(id);
         btn.className = 'brick-pill' + (isOn ? ' on' : '') + (state.lastChangedKeys.has(group + ':' + id) ? ' flash-brick' : '');
-        btn.textContent = BRICK_LABELS[group][id];
+        btn.textContent = (SIMPLE_LABELS[group] && SIMPLE_LABELS[group][id]) || BRICK_LABELS[group][id];
+        if (SIMPLE_TIPS[group] && SIMPLE_TIPS[group][id]) {
+          btn.dataset.tip = SIMPLE_TIPS[group][id];
+        }
         btn.addEventListener('click', () => toggleBrick(group, id));
         el.appendChild(btn);
       });
@@ -2889,14 +2979,7 @@ footer{
     document.querySelectorAll('.simple-flow .causal-card').forEach(card => {
       card.classList.toggle('mobile-active', Number(card.dataset.step) === state.mobileStep);
     });
-    $('mobile-delta-bar').textContent = state.lastDeltaText || 'Tap any step above ➔ output below updates immediately.';
-
-    const visibleSimpleChecks = ['missing', 'mismatch', 'citations', 'duplicates'].filter(id => state.checks.has(id)).length;
-    const visibleSimpleOutputs = ['followup', 'system', 'sheet'].filter(id => state.outputs.has(id)).length;
-    const visibleTotal = state.ingest.size + visibleSimpleChecks + visibleSimpleOutputs + state.customBricks.length + 1;
-    const expertExtras = state.rulebook.size + (state.checks.has('escalate') ? 1 : 0) + (state.outputs.has('ticket') ? 1 : 0);
-    $('simple-brick-count').textContent =
-      visibleTotal + ' STEPS ACTIVE (APPROVAL LOCKED)' + (expertExtras ? ' · +' + expertExtras + ' EXPERT RULES' : '');
+    $('mobile-delta-bar').textContent = state.lastDeltaText || 'Tap any step above ➔ output updates right below.';
   }
 
   function renderExpertBricks() {
@@ -2941,6 +3024,7 @@ footer{
   }
 
   function renderConsole() {
+    const isSimple = state.mode === 'simple';
     const splitEl = $('console-split');
     const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
     splitEl.classList.toggle('dimmed', isPaused);
@@ -2949,6 +3033,8 @@ footer{
     const flagBtn = $('preview-flag-btn');
     approveBtn.disabled = isPaused;
     flagBtn.disabled = isPaused;
+    approveBtn.textContent = isSimple ? 'Approve' : 'Approve & Queue';
+    flagBtn.textContent = isSimple ? 'Flag Gap' : 'Flag Rule Gap';
 
     const tagsEl = $('raw-tags');
     const defectsEl = $('raw-defects');
@@ -2957,43 +3043,48 @@ footer{
     defectsEl.innerHTML = '';
     checksEl.innerHTML = '';
 
-    $('raw-pane-heading').textContent = state.mode === 'expert' ? 'RAW INPUT QUEUE' : 'WHAT CAME IN';
-    $('out-pane-heading').textContent = state.mode === 'expert' ? 'CHECKED OUTPUT · READY FOR REVIEW' : 'WHAT\'S FLAGGED & READY';
+    $('raw-pane-heading').textContent = isSimple ? 'WHAT CAME IN' : 'RAW INPUT QUEUE';
+    $('out-pane-heading').textContent = isSimple ? 'WHAT\'S READY' : 'CHECKED OUTPUT · READY FOR REVIEW';
+    $('raw-meta').classList.remove('is-hidden');
 
     if (state.triageStatus === 'offtopic') {
-      $('raw-source-label').textContent = 'WAITING FOR WORKFLOW';
-      $('raw-meta').textContent = 'NO QUEUE SPOTTED IN "' + truncate(state.bottleneckText, 36).toUpperCase() + '"';
-      $('raw-body').textContent = 'Nothing was guessed from your text. Type a real paperwork or inbox queue, or click an industry preset above.';
-      $('bridge-badge').textContent = 'PAUSED';
+      $('raw-source-label').textContent = 'WAITING';
+      $('raw-meta').textContent = 'NO QUEUE IN "' + truncate(state.bottleneckText, 36).toUpperCase() + '"';
+      $('raw-body').textContent = 'Type a real paperwork or inbox queue above, or pick an industry preset.';
+      $('bridge-badge').textContent = isSimple ? '⏸' : 'PAUSED';
       $('output-mode-badge').className = 'badge badge-warn';
       $('output-mode-badge').textContent = 'PICK A QUEUE';
       const row = document.createElement('div');
       row.className = 'out-row';
-      row.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>Output paused — no guesswork</strong><span class="detail">Because your note did not name a file, tool, or queue ➔ therefore no fake workflow was generated.</span></div><span class="out-rule">—</span>';
+      row.dataset.tip = 'No file, tool, or queue spotted in that note.';
+      row.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>Output paused — no guesswork</strong><span class="detail">No file, tool, or queue spotted in that note.</span></div><span class="out-rule">—</span>' +
+        (isSimple ? '<button type="button" class="info-dot" aria-label="Details" data-tip="No file, tool, or queue spotted in that note.">i</button>' : '');
       checksEl.appendChild(row);
-      $('draft-action-title').textContent = 'WAITING FOR INPUT OR PRESET';
-      $('draft-target-tool').textContent = 'NO SYSTEM SELECTED';
-      $('draft-action-body').textContent = 'Pick a preset or try one of the prompts in the box above.';
-      $('approve-status').textContent = 'Paused until a workflow is selected';
+      $('draft-action-title').textContent = 'WAITING FOR INPUT';
+      $('draft-target-tool').textContent = '';
+      $('draft-action-body').textContent = 'Pick a preset or try one of the prompts above.';
+      $('approve-status').textContent = 'Paused';
       $('approve-status').style.color = '';
       return;
     }
 
     if (state.triageStatus === 'boundary') {
-      $('raw-source-label').textContent = 'BOUNDARY CHECK';
-      $('raw-meta').textContent = 'OUTSIDE STANDARD QUICK-BUILD SCOPE';
+      $('raw-source-label').textContent = 'BOUNDARY HOLD';
+      $('raw-meta').textContent = 'OUTSIDE QUICK-BUILD SCOPE';
       $('raw-body').textContent = state.bottleneckText;
-      $('bridge-badge').textContent = 'HOLD';
+      $('bridge-badge').textContent = isSimple ? '⏸' : 'HOLD';
       $('output-mode-badge').className = 'badge badge-flag';
-      $('output-mode-badge').textContent = 'PAUSED · BOUNDARY';
+      $('output-mode-badge').textContent = 'PAUSED';
       const row = document.createElement('div');
       row.className = 'out-row';
-      row.innerHTML = '<span class="badge badge-flag">HOLD</span><div><strong>Auto-configuration paused</strong><span class="detail">Because this touches a held boundary ➔ therefore Human Sign-Off stays locked ON and no build spec was drafted.</span></div><span class="out-rule">Rule B-01</span>';
+      row.dataset.tip = 'Human Sign-Off stays locked ON; no build spec drafted.';
+      row.innerHTML = '<span class="badge badge-flag">HOLD</span><div><strong>Auto-setup paused</strong><span class="detail">Human Sign-Off stays locked ON; no build spec drafted.</span></div><span class="out-rule">Rule B-01</span>' +
+        (isSimple ? '<button type="button" class="info-dot" aria-label="Details" data-tip="Human Sign-Off stays locked ON; no build spec drafted.">i</button>' : '');
       checksEl.appendChild(row);
-      $('draft-action-title').textContent = 'DISCUSS SCOPE ON A CALL INSTEAD';
-      $('draft-target-tool').textContent = 'HUMAN REVIEW REQUIRED';
-      $('draft-action-body').textContent = 'Book 30 minutes if you want to check non-clinical ops or human-reviewed workflows.';
-      $('approve-status').textContent = 'Human Sign-Off locked ON';
+      $('draft-action-title').textContent = 'REVIEW ON A CALL';
+      $('draft-target-tool').textContent = 'HUMAN REVIEW';
+      $('draft-action-body').textContent = 'Book 30 minutes to discuss non-clinical or human-reviewed ops.';
+      $('approve-status').textContent = 'Sign-Off locked ON';
       $('approve-status').style.color = '';
       return;
     }
@@ -3003,8 +3094,9 @@ footer{
     const nounText = state.detectedNouns.length ? state.detectedNouns.join(', ') : p.defaultDoc;
     const showCitations = state.checks.has('citations');
 
-    $('raw-source-label').textContent = p.label.toUpperCase() + ' · INCOMING';
+    $('raw-source-label').textContent = isSimple ? p.label.toUpperCase() : (p.label.toUpperCase() + ' · INCOMING');
     $('raw-meta').textContent = p.rawMeta;
+    $('raw-meta').classList.toggle('is-hidden', isSimple);
 
     const channelSuffix = [];
     if (state.ingest.has('photos')) channelSuffix.push('Field photos / SMS notes attached');
@@ -3012,10 +3104,11 @@ footer{
     if (state.ingest.has('email')) channelSuffix.push('Inbox thread captured');
     if (state.ingest.has('forms')) channelSuffix.push('Spreadsheet / form fields read');
 
-    $('raw-body').textContent =
-      (state.bottleneckText ? ('Your note: "' + state.bottleneckText + '"\n\n') : '') +
-      p.rawBody +
-      (channelSuffix.length ? ('\n\nActive channels: ' + channelSuffix.join(' · ') + '.') : '');
+    $('raw-body').textContent = isSimple
+      ? ((state.bottleneckText ? ('"' + state.bottleneckText + '"\n\n') : '') + p.rawBody)
+      : ((state.bottleneckText ? ('Your note: "' + state.bottleneckText + '"\n\n') : '') +
+         p.rawBody +
+         (channelSuffix.length ? ('\n\nActive channels: ' + channelSuffix.join(' · ') + '.') : ''));
 
     p.defects.forEach(d => {
       const row = document.createElement('div');
@@ -3041,7 +3134,7 @@ footer{
 
     const activeChecks = Array.from(state.checks);
     const hasAnyChecks = activeChecks.length > 0 || state.customBricks.length > 0;
-    $('bridge-badge').textContent = hasAnyChecks ? 'THEREFORE ➔' : 'UNCHECKED';
+    $('bridge-badge').textContent = hasAnyChecks ? (isSimple ? '➔' : 'THEREFORE ➔') : (isSimple ? '—' : 'UNCHECKED');
 
     let hasComplianceHold = false;
     const promptMentionsDuplicate = /\b(duplicate|duplicates|twice|double)\b/i.test(state.bottleneckText || '');
@@ -3052,19 +3145,21 @@ footer{
       approveBtn.disabled = true;
       const emptyRow = document.createElement('div');
       emptyRow.className = 'out-row';
-      emptyRow.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>No check bricks selected</strong><span class="detail">Because 0 checks are active ➔ therefore no action is approved until you turn at least one check ON.</span></div><span class="out-rule">—</span>';
+      emptyRow.dataset.tip = 'Turn on at least one check to review output.';
+      emptyRow.innerHTML = '<span class="badge badge-warn">IDLE</span><div><strong>No check bricks selected</strong><span class="detail">Turn on at least one check to review output.</span></div><span class="out-rule">—</span>' +
+        (isSimple ? '<button type="button" class="info-dot" aria-label="Details" data-tip="Turn on at least one check to review output.">i</button>' : '');
       checksEl.appendChild(emptyRow);
 
-      $('draft-action-title').textContent = 'DRAFT HELD — ENABLE AT LEAST ONE CHECK';
+      $('draft-action-title').textContent = 'DRAFT HELD';
       $('draft-target-tool').textContent = toolsText;
-      $('draft-action-body').textContent = 'Draft held: turn on at least one check brick before generating an approval-ready action.';
-      $('approve-status').textContent = 'Enable a check rule to unlock approval';
+      $('draft-action-body').textContent = 'Turn on at least one check brick above to draft this action.';
+      $('approve-status').textContent = 'Enable a check rule to unlock';
       $('approve-status').style.color = 'var(--warn-fg)';
       return;
     }
 
     $('output-mode-badge').className = 'badge badge-pass';
-    $('output-mode-badge').textContent = state.mode === 'expert' ? 'PRE-CHECKED' : 'READY FOR REVIEW';
+    $('output-mode-badge').textContent = isSimple ? 'HELD FOR YOU' : 'PRE-CHECKED';
 
     activeChecks.forEach(cid => {
       const baseInfo = p.checksCopy[cid];
@@ -3074,35 +3169,48 @@ footer{
         info = {
           status: 'FLAG',
           title: 'Caught: Possible duplicate record in ' + toolsText,
+          simpleTitle: 'Possible duplicate in ' + toolsText,
           detail: 'Because your queue flagged duplicate entries ➔ therefore held for reviewer merge check in ' + toolsText + '.',
+          simpleDetail: 'Held for merge check before posting.',
           rule: baseInfo.rule
         };
       }
 
       const row = document.createElement('div');
       row.className = 'out-row' + (state.lastEffectPulse === 'checks:' + cid || state.lastEffectPulse === 'all' ? ' flash-brick' : '');
+      const tipText = (isSimple && info.simpleDetail) ? info.simpleDetail : info.detail;
+      if (isSimple) row.dataset.tip = tipText;
+
       const bClass = info.status === 'PASS' ? 'badge-pass' : (info.status === 'FLAG' ? 'badge-flag' : 'badge-warn');
       const badge = document.createElement('span');
       badge.className = 'badge ' + bClass;
       badge.textContent = info.status;
       const mid = document.createElement('div');
       const st = document.createElement('strong');
-      st.textContent = info.title;
+      st.textContent = (isSimple && info.simpleTitle) ? info.simpleTitle : info.title;
       const det = document.createElement('span');
       det.className = 'detail';
-      det.textContent = info.detail;
+      det.textContent = tipText;
       mid.appendChild(st);
       mid.appendChild(det);
-      const rule = document.createElement('span');
-      rule.className = 'out-rule';
-      if (state.mode === 'expert') {
-        rule.textContent = showCitations ? (getRulebookPrefix(cid) + ' · ' + info.rule) : getRulebookPrefix(cid);
-      } else {
-        rule.textContent = showCitations ? 'CHECKED' : 'ACTIVE';
-      }
+
       row.appendChild(badge);
       row.appendChild(mid);
-      row.appendChild(rule);
+
+      if (isSimple) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'info-dot';
+        dot.setAttribute('aria-label', 'Details for ' + st.textContent);
+        dot.dataset.tip = tipText;
+        dot.textContent = 'i';
+        row.appendChild(dot);
+      } else {
+        const rule = document.createElement('span');
+        rule.className = 'out-rule';
+        rule.textContent = showCitations ? (getRulebookPrefix(cid) + ' · ' + info.rule) : getRulebookPrefix(cid);
+        row.appendChild(rule);
+      }
       checksEl.appendChild(row);
     });
 
@@ -3112,6 +3220,13 @@ footer{
 
       const row = document.createElement('div');
       row.className = 'out-row' + (state.lastEffectPulse === 'custom' ? ' flash-brick' : '');
+      const detailStr = isSimple
+        ? (isRiskHold ? 'Compliance check triggered — outbound drafts held.' : ('Checked on all ' + nounText + ' before sign-off.'))
+        : (isRiskHold
+            ? ('Because "' + customLabel + '" triggered a compliance check ➔ therefore outbound drafts are blocked pending manual clearance.')
+            : ('Because you added "' + customLabel + '" ➔ therefore ' + nounText + ' are verified for this rule before sign-off.'));
+      if (isSimple) row.dataset.tip = detailStr;
+
       const badge = document.createElement('span');
       badge.className = 'badge ' + (isRiskHold ? 'badge-flag' : 'badge-warn');
       badge.textContent = isRiskHold ? 'HOLD' : 'CUSTOM';
@@ -3120,18 +3235,28 @@ footer{
       st.textContent = customLabel;
       const det = document.createElement('span');
       det.className = 'detail';
-      det.textContent = isRiskHold
-        ? ('Because "' + customLabel + '" triggered a compliance check ➔ therefore outbound drafts are blocked pending manual clearance.')
-        : ('Because you added "' + customLabel + '" ➔ therefore ' + nounText + ' are verified for this rule before sign-off.');
+      det.textContent = detailStr;
       mid.appendChild(st);
       mid.appendChild(det);
-      const rule = document.createElement('span');
-      rule.className = 'out-rule';
-      const uNum = 'Rule U-' + String(i + 1).padStart(2, '0');
-      rule.textContent = state.mode === 'expert' ? (showCitations ? uNum : 'Custom') : 'CUSTOM';
+
       row.appendChild(badge);
       row.appendChild(mid);
-      row.appendChild(rule);
+
+      if (isSimple) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'info-dot';
+        dot.setAttribute('aria-label', 'Details for ' + customLabel);
+        dot.dataset.tip = detailStr;
+        dot.textContent = 'i';
+        row.appendChild(dot);
+      } else {
+        const rule = document.createElement('span');
+        rule.className = 'out-rule';
+        const uNum = 'Rule U-' + String(i + 1).padStart(2, '0');
+        rule.textContent = showCitations ? uNum : 'Custom';
+        row.appendChild(rule);
+      }
       checksEl.appendChild(row);
     });
 
@@ -3139,24 +3264,35 @@ footer{
     const outBlocks = [];
     if (hasComplianceHold) {
       outBlocks.push('COMPLIANCE HOLD — Outbound follow-ups and system writes blocked pending manual compliance clearance.');
-    }
-    if (state.outputs.has('system')) {
-      outBlocks.push('[' + toolsText + ' Draft] Pre-filled fields ready with missing/flagged items highlighted for review.');
-    }
-    if (state.outputs.has('followup')) {
-      outBlocks.push(p.draftBody);
-    }
-    if (state.outputs.has('sheet')) {
-      outBlocks.push('[Clean Review Sheet] Tabular check summary built with rule citations and variance columns.');
-    }
-    if (state.outputs.has('ticket')) {
-      outBlocks.push('[Action Ticket] Follow-up task queued with source link and assigned reviewer.');
+    } else if (isSimple) {
+      if (state.outputs.has('followup')) {
+        outBlocks.push(p.draftBody);
+      } else if (state.outputs.has('system')) {
+        outBlocks.push('[' + toolsText + ' Draft] Pre-filled fields ready with flagged items highlighted.');
+      } else if (state.outputs.has('sheet')) {
+        outBlocks.push('[Clean Review Sheet] Tabular check summary ready for review.');
+      } else {
+        outBlocks.push('[Action Ticket] Follow-up task queued for assigned reviewer.');
+      }
+    } else {
+      if (state.outputs.has('system')) {
+        outBlocks.push('[' + toolsText + ' Draft] Pre-filled fields ready with missing/flagged items highlighted for review.');
+      }
+      if (state.outputs.has('followup')) {
+        outBlocks.push(p.draftBody);
+      }
+      if (state.outputs.has('sheet')) {
+        outBlocks.push('[Clean Review Sheet] Tabular check summary built with rule citations and variance columns.');
+      }
+      if (state.outputs.has('ticket')) {
+        outBlocks.push('[Action Ticket] Follow-up task queued with source link and assigned reviewer.');
+      }
     }
 
     const activeOutNames = Array.from(state.outputs).map(id => BRICK_LABELS.outputs[id]);
     $('draft-action-title').textContent = hasComplianceHold
-      ? 'HELD FOR COMPLIANCE CLEARANCE'
-      : ('THEREFORE READY FOR APPROVAL: ' + (activeOutNames.join(' + ') || 'REVIEW SUMMARY').toUpperCase());
+      ? (isSimple ? 'COMPLIANCE HOLD' : 'HELD FOR COMPLIANCE CLEARANCE')
+      : (isSimple ? 'READY TO APPROVE' : ('THEREFORE READY FOR APPROVAL: ' + (activeOutNames.join(' + ') || 'REVIEW SUMMARY').toUpperCase()));
     $('draft-target-tool').textContent = toolsText;
     $('draft-action-body').textContent = outBlocks.join('\n\n');
     $('draft-action-box').classList.toggle('flash-brick', state.lastEffectPulse.startsWith('outputs:'));
@@ -3165,15 +3301,22 @@ footer{
   }
 
   function renderBookingBar() {
+    const isSimple = state.mode === 'simple';
     const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
     const wbLink = $('workbench-cal-link');
+    const tipBtn = $('scope-info-tip');
+    $('copy-setup-btn').textContent = isSimple ? 'Copy Setup' : 'Copy Setup Summary';
 
     if (isPaused) {
       $('scope-shape-badge').textContent = 'SCOPE HOLD';
-      $('scope-tools-label').textContent = 'SELECT A PRESET OR VALID QUEUE';
-      $('scope-summary-text').textContent = 'Auto-configuration is paused ➔ pick a workflow preset above or book a plain scope check.';
+      $('scope-tools-label').textContent = isSimple ? 'PICK A PRESET ABOVE' : 'SELECT A PRESET OR VALID QUEUE';
+      const pauseTip = 'Auto-configuration is paused. Pick a workflow preset above or book a 30-min scope check.';
+      $('scope-summary-text').textContent = isSimple
+        ? 'Pick a preset above or book a 30-min scope check.'
+        : 'Auto-configuration is paused ➔ pick a workflow preset above or book a plain scope check.';
+      if (tipBtn) tipBtn.dataset.tip = pauseTip;
       $('cal-payload-preview').textContent = buildSummaryText();
-      wbLink.textContent = 'Book a Scope Check (No Spec Attached) →';
+      wbLink.textContent = isSimple ? 'Book a Scope Check →' : 'Book a Scope Check (No Spec Attached) →';
       wbLink.href = CAL_BASE;
       ['nav-cal-link', 'hero-cal-link', 'footer-cal-link'].forEach(id => {
         const el = $(id);
@@ -3186,13 +3329,20 @@ footer{
     const p = PRESETS[state.preset] || PRESETS.custom;
     $('scope-shape-badge').textContent = shape;
     const toolsText = state.detectedTools.length ? state.detectedTools.join(', ') : p.defaultTool;
-    $('scope-tools-label').textContent = 'RUNS IN: ' + toolsText.toUpperCase();
+    $('scope-tools-label').textContent = isSimple ? toolsText.toUpperCase() : ('RUNS IN: ' + toolsText.toUpperCase());
 
-    $('scope-summary-text').textContent =
+    const expertSummary =
       'Because ' + state.ingest.size + ' input' + (state.ingest.size === 1 ? '' : 's') +
       ' + ' + state.outputs.size + ' output' + (state.outputs.size === 1 ? '' : 's') +
       ' (' + (state.checks.size + state.customBricks.length) + ' checks) are active ➔ therefore this fits ' +
       shape + ' with Human Sign-Off locked ON.';
+    $('scope-summary-text').textContent = isSimple
+      ? ('Runs inside ' + toolsText + ' · Human sign-off locked ON.')
+      : expertSummary;
+    if (tipBtn) {
+      tipBtn.dataset.tip = state.ingest.size + ' inputs + ' + (state.checks.size + state.customBricks.length) +
+        ' checks + ' + state.outputs.size + ' outputs inside ' + toolsText + '. Human sign-off locked ON.';
+    }
 
     const summary = buildSummaryText();
     $('cal-payload-preview').textContent = summary;
@@ -3201,7 +3351,7 @@ footer{
     if (encoded.length > 1750) {
       encoded = encodeURIComponent(summary.slice(0, 1100) + '\n[truncated for URL]');
     }
-    wbLink.textContent = 'Book a Discovery Call With This Setup →';
+    wbLink.textContent = isSimple ? 'Book a Call With This Setup →' : 'Book a Discovery Call With This Setup →';
     wbLink.href = CAL_BASE + '?notes=' + encoded;
 
     // Keep global page CTAs clean
@@ -3230,6 +3380,7 @@ footer{
 
   function toggleBrick(group, id) {
     clearStaleHoldText();
+    state.hasInteracted = true;
     const label = BRICK_LABELS[group][id] || id;
     let actionVerb = 'Turned ON';
     if (state[group].has(id)) {
@@ -3263,6 +3414,7 @@ footer{
 
   function removeCustomBrick(idx) {
     clearStaleHoldText();
+    state.hasInteracted = true;
     const removed = state.customBricks.splice(idx, 1)[0];
     state.causalReasons = [
       { because: 'Removed custom brick "' + removed + '"', therefore: 'Removed its check row from Checked Output' }
@@ -3278,6 +3430,7 @@ footer{
     const val = (inp.value || '').trim();
     if (!val) return;
     clearStaleHoldText();
+    state.hasInteracted = true;
 
     if (state.customBricks.some(b => b.toLowerCase() === val.toLowerCase())) {
       if (hint) hint.textContent = 'Already added.';
@@ -3305,8 +3458,6 @@ footer{
   // Event bindings
   $('mode-simple-btn').addEventListener('click', () => setMode('simple'));
   $('mode-expert-btn').addEventListener('click', () => setMode('expert'));
-  $('switch-to-expert-btn').addEventListener('click', () => setMode('expert'));
-  $('switch-to-simple-btn').addEventListener('click', () => setMode('simple'));
 
   document.querySelectorAll('.mobile-step-tab').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3342,6 +3493,7 @@ footer{
   document.querySelectorAll('.addon-btn[data-addon]').forEach(btn => {
     btn.addEventListener('click', () => {
       clearStaleHoldText();
+      state.hasInteracted = true;
       const id = btn.dataset.addon;
       const turnedOn = !state.addons.has(id);
       if (turnedOn) state.addons.add(id);
@@ -3368,6 +3520,7 @@ footer{
   });
 
   $('simple-lock-btn').addEventListener('click', () => {
+    state.hasInteracted = true;
     state.causalReasons = [
       { because: 'Human Sign-Off is locked ON', therefore: 'Every drafted check or email waits for your team\'s click' }
     ];
@@ -3406,7 +3559,9 @@ footer{
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         $('copy-setup-btn').textContent = 'Copied Setup ✓';
-        setTimeout(() => { $('copy-setup-btn').textContent = 'Copy Setup Summary'; }, 1800);
+        setTimeout(() => {
+          $('copy-setup-btn').textContent = state.mode === 'simple' ? 'Copy Setup' : 'Copy Setup Summary';
+        }, 1800);
       });
     }
   });
@@ -3418,9 +3573,78 @@ footer{
     $('toggle-script-btn').textContent = open ? '▼ Hide 75s Script' : '▶ Read 75s Script';
   });
 
+  // Viewport-clamped satin-glass tooltip controller
+  const tipEl = $('ui-tooltip');
+  let activeTipTarget = null;
+  let pinnedTipTarget = null;
+
+  function hideTip() {
+    activeTipTarget = null;
+    pinnedTipTarget = null;
+    tipEl.classList.remove('open');
+    tipEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function showTip(target) {
+    const text = target && target.dataset && target.dataset.tip;
+    if (!text) return;
+    activeTipTarget = target;
+    tipEl.textContent = text;
+    tipEl.classList.add('open');
+    tipEl.setAttribute('aria-hidden', 'false');
+
+    const rect = target.getBoundingClientRect();
+    const tipRect = tipEl.getBoundingClientRect();
+    const pad = 12;
+    let left = rect.left + (rect.width - tipRect.width) / 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+    let top = rect.top - tipRect.height - 8;
+    if (top < pad) {
+      top = Math.min(rect.bottom + 8, window.innerHeight - tipRect.height - pad);
+    }
+    tipEl.style.left = Math.round(left) + 'px';
+    tipEl.style.top = Math.round(top) + 'px';
+  }
+
+  document.addEventListener('mouseover', e => {
+    const target = e.target.closest('[data-tip]');
+    if (target) showTip(target);
+  });
+  document.addEventListener('mouseout', e => {
+    const target = e.target.closest('[data-tip]');
+    if (target && pinnedTipTarget !== target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+      hideTip();
+    }
+  });
+  document.addEventListener('focusin', e => {
+    const target = e.target.closest('[data-tip]');
+    if (target) showTip(target);
+  });
+  document.addEventListener('focusout', e => {
+    if (activeTipTarget && pinnedTipTarget !== activeTipTarget && !activeTipTarget.contains(e.relatedTarget)) hideTip();
+  });
+  document.addEventListener('click', e => {
+    const dot = e.target.closest('.info-dot');
+    if (dot) {
+      e.stopPropagation();
+      if (pinnedTipTarget === dot && tipEl.classList.contains('open')) {
+        hideTip();
+      } else {
+        pinnedTipTarget = dot;
+        showTip(dot);
+      }
+      return;
+    }
+    if (!e.target.closest('[data-tip]')) hideTip();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') hideTip();
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+  window.addEventListener('resize', hideTip, { passive: true });
+
   loadPreset('trades');
 })();
-</script>
 </script>
 </body>
 </html>
