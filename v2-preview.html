@@ -339,7 +339,7 @@ h1{
   align-items:center;
   height:1.28em;
   max-width:100%;
-  padding:0 16px;
+  padding:0 38px 0 16px;
   border-radius:12px;
   background:linear-gradient(180deg, rgba(224,90,43,.18) 0%, rgba(28,34,46,.82) 100%);
   border:1px solid rgba(239,109,63,.44);
@@ -348,7 +348,23 @@ h1{
   vertical-align:middle;
   perspective:520px;
   cursor:pointer;
-  transition:width .44s var(--ease-butter), border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+  transition:width .42s var(--ease-butter), border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
+}
+.rolodex-cue{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:.44em;
+  line-height:1;
+  color:#FFA37E;
+  opacity:.58;
+  pointer-events:none;
+  z-index:3;
+  transition:opacity .2s var(--ease-butter);
+}
+.rolodex-slot:hover .rolodex-cue, .rolodex-slot:focus-visible .rolodex-cue{
+  opacity:.95;
 }
 .rolodex-slot:hover, .rolodex-slot:focus-visible{
   border-color:rgba(239,109,63,.76);
@@ -2278,8 +2294,9 @@ footer{
   .wc-md{font-size:15.5px;padding:7px 14px}
   .wc-sm{font-size:14px;padding:6px 12px}
   .cloud-footer .btn-primary{width:100%}
-  .rolodex-slot{padding:0 12px;border-radius:10px}
+  .rolodex-slot{padding:0 30px 0 12px;border-radius:10px}
   .rolodex-item{left:12px}
+  .rolodex-cue{right:9px}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
@@ -2326,9 +2343,10 @@ footer{
         <h1>
           AI checks for your
           <span class="rolodex-line">
-            <span class="rolodex-slot" id="hero-rolodex" tabindex="0" role="button" aria-label="Cycles through examples — click for next">
-              <span class="sr-only">paperwork, quotes and bids, job photos, invoices, customer emails, spreadsheets, and sign-up packets</span>
+            <span class="rolodex-slot" id="hero-rolodex" tabindex="0" role="button" aria-label="Cycles through workflow types — click for next">
+              <span class="sr-only">quotes and bids, job sheets, invoices, job photos, dispatch notes, sign-up packets, CRM cleanup, weekly reports, lead lists, rate sheets, timesheets, tax receipts, spreadsheets, customer emails, call transcripts, and paperwork</span>
               <span class="rolodex-item is-active" aria-hidden="true">quotes &amp; bids</span>
+              <span class="rolodex-cue" aria-hidden="true">↕</span>
             </span>
           </span>
           your office can actually trust.
@@ -2525,6 +2543,8 @@ footer{
           <button type="button" class="chip-btn" data-example="Merchant sign-up packets with missing owner IDs and bank letter mismatches">Customer sign-up packets</button>
           <button type="button" class="chip-btn" data-example="Freight rate confirmations and signed BOLs keyed by hand into the load board">Freight rate sheets</button>
           <button type="button" class="chip-btn" data-example="Client tax receipts and duplicate invoices scattered across Gmail">Tax receipts in Gmail</button>
+          <button type="button" class="chip-btn" data-example="Clean up duplicate contacts and missing fields in HubSpot CRM and spreadsheets">CRM cleanup &amp; dupes</button>
+          <button type="button" class="chip-btn" data-example="Pull numbers from spreadsheets and CRM into a weekly KPI report without copying by hand">Weekly KPI reports</button>
         </div>
       </div>
 
@@ -3273,15 +3293,19 @@ footer{
   };
 
   const KNOWN_TOOLS = [
-    'ServiceTitan', 'Jobber', 'Housecall Pro', 'QuickBooks', 'HubSpot', 'Salesforce',
+    'ServiceTitan', 'Jobber', 'Housecall Pro', 'QuickBooks', 'Xero', 'HubSpot', 'Salesforce',
     'Airtable', 'Notion', 'Excel', 'Google Sheets', 'Slack', 'Gmail', 'Outlook',
-    'TMS', 'ATS', 'Zendesk', 'Linear'
+    'TMS', 'ATS', 'Zendesk', 'Linear', 'Zapier', 'Make', 'n8n', 'Monday', 'Asana',
+    'ClickUp', 'Jira', 'Apollo', 'ZoomInfo', 'Granola', 'Fathom', 'Shopify', 'Stripe'
   ];
 
   const KNOWN_NOUNS = [
-    'job photos', 'pictures', 'pics', 'job sheets', 'merchant packets', 'sign-up packets', 'KYB packets',
-    'rate confirmations', 'BOLs', 'invoices', 'receipts', 'tax docs', 'tax returns',
-    'resumes', 'timesheets', 'PDFs', 'emails', 'applications', 'owner IDs', 'quotes', 'estimates'
+    'job photos', 'pictures', 'pics', 'job sheets', 'job notes', 'dispatch notes',
+    'merchant packets', 'sign-up packets', 'onboarding packets', 'KYB packets', 'bank letters',
+    'rate confirmations', 'bills of lading', 'BOLs', 'invoices', 'receipts', 'tax docs', 'tax returns',
+    'resumes', 'timesheets', 'work orders', 'PDFs', 'emails', 'applications', 'owner IDs',
+    'quotes', 'estimates', 'weekly reports', 'KPI reports', 'lead lists', 'prospect lists',
+    'CRM records', 'contacts', 'transcripts', 'show notes', 'newsletters'
   ];
 
   const WORD_CLOUDS = {
@@ -3289,17 +3313,17 @@ footer{
       { text: 'HVAC', size: 'lg' },
       { text: 'Plumbing', size: 'lg' },
       { text: 'Jobber', size: 'lg' },
-      { text: 'Site Photos', size: 'lg' },
-      { text: 'Electrical', size: 'md' },
+      { text: 'Job Sheets', size: 'lg' },
+      { text: 'Site Photos', size: 'md' },
       { text: 'Roofing', size: 'md' },
+      { text: 'Electrical', size: 'md' },
       { text: 'ServiceTitan', size: 'md' },
-      { text: 'Serial Numbers', size: 'md' },
       { text: 'Quotes & Bids', size: 'md' },
-      { text: 'Missing Invoices', size: 'md' },
+      { text: 'Dispatch Notes', size: 'md' },
       { text: 'Housecall Pro', size: 'sm' },
-      { text: 'Field Texts', size: 'sm' },
-      { text: 'Work Orders', size: 'sm' },
-      { text: 'Warranty Docs', size: 'sm' }
+      { text: 'Serial Numbers', size: 'sm' },
+      { text: 'Missing Invoices', size: 'sm' },
+      { text: 'Waste Management', size: 'sm' }
     ],
     fintech: [
       { text: 'Merchant Sign-Ups', size: 'lg' },
@@ -3366,20 +3390,20 @@ footer{
       { text: 'Owner Review', size: 'sm' }
     ],
     custom: [
-      { text: 'Shared Inbox', size: 'lg' },
-      { text: 'PDF Packets', size: 'lg' },
-      { text: 'Spreadsheets', size: 'lg' },
-      { text: 'Web Forms', size: 'md' },
-      { text: 'CRM Tools', size: 'md' },
-      { text: 'Trackers & Lists', size: 'md' },
-      { text: 'Missing Attachments', size: 'md' },
-      { text: 'Weekly Follow-Ups', size: 'md' },
-      { text: 'Approval Rules', size: 'sm' },
-      { text: 'Duplicate Entries', size: 'sm' },
-      { text: 'Special Cases', size: 'sm' },
-      { text: 'Status Updates', size: 'sm' },
+      { text: 'Weekly KPI Reports', size: 'lg' },
+      { text: 'CRM Cleanup', size: 'lg' },
+      { text: 'Lead & Prospect Lists', size: 'lg' },
+      { text: 'PDF to Excel', size: 'md' },
+      { text: 'Call Transcripts', size: 'md' },
+      { text: 'Morning Briefs', size: 'md' },
+      { text: 'Shared Inbox', size: 'md' },
+      { text: 'Spreadsheets', size: 'md' },
+      { text: 'Web Forms', size: 'sm' },
+      { text: 'Duplicate Contacts', size: 'sm' },
+      { text: 'Newsletter Digests', size: 'sm' },
+      { text: 'Missing Attachments', size: 'sm' },
       { text: 'Vendor Docs', size: 'sm' },
-      { text: 'Office Handoffs', size: 'sm' }
+      { text: 'Status Updates', size: 'sm' }
     ]
   };
 
@@ -3577,11 +3601,11 @@ footer{
 
     // 2. Score all verticals using word boundaries (no greedy first-match break)
     const presetTriggers = [
-      { key: 'fintech', terms: ['kyb', 'kyc', 'merchant', 'merchants', 'underwriting', 'underwriter', 'compliance', 'ubo', 'onboarding packet', 'fintech', 'sponsor bank', 'ofac', 'aml'] },
-      { key: 'trades', terms: ['jobber', 'servicetitan', 'housecall', 'housecall pro', 'tech', 'techs', 'picture', 'pictures', 'pic', 'pics', 'guys', 'office lady', 'hvac', 'plumbing', 'plumber', 'roofing', 'roofer', 'condenser', 'work order', 'estimate', 'estimates', 'bid', 'bids', 'quote', 'quotes', 'broken unit', 'broken units'] },
-      { key: 'freight', terms: ['freight', 'tms', 'rate con', 'rate confirmation', 'rate confirmations', 'bol', 'bols', 'carrier', 'carriers', 'lumper', 'load', 'loads', 'truck', 'trucks', 'driver', 'drivers', 'broker', 'brokers', 'dispatch', 'dispatcher'] },
-      { key: 'staffing', terms: ['staffing', 'resume', 'resumes', 'candidate', 'candidates', 'ats', 'timesheet', 'timesheets', 'recruiter', 'recruiters', 'placement', 'placements', 'applicant', 'applicants', 'shift', 'shifts'] },
-      { key: 'accounting', terms: ['receipt', 'receipts', 'tax', 'taxes', 'quickbooks', 'bookkeeping', 'bookkeeper', 'cpa', 'accounting', 'workpaper', 'workpapers', 'reconciliation', 'reconcile', 'bills', 'expenses', 'books'] }
+      { key: 'fintech', terms: ['kyb', 'kyc', 'merchant', 'merchants', 'underwriting', 'underwriter', 'compliance', 'ubo', 'onboarding packet', 'fintech', 'sponsor bank', 'ofac', 'aml', 'payments', 'lending', 'stablecoin', 'treasury', 'custody', 'onramp', 'bank letter', 'bank letters', 'tax id', 'ein', 'sign-up', 'signup', 'partner onboarding', 'compliance ops', 'merchant onboarding'] },
+      { key: 'trades', terms: ['jobber', 'servicetitan', 'housecall', 'housecall pro', 'tech', 'techs', 'picture', 'pictures', 'pic', 'pics', 'guys', 'office lady', 'hvac', 'plumbing', 'plumber', 'roofing', 'roofer', 'electrical', 'electrician', 'waste', 'waste management', 'condenser', 'work order', 'work orders', 'job sheet', 'job sheets', 'service call', 'service calls', 'field notes', 'after-hours', 'serial number', 'serial numbers', 'warranty', 'flat-rate', 'office admin', 'estimate', 'estimates', 'bid', 'bids', 'quote', 'quotes', 'broken unit', 'broken units'] },
+      { key: 'freight', terms: ['freight', 'tms', 'rate con', 'rate confirmation', 'rate confirmations', 'rate sheet', 'rate sheets', 'bol', 'bols', 'bill of lading', 'pod', 'carrier', 'carriers', 'lumper', 'detention', 'pallet', 'pallets', 'settlement', 'factoring', 'load board', 'accessorials', 'load', 'loads', 'truck', 'trucks', 'driver', 'drivers', 'broker', 'brokers', 'dispatch', 'dispatcher'] },
+      { key: 'staffing', terms: ['staffing', 'resume', 'resumes', 'candidate', 'candidates', 'ats', 'timesheet', 'timesheets', 'recruiter', 'recruiters', 'placement', 'placements', 'applicant', 'applicants', 'shift', 'shifts', 'overtime', 'payroll', 'forklift', 'w-4', 'i-9', 'new hire', 'new hires', 'certification', 'certifications', 'background check'] },
+      { key: 'accounting', terms: ['receipt', 'receipts', 'tax', 'taxes', 'quickbooks', 'xero', 'bookkeeping', 'bookkeeper', 'cpa', 'accounting', 'workpaper', 'workpapers', 'month-end', 'close', 'bank feed', 'card charges', 'chart of accounts', 'payables', 'receivables', '1099', 'w-9', 'reconciliation', 'reconcile', 'bills', 'expenses', 'books'] }
     ];
 
     let bestPreset = forcedPreset || null;
@@ -3598,7 +3622,7 @@ footer{
 
     const foundTools = KNOWN_TOOLS.filter(t => hasTerm(lower, t));
     const foundNouns = KNOWN_NOUNS.filter(n => hasTerm(lower, n));
-    const hasOpsAction = /\b(retype|retypes|retyping|re-type|type|typing|check|checks|checking|chase|chases|chasing|copy|copying|sort|sorting|verify|flag|match|extract|parse|enter|keyed|inbox|email|emails|gmail|outlook|pdf|pdfs|spreadsheet|spreadsheets|excel|sheet|sheets|form|forms|crm|ticket|tickets|report|reports|invoice|invoices|quote|quotes|photo|photos|packet|packets|follow-up|followup|onboarding|duplicate|duplicates|missing|mismatch|billing)\b/.test(lower);
+    const hasOpsAction = /\b(retype|retypes|retyping|re-type|type|typing|check|checks|checking|chase|chases|chasing|copy|copying|sort|sorting|verify|flag|match|extract|parse|enter|keyed|inbox|email|emails|gmail|outlook|pdf|pdfs|spreadsheet|spreadsheets|excel|sheet|sheets|form|forms|crm|ticket|tickets|report|reports|invoice|invoices|quote|quotes|photo|photos|packet|packets|follow-up|followup|onboarding|duplicate|duplicates|missing|mismatch|billing|deduplicate|dedupe|clean up|cleanup|summarize|summary|transcribe|transcript|transcripts|reconcile|reconciliation|dispatch|screen|screening|qualify|research|lead list|prospect|prospects|kpi|weekly report|morning brief|newsletter|newsletters|audit|filing|organize|categorize|sync|import|export|migrate|show notes)\b/.test(lower);
     const hasPainWord = /\b(messy|manual|admin|busywork|slow|chaos|hours|paperwork|waste time|overload|drowning|takes forever|bottleneck|backlog|tedious|stuck|repetitive|sloppy)\b/.test(lower);
 
     // 3. Off-topic / dumb prompt or vague pain check
@@ -4714,7 +4738,12 @@ footer{
   (function initHeroRolodex() {
     const slot = $('hero-rolodex');
     if (!slot) return;
-    const items = ['quotes & bids', 'job photos', 'invoices', 'customer emails', 'sign-up packets', 'spreadsheets', 'paperwork'];
+    const items = [
+      'quotes & bids', 'job sheets', 'invoices', 'job photos',
+      'dispatch notes', 'sign-up packets', 'CRM cleanup', 'weekly reports',
+      'lead lists', 'rate sheets', 'timesheets', 'tax receipts',
+      'spreadsheets', 'customer emails', 'call transcripts', 'paperwork'
+    ];
     let idx = 0;
     let paused = false;
     let loopTimer = null;
@@ -4782,7 +4811,7 @@ footer{
       if (isReducedMotion()) return;
       loopTimer = setInterval(() => {
         if (!paused) advanceRolodex();
-      }, 2400);
+      }, 2000);
     }
 
     syncWidth(0);
@@ -4795,7 +4824,7 @@ footer{
       firstTimer = setTimeout(() => {
         if (!paused) advanceRolodex();
         resetTimers();
-      }, 2200);
+      }, 1400);
     }
 
     slot.addEventListener('mouseenter', () => { paused = true; });
