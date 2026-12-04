@@ -114,4 +114,103 @@
   }
 
   render();
+
+  // Testimonial carousel
+  const carousel = document.getElementById('proof-carousel');
+  const prevBtn = document.getElementById('proof-prev');
+  const nextBtn = document.getElementById('proof-next');
+  const countEl = document.getElementById('proof-count');
+
+  if (carousel && prevBtn && nextBtn && countEl) {
+    const cards = Array.from(carousel.querySelectorAll('.card'));
+    const total = cards.length;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+    let lockUntil = 0;
+    let currentStart = 0;
+
+    function getPerView() {
+      return window.innerWidth <= 900 ? 1 : 3;
+    }
+
+    function getStride() {
+      if (cards.length >= 2) {
+        const diff = cards[1].offsetLeft - cards[0].offsetLeft;
+        if (diff > 0) return diff;
+      }
+      return cards[0] ? cards[0].offsetWidth : carousel.clientWidth;
+    }
+
+    function getStartIndex() {
+      const perView = getPerView();
+      const maxStart = Math.max(0, total - perView);
+      const stride = getStride();
+      if (!stride) return 0;
+      const idx = Math.round(carousel.scrollLeft / stride);
+      return Math.max(0, Math.min(maxStart, idx));
+    }
+
+    function updateCount(forcedStart) {
+      const perView = getPerView();
+      const maxStart = Math.max(0, total - perView);
+      const startIdx = typeof forcedStart === 'number'
+        ? Math.max(0, Math.min(maxStart, forcedStart))
+        : getStartIndex();
+      const firstNum = startIdx + 1;
+      const lastNum = Math.min(total, startIdx + perView);
+      countEl.textContent = perView === 1
+        ? `${firstNum} of ${total}`
+        : `${firstNum}–${lastNum} of ${total}`;
+    }
+
+    function scrollToIndex(targetIdx) {
+      const perView = getPerView();
+      const maxStart = Math.max(0, total - perView);
+      const clamped = Math.max(0, Math.min(maxStart, targetIdx));
+      const targetCard = cards[clamped];
+      const left = targetCard ? targetCard.offsetLeft : 0;
+      currentStart = clamped;
+      lockUntil = reducedMotion ? 0 : Date.now() + 650;
+      carousel.scrollTo({
+        left,
+        behavior: reducedMotion ? 'auto' : 'smooth'
+      });
+      updateCount(clamped);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      const perView = getPerView();
+      const maxStart = Math.max(0, total - perView);
+      const current = Date.now() < lockUntil ? currentStart : getStartIndex();
+      const next = current <= 0 ? maxStart : Math.max(0, current - perView);
+      scrollToIndex(next);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const perView = getPerView();
+      const maxStart = Math.max(0, total - perView);
+      const current = Date.now() < lockUntil ? currentStart : getStartIndex();
+      const next = current >= maxStart ? 0 : Math.min(maxStart, current + perView);
+      scrollToIndex(next);
+    });
+
+    carousel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextBtn.click();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevBtn.click();
+      }
+    });
+
+    carousel.addEventListener('scroll', () => {
+      if (Date.now() < lockUntil) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => updateCount());
+    }, { passive: true });
+
+    window.addEventListener('resize', () => updateCount(), { passive: true });
+    updateCount(0);
+  }
 })();

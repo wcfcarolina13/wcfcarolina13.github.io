@@ -599,6 +599,90 @@ input[type="range"]{
 }
 .quote-name{font-size:15.5px;font-weight:700}
 .quote-role{font-size:14px;color:var(--ink-subtle)}
+.initials-badge{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:var(--surface-2);
+  border:1px solid var(--hairline-strong);
+  color:var(--cream);
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  font-weight:700;
+  flex:0 0 auto;
+}
+
+.proof-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px 16px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.proof-head h2{margin:0}
+.carousel-controls{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.carousel-count{
+  font-size:14px;
+  font-weight:600;
+  color:var(--ink-subtle);
+  margin-right:4px;
+  font-variant-numeric:tabular-nums;
+}
+.carousel-arrow{
+  min-height:42px;
+  padding:0 14px;
+  border-radius:11px;
+  background:var(--surface-1);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:14.5px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.carousel-arrow:hover{
+  background:var(--surface-2);
+  border-color:rgba(255,255,255,.22);
+}
+.carousel-arrow-next{
+  border-color:rgba(229,115,63,.45);
+  color:var(--kiln-hover);
+}
+.carousel-arrow-next:hover{
+  background:var(--kiln-soft);
+  border-color:var(--kiln);
+  color:var(--cream);
+}
+
+.quote-carousel{
+  position:relative;
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:calc((100% - 32px) / 3);
+  gap:16px;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:2px;
+}
+.quote-carousel::-webkit-scrollbar{display:none}
+.quote-carousel .card{
+  scroll-snap-align:start;
+  height:100%;
+}
 
 .facts-bar{
   margin-top:18px;
@@ -684,6 +768,7 @@ footer{
   .pain-grid, .grid-3, .facts-bar, .math-grid{
     grid-template-columns:1fr;
   }
+  .quote-carousel{grid-auto-columns:100%}
 }
 @media (max-width: 768px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -860,9 +945,16 @@ footer{
   <!-- Blunt Proof -->
   <section id="proof">
     <div class="section-eyebrow">Track Record</div>
-    <h2>Straight feedback. Real numbers.</h2>
+    <div class="proof-head">
+      <h2>Straight feedback. Real numbers.</h2>
+      <div class="carousel-controls">
+        <span class="carousel-count" id="proof-count" aria-live="polite">1–3 of 10</span>
+        <button type="button" class="carousel-arrow" id="proof-prev" aria-label="Previous testimonials">←</button>
+        <button type="button" class="carousel-arrow carousel-arrow-next" id="proof-next" aria-label="Show more testimonials">More →</button>
+      </div>
+    </div>
 
-    <div class="grid-3">
+    <div class="quote-carousel" id="proof-carousel" role="region" aria-label="Client and teammate reviews" tabindex="0">
       <article class="card card-featured">
         <blockquote>
           "Bradley was great to work with. Gave us recommendations to improve our onboarding workflow ... Would hire again and cannot recommend enough!"
@@ -898,6 +990,97 @@ footer{
           <div>
             <div class="quote-name">Hugo Moura</div>
             <div class="quote-role">Engineer, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "I worked with Bradley at The Grid on the engineering side, and he was always the one who caught what everyone else missed. ... Later he brought the same care into our AI data work, which made a big difference."
+        </blockquote>
+        <div class="quote-author">
+          <span class="initials-badge" aria-hidden="true">OO</span>
+          <div>
+            <div class="quote-name">Oleg Ovsyannikov</div>
+            <div class="quote-role">Software Engineering, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "He turned messy data problems into clear specs and tickets, tested what engineering shipped against real cases, and kept at it until it worked. Reliable, curious, and easy to work with remotely."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-knegtel.jpg" alt="Jonathan Knegtel" width="40" height="40">
+          <div>
+            <div class="quote-name">Jonathan Knegtel</div>
+            <div class="quote-role">CEO and Co-Founder, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "Bradley has an incredible capacity to learn new material, synthesize large amounts of information and present it all in clear and easy to understand terms. He is also able to work with multiple stakeholders and manage large projects."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-lyons.jpg" alt="Tom Lyons" width="40" height="40">
+          <div>
+            <div class="quote-name">Tom Lyons</div>
+            <div class="quote-role">Director of Communications, Enterprise Ethereum Alliance</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "Bradley's unique gift of seeing the big picture and interpolating the necessary components for success has been a breath of fresh air."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-buckton.jpg" alt="Ray Buckton" width="40" height="40">
+          <div>
+            <div class="quote-name">Ray Buckton</div>
+            <div class="quote-role">Co-founder, HeavyZen LLC</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "His drive to make things happen and pivot quickly when necessary is critical in the Web3 and crypto industries, and it was instrumental in helping us achieve goals in tight timeframes."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-willis.jpg" alt="Tristan Willis" width="40" height="40">
+          <div>
+            <div class="quote-name">Tristan Willis</div>
+            <div class="quote-role">Interim Marketing Director, Kava Labs</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "Bradley is an all-around pleasure to work with. He's never afraid to ask questions and furthermore, never shies away from trying things outside his immediate comfort zone."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-rubino.jpg" alt="Gina Rubino" width="40" height="40">
+          <div>
+            <div class="quote-name">Gina Rubino</div>
+            <div class="quote-role">Director of Marketing, Kava Labs</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "Bradley helped me achieve viewership and readership on various platforms such as Medium, Quora, LinkedIn, and Instagram. He truly helped me understand how I can expand my brand and reach."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-gharte.jpg" alt="Amol Gharte" width="40" height="40">
+          <div>
+            <div class="quote-name">Amol Gharte</div>
+            <div class="quote-role">Owner, Alpha Trades LLC</div>
           </div>
         </div>
       </article>
@@ -970,6 +1153,6 @@ footer{
   </footer>
 </main>
 
-<script src="./assets/v2-fast.js?v=20261204-2" defer></script>
+<script src="./assets/v2-fast.js?v=20261204-3" defer></script>
 </body>
 </html>
