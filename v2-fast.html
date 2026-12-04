@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Bradley Stone | Answer Faster, Quote Faster, Get Your Evenings Back</title>
+<style>
+@font-face{
+  font-family:'Plus Jakarta Sans';
+  src:url('./assets/PlusJakartaSans-latin.woff2') format('woff2');
+  font-weight:600 700;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'Inter';
+  src:url('./assets/Inter-latin.woff2') format('woff2');
+  font-weight:400 700;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root{
+  --font-display:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --canvas:#0E1117;
+  --surface-1:rgba(21,26,35,.82);
+  --surface-2:rgba(28,34,46,.80);
+  --well:rgba(11,14,20,.68);
+  --hairline:rgba(255,255,255,.09);
+  --hairline-strong:rgba(255,255,255,.16);
+  --ink:#EEF2F7;
+  --ink-muted:#C2CBD8;
+  --ink-subtle:#92A0B3;
+  --cream:#F3EDE3;
+  --kiln:#E05A2B;
+  --kiln-hover:#EF6D3F;
+  --kiln-dim:rgba(224,90,43,.16);
+  --kiln-bd:rgba(224,90,43,.52);
+  --pass-bg:rgba(39,166,68,.15);
+  --pass-bd:rgba(110,231,135,.42);
+  --pass-fg:#6EE787;
+  --sheen:linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,.012) 45%, rgba(255,255,255,0) 100%);
+  --highlight:inset 0 1px 0 rgba(255,255,255,.12);
+  --shadow-soft:0 14px 36px rgba(0,0,0,.32);
+  --ease-butter:cubic-bezier(.22,1,.36,1);
+  --max-w:1060px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{
+  margin:0;
+  background-color:var(--canvas);
+  background-image:
+    radial-gradient(920px 580px at 10% -6%, rgba(224,90,43,.09) 0%, rgba(224,90,43,0) 62%),
+    radial-gradient(880px 560px at 94% 6%, rgba(116,152,214,.07) 0%, rgba(116,152,214,0) 60%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:18px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+a{color:inherit}
+button,input{font-family:inherit}
+
+.wrap{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* Sticky Top Bar */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(14,17,23,.84);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--hairline);
+}
+.topbar-inner{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  min-width:0;
+}
+.brand-mark{
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  background:linear-gradient(180deg, #EF6D3F 0%, var(--kiln) 100%);
+  color:#FFF9F5;
+  display:grid;
+  place-items:center;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:17px;
+  box-shadow:0 4px 12px rgba(224,90,43,.32), inset 0 1px 0 rgba(255,255,255,.24);
+  flex:0 0 auto;
+}
+.brand-name{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:16.5px;
+  white-space:nowrap;
+}
+.loc-pill{
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--ink-subtle);
+  padding:3px 9px;
+  border-radius:999px;
+  border:1px solid var(--hairline);
+  background:var(--surface-1);
+  white-space:nowrap;
+}
+.topbar-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.nav-subtle{
+  font-size:15px;
+  font-weight:500;
+  color:var(--ink-muted);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.nav-subtle:hover{color:var(--ink)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border-radius:12px;
+  font-family:var(--font-sans);
+  font-weight:700;
+  text-decoration:none;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:transform .2s var(--ease-butter), background .2s var(--ease-butter), border-color .2s var(--ease-butter), box-shadow .2s var(--ease-butter);
+}
+.btn-sm{
+  min-height:44px;
+  padding:10px 18px;
+  font-size:15.5px;
+}
+.btn-lg{
+  min-height:58px;
+  padding:15px 26px;
+  font-size:17.5px;
+}
+.btn-primary{
+  background:linear-gradient(180deg, #F06F41 0%, var(--kiln) 100%);
+  color:#FFF9F5;
+  box-shadow:0 10px 28px rgba(224,90,43,.32), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn-primary:hover{
+  transform:translateY(-1px);
+  background:linear-gradient(180deg, #F57D52 0%, #E76435 100%);
+  box-shadow:0 14px 34px rgba(224,90,43,.40), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn-secondary{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border-color:var(--hairline-strong);
+  color:var(--ink);
+  box-shadow:var(--highlight);
+}
+.btn-secondary:hover{
+  transform:translateY(-1px);
+  border-color:rgba(255,255,255,.26);
+}
+.btn-ghost{
+  background:transparent;
+  border-color:var(--hairline-strong);
+  color:var(--ink-muted);
+}
+.btn-ghost:hover{
+  color:var(--ink);
+  border-color:rgba(255,255,255,.26);
+}
+
+/* Hero */
+.hero{
+  padding:46px 0 38px;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--ink-muted);
+  text-transform:uppercase;
+  padding:6px 13px;
+  border-radius:999px;
+  background:var(--surface-1);
+  border:1px solid var(--hairline-strong);
+  margin-bottom:20px;
+}
+.led{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--pass-fg);
+  box-shadow:0 0 8px rgba(110,231,135,.65);
+  flex:0 0 auto;
+}
+h1{
+  margin:0 0 18px;
+  font-family:var(--font-display);
+  font-size:clamp(36px, 5.4vw, 62px);
+  font-weight:700;
+  line-height:1.08;
+  letter-spacing:-.028em;
+  max-width:920px;
+}
+.trust-accent{
+  position:relative;
+  display:inline-block;
+  background:linear-gradient(180deg, #D1FAE5 0%, #6EE787 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.trust-accent::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-.06em;
+  height:4px;
+  border-radius:999px;
+  background:linear-gradient(90deg, rgba(39,166,68,.95) 0%, #6EE787 72%, rgba(110,231,135,.25) 100%);
+  box-shadow:0 2px 14px rgba(110,231,135,.38);
+}
+.hero-lead{
+  margin:0 0 24px;
+  font-size:clamp(18.5px, 2vw, 21px);
+  line-height:1.52;
+  color:var(--ink-muted);
+  max-width:740px;
+}
+.solo-strip{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:14px 18px;
+  border-radius:15px;
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  box-shadow:var(--highlight), var(--shadow-soft);
+  max-width:700px;
+  margin-bottom:26px;
+}
+.solo-strip img{
+  width:80px;
+  height:80px;
+  border-radius:14px;
+  object-fit:cover;
+  object-position:center 15%;
+  border:1.5px solid rgba(255,255,255,.22);
+  flex:0 0 auto;
+}
+.solo-strip-text{
+  font-size:17px;
+  font-weight:600;
+  color:var(--cream);
+  line-height:1.4;
+}
+.solo-strip-text span{
+  display:block;
+  margin-top:4px;
+  font-size:15px;
+  font-weight:500;
+  color:var(--ink-subtle);
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+/* Sections */
+section{
+  padding:40px 0;
+  border-top:1px solid var(--hairline);
+}
+.hero{border-top:none}
+.section-eyebrow{
+  font-size:13.5px;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--kiln-hover);
+  margin-bottom:6px;
+}
+h2{
+  margin:0 0 8px;
+  font-family:var(--font-display);
+  font-size:clamp(26px, 3.4vw, 38px);
+  font-weight:700;
+  line-height:1.14;
+  letter-spacing:-.02em;
+}
+.section-sub{
+  margin:0 0 22px;
+  color:var(--ink-muted);
+  max-width:680px;
+}
+
+/* Big 1-Tap Pain Picker */
+.pain-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:24px;
+}
+.pain-btn{
+  text-align:left;
+  min-height:92px;
+  padding:16px 18px;
+  border-radius:14px;
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  color:var(--ink);
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:6px;
+  box-shadow:var(--highlight);
+  transition:transform .18s var(--ease-butter), border-color .18s var(--ease-butter), background-color .18s var(--ease-butter), box-shadow .18s var(--ease-butter);
+}
+.pain-btn:hover{
+  transform:translateY(-2px);
+  border-color:rgba(239,109,63,.55);
+}
+.pain-btn.active{
+  background-color:rgba(224,90,43,.16);
+  border-color:var(--kiln-hover);
+  box-shadow:0 10px 26px rgba(224,90,43,.22), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.pain-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+}
+.pain-title{
+  font-family:var(--font-display);
+  font-size:17.5px;
+  font-weight:700;
+  color:var(--cream);
+  line-height:1.25;
+}
+.pain-check{
+  width:24px;
+  height:24px;
+  border-radius:7px;
+  border:1.5px solid var(--hairline-strong);
+  background:var(--well);
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  font-weight:700;
+  color:transparent;
+  flex:0 0 auto;
+}
+.pain-btn.active .pain-check{
+  background:var(--kiln);
+  border-color:#FFA37E;
+  color:#FFF9F5;
+}
+.pain-sub{
+  font-size:14.5px;
+  color:var(--ink-muted);
+  line-height:1.38;
+}
+
+/* Do Your Own Math Card */
+.math-card{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:18px;
+  padding:24px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+}
+.math-grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:24px;
+  align-items:center;
+}
+.slider-row{
+  margin-bottom:18px;
+}
+.slider-row:last-child{margin-bottom:0}
+.slider-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:8px;
+  font-weight:600;
+  font-size:16.5px;
+}
+.slider-val{
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:700;
+  color:var(--kiln-hover);
+  font-variant-numeric:tabular-nums;
+}
+input[type="range"]{
+  width:100%;
+  height:10px;
+  border-radius:999px;
+  background:var(--well);
+  border:1px solid var(--hairline-strong);
+  accent-color:var(--kiln);
+  cursor:pointer;
+}
+.math-readout{
+  background:var(--well);
+  border:1px solid var(--pass-bd);
+  border-radius:14px;
+  padding:18px 20px;
+  text-align:left;
+}
+.math-kicker{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--pass-fg);
+  margin-bottom:8px;
+}
+.math-big{
+  font-family:var(--font-display);
+  font-size:clamp(28px, 3.6vw, 38px);
+  font-weight:700;
+  line-height:1.1;
+  color:var(--pass-fg);
+  font-variant-numeric:tabular-nums;
+  margin-bottom:4px;
+}
+.math-hours{
+  font-size:17px;
+  font-weight:600;
+  color:var(--cream);
+  font-variant-numeric:tabular-nums;
+  margin-bottom:8px;
+}
+.math-note{
+  font-size:14px;
+  color:var(--ink-subtle);
+  line-height:1.42;
+}
+.math-actions{
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid var(--hairline);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.link-btn{
+  background:transparent;
+  border:none;
+  padding:6px 0;
+  color:var(--ink-muted);
+  font-size:15px;
+  font-weight:600;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  cursor:pointer;
+}
+.link-btn:hover{color:var(--ink)}
+.preview-drawer{
+  display:none;
+  margin-top:14px;
+  padding:16px;
+  border-radius:12px;
+  background:var(--well);
+  border:1px solid var(--pass-bd);
+}
+.preview-drawer.open{display:block}
+.preview-drawer-title{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--pass-fg);
+  margin-bottom:8px;
+}
+.preview-drawer pre{
+  margin:0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13.5px;
+  line-height:1.5;
+  color:var(--cream);
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+/* Proof & 3 Steps */
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:16px;
+}
+.card{
+  background-color:var(--surface-1);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:var(--highlight);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:14px;
+}
+.card-featured{
+  background-color:rgba(39,166,68,.06);
+  border-color:var(--pass-bd);
+}
+.card blockquote{
+  margin:0;
+  font-size:16.5px;
+  line-height:1.55;
+  color:var(--cream);
+}
+.quote-author{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid var(--hairline);
+}
+.quote-author img, .star-badge{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1px solid var(--hairline-strong);
+  flex:0 0 auto;
+}
+.star-badge{
+  background:var(--pass-bg);
+  border-color:var(--pass-bd);
+  color:var(--pass-fg);
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  font-weight:700;
+}
+.quote-name{font-size:15.5px;font-weight:700}
+.quote-role{font-size:14px;color:var(--ink-subtle)}
+
+.facts-bar{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:14px;
+}
+.fact-box{
+  padding:16px 18px;
+  border-radius:14px;
+  background:var(--well);
+  border:1px solid var(--hairline);
+}
+.fact-num{
+  font-family:var(--font-display);
+  font-size:21px;
+  font-weight:700;
+  color:var(--kiln-hover);
+  margin-bottom:3px;
+}
+.fact-lbl{
+  font-size:14.5px;
+  color:var(--ink-muted);
+}
+
+.step-meta{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--kiln-hover);
+  margin-bottom:4px;
+}
+.step-card h3{
+  margin:0 0 6px;
+  font-family:var(--font-display);
+  font-size:20px;
+}
+.step-card p{
+  margin:0;
+  font-size:16px;
+  color:var(--ink-muted);
+}
+
+/* Final CTA */
+.final-cta{
+  background-color:var(--surface-2);
+  background-image:var(--sheen);
+  border:1px solid var(--hairline-strong);
+  border-radius:20px;
+  padding:30px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  box-shadow:var(--highlight), var(--shadow-soft);
+}
+.final-cta p{
+  margin:6px 0 0;
+  color:var(--ink-muted);
+  max-width:540px;
+}
+.final-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+footer{
+  padding:26px 0 46px;
+  border-top:1px solid var(--hairline);
+  color:var(--ink-subtle);
+  font-size:15px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+}
+
+@media (max-width: 900px){
+  .pain-grid, .grid-3, .facts-bar, .math-grid{
+    grid-template-columns:1fr;
+  }
+}
+@media (max-width: 640px){
+  .wrap, .topbar-inner{padding-left:16px;padding-right:16px}
+  .loc-pill, .nav-subtle{display:none}
+  .btn-lg{width:100%}
+  .math-actions{flex-direction:column;align-items:stretch}
+  .final-links{width:100%}
+  .final-links .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-group" href="#">
+      <span class="brand-mark">b</span>
+      <span class="brand-name">Bradley Stone</span>
+      <span class="loc-pill">CHARLOTTE, NC</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="nav-subtle" href="./v2-preview.html">Full Breakdown</a>
+      <a class="btn btn-primary btn-sm" id="fast-nav-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book Free 30-Min Call</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="led"></span>
+      <span>CHARLOTTE, NC · YOUR CURRENT TOOLS · YOU APPROVE EVERYTHING</span>
+    </div>
+    <h1>
+      Answer faster. Quote faster.<br>
+      Stop losing <span class="trust-accent">time &amp; money</span> to busywork.
+    </h1>
+    <p class="hero-lead">
+      Simple setups inside your own software so leads hear back right away, quotes go out same-day, and billing mistakes get caught first.
+    </p>
+
+    <div class="solo-strip">
+      <img src="./assets/headshot.webp" alt="Bradley Stone" width="80" height="80">
+      <div class="solo-strip-text">
+        You deal with me — one guy, no hand-offs.
+        <span>Fixed price · Your own accounts · Off switch included</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" id="fast-hero-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call →</a>
+      <a class="btn btn-secondary btn-lg" href="#picker">See What It Costs You ↓</a>
+    </div>
+  </section>
+
+  <!-- 1-Tap Pain Picker + Do Your Own Math -->
+  <section id="picker">
+    <div class="section-eyebrow">Cut To The Chase</div>
+    <h2>What's costing you the most right now?</h2>
+    <p class="section-sub">Tap what hurts — it fills your call notes automatically.</p>
+
+    <div class="pain-grid" role="group" aria-label="Select business bottlenecks">
+      <button type="button" class="pain-btn" data-pain="Missed Calls &amp; Cold Leads" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Missed Calls &amp; Cold Leads</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">No fast reply, lost to a competitor</span>
+      </button>
+
+      <button type="button" class="pain-btn" data-pain="Quotes Sitting on the Desk" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Quotes Sitting on the Desk</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">Taking days instead of same-day</span>
+      </button>
+
+      <button type="button" class="pain-btn" data-pain="Billing &amp; Pricing Mistakes" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Billing &amp; Pricing Mistakes</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">Missed fees or unbilled extras</span>
+      </button>
+
+      <button type="button" class="pain-btn" data-pain="Chasing Job Sheets &amp; Photos" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Chasing Job Sheets &amp; Photos</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">Missing details every Friday</span>
+      </button>
+
+      <button type="button" class="pain-btn" data-pain="Retyping Between Software" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Retyping Between Software</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">Double-entry in QuickBooks &amp; Jobber</span>
+      </button>
+
+      <button type="button" class="pain-btn" data-pain="Flying Blind on Numbers" aria-pressed="false">
+        <span class="pain-top">
+          <span class="pain-title">Flying Blind on Numbers</span>
+          <span class="pain-check" aria-hidden="true">✓</span>
+        </span>
+        <span class="pain-sub">No clean weekly owner snapshot</span>
+      </button>
+    </div>
+
+    <div class="math-card">
+      <div class="math-grid">
+        <div>
+          <div class="slider-row">
+            <label class="slider-head" for="math-hours">
+              <span>Weekly hours lost</span>
+              <span class="slider-val" id="math-hours-val">8 hrs/wk</span>
+            </label>
+            <input type="range" id="math-hours" min="2" max="30" step="1" value="8">
+          </div>
+          <div class="slider-row">
+            <label class="slider-head" for="math-rate">
+              <span>Hourly time value</span>
+              <span class="slider-val" id="math-rate-val">$45 / hr</span>
+            </label>
+            <input type="range" id="math-rate" min="25" max="150" step="5" value="45">
+          </div>
+        </div>
+
+        <div class="math-readout">
+          <div class="math-kicker">Your Own Math</div>
+          <div class="math-big" id="math-annual-dollars">~$18,720 / year</div>
+          <div class="math-hours" id="math-annual-hours">~416 hours / year tied up in busywork</div>
+          <div class="math-note">
+            Estimated (hours × rate × 52). Not a promise of results.
+          </div>
+        </div>
+      </div>
+
+      <div class="math-actions">
+        <a class="btn btn-primary btn-lg" id="fast-picker-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call With This →</a>
+        <button type="button" class="link-btn" id="fast-preview-toggle">Preview Cal.com notes</button>
+      </div>
+
+      <div class="preview-drawer" id="fast-preview-drawer">
+        <div class="preview-drawer-title">Pre-Filled Cal.com Fields</div>
+        <pre id="fast-preview-text"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blunt Proof -->
+  <section id="proof">
+    <div class="section-eyebrow">Track Record</div>
+    <h2>Straight feedback. Real numbers.</h2>
+
+    <div class="grid-3">
+      <article class="card card-featured">
+        <blockquote>
+          "Bradley was great to work with. Gave us recommendations to improve our onboarding workflow ... Would hire again and cannot recommend enough!"
+        </blockquote>
+        <div class="quote-author">
+          <span class="star-badge" aria-hidden="true">5★</span>
+          <div>
+            <div class="quote-name">Upwork Client</div>
+            <div class="quote-role">Verified 5.0 ★ Review</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "He's a powerhouse when it comes to data ... built an agent workflow that finds data problems, proposes fixes with their sources attached and checks that each one landed."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-hatcher.jpg" alt="Jordan Hatcher" width="40" height="40">
+          <div>
+            <div class="quote-name">Jordan Hatcher</div>
+            <div class="quote-role">Co-Founder, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <blockquote>
+          "If something was off, he was usually one of the first to spot it. ... Patient with the back and forth and always willing to test again until things worked properly."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-moura.jpg" alt="Hugo Moura" width="40" height="40">
+          <div>
+            <div class="quote-name">Hugo Moura</div>
+            <div class="quote-role">Engineer, The Grid</div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="facts-bar">
+      <div class="fact-box">
+        <div class="fact-num">~5 hrs / week saved</div>
+        <div class="fact-lbl">In my own shop (estimated)</div>
+      </div>
+      <div class="fact-box">
+        <div class="fact-num">2,700+ fixes overnight</div>
+        <div class="fact-lbl">~3 weeks of typing by hand (estimated)</div>
+      </div>
+      <div class="fact-box">
+        <div class="fact-num">Instant off switch</div>
+        <div class="fact-lbl">Runs in your accounts · Zero lock-in</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Plain Steps -->
+  <section id="steps">
+    <div class="section-eyebrow">How It Works</div>
+    <h2>Three steps. Zero nonsense.</h2>
+
+    <div class="grid-3">
+      <article class="card step-card">
+        <div>
+          <div class="step-meta">01</div>
+          <h3>Free 30-Min Call</h3>
+          <p>Show me the bottleneck. If it isn't worth fixing, I'll tell you straight.</p>
+        </div>
+      </article>
+      <article class="card step-card">
+        <div>
+          <div class="step-meta">02</div>
+          <h3>Live Sample + Flat Price</h3>
+          <p>See a working sample built for your shop before spending a dollar.</p>
+        </div>
+      </article>
+      <article class="card step-card">
+        <div>
+          <div class="step-meta">03</div>
+          <h3>Built In Your Tools</h3>
+          <p>Jobber, ServiceTitan, QuickBooks, sheets, email. Optional 90-min team session.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section style="border-top:none;padding-top:16px">
+    <div class="final-cta">
+      <div>
+        <h2>Ready to get your evenings back?</h2>
+        <p>Your notes from above come along with your booking.</p>
+      </div>
+      <div class="final-links">
+        <a class="btn btn-primary btn-lg" id="fast-footer-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call →</a>
+        <a class="btn btn-secondary btn-lg" href="https://linkedin.com/in/stonebradley" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn btn-ghost btn-lg" href="./v2-preview.html">Full Breakdown →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bradley Stone · Charlotte, NC</span>
+    <span style="font-weight:700;letter-spacing:.03em">FIXED-PRICE BUILDS · RUNS IN YOUR OWN ACCOUNTS</span>
+  </footer>
+</main>
+
+<script src="./assets/v2-fast.js?v=20261204-1" defer></script>
+</body>
+</html>
