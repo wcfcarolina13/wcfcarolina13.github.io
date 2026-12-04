@@ -140,7 +140,7 @@ button,input{font-family:inherit}
   align-items:center;
   gap:10px;
   text-decoration:none;
-  min-width:0;
+  flex:0 0 auto;
 }
 .brand-mark{
   width:28px;
@@ -2438,12 +2438,18 @@ footer{
   .quote-card-featured{grid-column:auto;padding:20px}
   .quote-card-featured blockquote{font-size:16.5px}
 }
+@media (max-width: 900px){
+  .loc-pill{display:none}
+}
 @media (max-width: 768px){
   .grid-2, .grid-4, .quote-grid, .rail-grid{grid-template-columns:1fr}
   .chassis{padding:16px}
-  .topbar-inner{padding:10px 16px}
+  .topbar-inner{padding:10px 16px;flex-wrap:wrap;gap:8px 10px}
+  .topbar-right{display:contents}
+  .view-switch{order:3;width:100%}
+  .vs-opt{flex:1 1 50%;min-height:40px;padding:6px 10px}
+  .nav-cta{padding:9px 14px;font-size:14px;min-height:40px}
   .wrap{padding:0 16px}
-  .loc-pill{display:none}
   .solo-strip{padding:12px 14px;gap:14px}
   .solo-strip img{width:76px;height:76px;border-radius:14px}
   .mobile-step-tabs{
@@ -2553,11 +2559,20 @@ footer{
   .rolodex-item{left:12px}
 }
 @media (max-width: 640px){
-  .topbar-inner{flex-wrap:wrap;row-gap:8px}
-  .topbar-right{display:contents}
-  .view-switch{order:3;width:100%}
-  .vs-opt{flex:1 1 50%}
-  .nav-cta{padding:9px 14px;font-size:14px;min-height:42px}
+  .hero-actions{width:100%}
+  .hero-actions .btn{width:100%}
+  .booking-actions{width:100%}
+  .booking-actions .btn{flex:1 1 100%;width:100%}
+  .footer-cta{padding:22px 18px}
+  .footer-links{width:100%}
+  .footer-links .btn{width:100%}
+  .hp-action-bar{flex-wrap:wrap}
+  .video-caption{flex-wrap:wrap;gap:8px}
+}
+@media (max-width: 400px){
+  .brand-name{font-size:15px}
+  .nav-cta{padding:8px 11px;font-size:13.5px;min-height:38px}
+  .vs-opt{font-size:13px;padding:6px 8px}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
