@@ -414,6 +414,26 @@ h1{
   opacity:0;
   transition:none;
 }
+.trust-accent{
+  position:relative;
+  display:inline-block;
+  background:linear-gradient(180deg, #D1FAE5 0%, #6EE787 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 0 28px rgba(110,231,135,.22);
+}
+.trust-accent::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-.08em;
+  height:4px;
+  border-radius:999px;
+  background:linear-gradient(90deg, rgba(39,166,68,.95) 0%, #6EE787 72%, rgba(110,231,135,.25) 100%);
+  box-shadow:0 2px 14px rgba(110,231,135,.40);
+}
 .hero-lead{
   margin:0 0 22px;
   font-size:17.5px;
@@ -2349,7 +2369,7 @@ footer{
               <span class="rolodex-cue" aria-hidden="true">↕</span>
             </span>
           </span>
-          your office can actually trust.
+          your business <span class="trust-accent">trusts</span>.
         </h1>
         <p class="hero-lead">
           Most business owners try AI, get burned by one confident mistake, and go right back to checking every photo, quote, and PDF by hand. I build checks that follow your exact checklist, flag missing details and pricing errors, and hold every quote or email until someone in your office clicks Approve.
