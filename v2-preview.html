@@ -678,27 +678,38 @@ h1{
   background:rgba(245,158,11,.24);
   border-color:rgba(251,191,36,.58);
 }
-.hp-dots{
+.hp-pager{
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:10px;
 }
-.hp-dot-pip{
-  width:6px;
-  height:6px;
+.hp-progress-track{
+  width:76px;
+  height:5px;
   border-radius:999px;
-  background:rgba(255,255,255,.22);
-  transition:width .25s var(--ease-butter), background .25s var(--ease-butter);
+  background:rgba(255,255,255,.12);
+  overflow:hidden;
 }
-.hp-dot-pip.active{
-  width:18px;
-  background:var(--kiln-hover);
+.hp-progress-fill{
+  height:100%;
+  width:8.333%;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--kiln) 0%, var(--kiln-hover) 100%);
+  transition:width .32s var(--ease-butter);
 }
 .hp-step-label{
   font-size:13px;
   color:var(--ink-subtle);
-  margin-left:4px;
   font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.hp-nav-btns{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.play-pill-icon{
+  padding:6px 10px;
 }
 .badge{
   font-family:var(--font-sans);
@@ -2565,13 +2576,16 @@ footer{
           </div>
         </div>
         <div class="video-caption">
-          <div class="hp-dots" id="hp-dots" aria-hidden="true">
-            <span class="hp-dot-pip active"></span>
-            <span class="hp-dot-pip"></span>
-            <span class="hp-dot-pip"></span>
-            <span class="hp-step-label" id="hp-step-label">1 of 3</span>
+          <div class="hp-pager" aria-hidden="true">
+            <div class="hp-progress-track">
+              <div class="hp-progress-fill" id="hp-progress-fill"></div>
+            </div>
+            <span class="hp-step-label" id="hp-step-label">1 of 12</span>
           </div>
-          <button type="button" class="play-pill" id="hp-next-btn">Next Example →</button>
+          <div class="hp-nav-btns">
+            <button type="button" class="play-pill play-pill-icon" id="hp-prev-btn" aria-label="Previous example">←</button>
+            <button type="button" class="play-pill" id="hp-next-btn">Next Example →</button>
+          </div>
         </div>
       </aside>
     </div>
@@ -4846,9 +4860,10 @@ footer{
     const footerNote = $('hp-footer-note');
     const approveBtn = $('hp-approve-btn');
     const flagBtn = $('hp-flag-btn');
+    const prevBtn = $('hp-prev-btn');
     const nextBtn = $('hp-next-btn');
     const stepLabel = $('hp-step-label');
-    const pips = Array.from(card.querySelectorAll('.hp-dot-pip'));
+    const progressFill = $('hp-progress-fill');
     const rows = Array.from(card.querySelectorAll('.mini-row'));
 
     const scenarios = [
@@ -4877,6 +4892,87 @@ footer{
           { label: '4 duplicate phone numbers merged', badgeText: 'MERGED', badgeClass: 'badge-pass' },
           { label: '2 leads missing territory rep', badgeText: 'MISSING', badgeClass: 'badge-flag' },
           { label: 'Weekly owner KPI brief drafted', badgeText: 'READY', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'FREIGHT PACKET #1094',
+        fileLabel: 'BOL & Rate Con · 3 rules checked',
+        rows: [
+          { label: 'Rate con & BOL weight matched', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Lumper receipt missing signature', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Detention claim eligible (2.5 hrs)', badgeText: 'CHECK FEE', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'ROOF SUPPLEMENT #219',
+        fileLabel: 'Carrier Scope · 3 rules checked',
+        rows: [
+          { label: 'Ridge vent & starter strip matched', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Drip edge omitted from carrier scope', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Overhead & profit under threshold', badgeText: 'CHECK MARGIN', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'CANDIDATE PACKET #618',
+        fileLabel: 'Staffing Intake · 3 rules checked',
+        rows: [
+          { label: 'I-9 & W-4 forms signed and dated', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Background check consent expired', badgeText: 'EXPIRED', badgeClass: 'badge-flag' },
+          { label: 'Shift differential matches bill rate', badgeText: 'OK', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'LEASE RENEWAL #304B',
+        fileLabel: 'Tenant Packet · 3 rules checked',
+        rows: [
+          { label: 'Rent step & lease dates verified', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Renter insurance expired last month', badgeText: 'EXPIRED', badgeClass: 'badge-flag' },
+          { label: 'Pet addendum missing tenant initials', badgeText: 'MISSING', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'DISPATCH CLOSEOUT (9)',
+        fileLabel: 'Daily Closeout · 3 rules checked',
+        rows: [
+          { label: 'Before/after photos attached to jobs', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Permit fee left off Job #409 invoice', badgeText: 'CHECK PRICE', badgeClass: 'badge-warn' },
+          { label: 'Follow-up review texts queued (7)', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'PURCHASE ORDER #5520',
+        fileLabel: 'Order Intake · 3 rules checked',
+        rows: [
+          { label: '18 SKUs matched against price list', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Backordered item needs sub approval', badgeText: 'HOLD', badgeClass: 'badge-warn' },
+          { label: 'Freight charge exceeds quote by $95', badgeText: 'CHECK PRICE', badgeClass: 'badge-flag' }
+        ]
+      },
+      {
+        tag: 'PATIENT INTAKE (6)',
+        fileLabel: 'Morning Prep · 3 rules checked',
+        rows: [
+          { label: 'Insurance group IDs verified', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: '2 patients missing photo ID upload', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Reminder emails drafted for tomorrow', badgeText: 'READY', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'WEEKLY TIMESHEETS (14)',
+        fileLabel: 'Payroll Audit · 3 rules checked',
+        rows: [
+          { label: 'Job codes matched to active projects', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Crew B missing Friday lunch punch', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Overtime threshold flagged (3 techs)', badgeText: 'CHECK OT', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'RENEWAL FILE #772',
+        fileLabel: 'Policy Check · 3 rules checked',
+        rows: [
+          { label: 'Loss runs & dec page matched', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'COI holder address differs from app', badgeText: 'MISMATCH', badgeClass: 'badge-flag' },
+          { label: 'Renewal summary email ready to send', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
         ]
       }
     ];
@@ -4943,7 +5039,9 @@ footer{
       tagEl.textContent = sc.tag;
       fileEl.textContent = sc.fileLabel;
       stepLabel.textContent = (idx + 1) + ' of ' + scenarios.length;
-      pips.forEach((pip, pIdx) => pip.classList.toggle('active', pIdx === idx));
+      if (progressFill) {
+        progressFill.style.width = (((idx + 1) / scenarios.length) * 100).toFixed(2) + '%';
+      }
       approveBtn.classList.remove('is-chosen');
       flagBtn.classList.remove('is-chosen');
 
@@ -5002,6 +5100,12 @@ footer{
       approveBtn.classList.remove('is-chosen');
       scheduleAutoAdvance();
     });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        runScenario((idx - 1 + scenarios.length) % scenarios.length);
+      });
+    }
 
     nextBtn.addEventListener('click', () => {
       runScenario((idx + 1) % scenarios.length);
