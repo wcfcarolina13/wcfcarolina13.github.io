@@ -1571,6 +1571,7 @@
     const footerNote = $('hp-footer-note');
     const approveBtn = $('hp-approve-btn');
     const flagBtn = $('hp-flag-btn');
+    const toggleBtn = $('hp-toggle-btn');
     const prevBtn = $('hp-prev-btn');
     const nextBtn = $('hp-next-btn');
     const stepLabel = $('hp-step-label');
@@ -1733,13 +1734,13 @@
       rows.forEach((rowEl, rIdx) => setRowState(rowEl, sc.rows[rIdx], 'is-done'));
     }
 
-    function scheduleAutoAdvance() {
+    function scheduleAutoAdvance(delayMs) {
       clearTimers();
-      if (isReduced()) return;
+      if (paused) return;
+      const wait = typeof delayMs === 'number' ? delayMs : (isReduced() ? 4000 : 2600);
       timers.push(setTimeout(() => {
         if (!paused) runScenario((idx + 1) % scenarios.length);
-        else scheduleAutoAdvance();
-      }, 4600));
+      }, wait));
     }
 
     function runScenario(targetIdx) {
@@ -1758,6 +1759,7 @@
 
       if (isReduced()) {
         finishScenario(sc);
+        scheduleAutoAdvance(4000);
         return;
       }
 
@@ -1773,21 +1775,21 @@
       timers.push(setTimeout(() => {
         setRowState(rows[0], sc.rows[0], 'is-done');
         setRowState(rows[1], sc.rows[1], 'is-scanning');
-      }, 320));
+      }, 280));
 
       timers.push(setTimeout(() => {
         setRowState(rows[1], sc.rows[1], 'is-done');
         setRowState(rows[2], sc.rows[2], 'is-scanning');
-      }, 880));
+      }, 740));
 
       timers.push(setTimeout(() => {
         setRowState(rows[2], sc.rows[2], 'is-done');
-      }, 1440));
+      }, 1200));
 
       timers.push(setTimeout(() => {
         finishScenario(sc);
-        scheduleAutoAdvance();
-      }, 1750));
+        scheduleAutoAdvance(2600);
+      }, 1450));
     }
 
     approveBtn.addEventListener('click', () => {
@@ -1798,7 +1800,7 @@
       footerNote.textContent = 'Approved — logged and queued for delivery.';
       approveBtn.classList.add('is-chosen');
       flagBtn.classList.remove('is-chosen');
-      scheduleAutoAdvance();
+      scheduleAutoAdvance(2600);
     });
 
     flagBtn.addEventListener('click', () => {
@@ -1809,8 +1811,25 @@
       footerNote.textContent = 'Flagged — held back until someone reviews.';
       flagBtn.classList.add('is-chosen');
       approveBtn.classList.remove('is-chosen');
-      scheduleAutoAdvance();
+      scheduleAutoAdvance(2600);
     });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        paused = !paused;
+        toggleBtn.textContent = paused ? '▶' : '⏸';
+        toggleBtn.setAttribute('aria-pressed', String(paused));
+        toggleBtn.setAttribute('aria-label', paused ? 'Resume auto-play' : 'Pause auto-play');
+        toggleBtn.title = paused ? 'Resume auto-play' : 'Pause auto-play';
+        if (paused) {
+          clearTimers();
+          if (!settled) finishScenario(scenarios[idx]);
+        } else {
+          if (settled) scheduleAutoAdvance(1200);
+          else runScenario(idx);
+        }
+      });
+    }
 
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
@@ -1820,17 +1839,6 @@
 
     nextBtn.addEventListener('click', () => {
       runScenario((idx + 1) % scenarios.length);
-    });
-
-    card.addEventListener('mouseenter', () => { paused = true; });
-    card.addEventListener('mouseleave', () => {
-      paused = false;
-      if (settled) scheduleAutoAdvance();
-    });
-    card.addEventListener('focusin', () => { paused = true; });
-    card.addEventListener('focusout', () => {
-      paused = false;
-      if (settled) scheduleAutoAdvance();
     });
 
     runScenario(0);
