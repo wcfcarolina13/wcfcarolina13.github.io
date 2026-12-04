@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Bradley Stone | AI Checks Built on Your Rules — You Approve Every Step</title>
+<title>Bradley Stone | AI Workflows Built on Your Rules — You Approve Every Step</title>
 <style>
 @font-face{
   font-family:'Plus Jakarta Sans';
@@ -2141,6 +2141,11 @@ h2{
   grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:18px;
 }
+.grid-4{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:18px;
+}
 .card{
   background-color:var(--surface-1);
   background-image:var(--sheen);
@@ -2350,13 +2355,14 @@ footer{
   .bridge-track{height:46px}
   .bridge-icon{transform:rotate(90deg)}
   .grid-3{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width: 1020px){
   .quote-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width: 768px){
   .nav-links{display:none}
-  .grid-2, .quote-grid, .rail-grid{grid-template-columns:1fr}
+  .grid-2, .grid-4, .quote-grid, .rail-grid{grid-template-columns:1fr}
   .chassis{padding:16px}
   .topbar-inner{padding:10px 16px}
   .wrap{padding:0 16px}
@@ -2510,20 +2516,20 @@ footer{
       <div>
         <div class="eyebrow">
           <span class="led"></span>
-          <span>CHECKS BUILT ON YOUR RULES · YOU APPROVE EVERY STEP</span>
+          <span>WORKFLOWS BUILT ON YOUR RULES · YOU APPROVE EVERY STEP</span>
         </div>
         <h1>
-          AI checks for your
+          AI workflows for your
           <span class="rolodex-line">
             <span class="rolodex-slot" id="hero-rolodex" tabindex="0" role="button" aria-label="Cycles through workflow types — click for next">
-              <span class="sr-only">quotes and bids, job sheets, invoices, job photos, dispatch notes, sign-up packets, CRM cleanup, weekly reports, lead lists, rate sheets, timesheets, tax receipts, spreadsheets, customer emails, call transcripts, and paperwork</span>
+              <span class="sr-only">quotes and bids, client onboarding, invoices, lead follow-ups, job sheets, inbox triage, CRM cleanup, weekly reports, dispatch notes, patient intake, timesheets, freight packets, lease renewals, purchase orders, customer emails, and paperwork</span>
               <span class="rolodex-item is-active" aria-hidden="true">quotes &amp; bids</span>
             </span>
           </span>
           your business <span class="trust-accent">trusts</span>.
         </h1>
         <p class="hero-lead">
-          Most business owners try AI, get burned by one confident mistake, and go right back to checking every photo, quote, and PDF by hand. I build checks that follow your exact checklist, flag missing details and pricing errors, and hold every quote or email until someone in your office clicks Approve.
+          Most business owners try AI, get burned by one confident mistake, and go right back to doing quotes, follow-ups, and office work by hand. I build back-office and client-facing workflows that follow your rules, flag anything unclear, and wait for a click from your team before anything sends.
         </p>
         <div class="solo-strip">
           <img src="./assets/headshot.webp" alt="Bradley Stone" width="96" height="96">
@@ -2538,19 +2544,19 @@ footer{
         </div>
       </div>
 
-      <!-- Animated Live Check Preview -->
-      <aside class="video-slot" id="hero-preview" aria-label="Live check preview">
+      <!-- Animated Live Workflow Preview -->
+      <aside class="video-slot" id="hero-preview" aria-label="Live workflow preview">
         <div class="video-slot-head">
-          <span>LIVE CHECK PREVIEW</span>
-          <span class="sample-tag" id="hp-scenario-tag">HVAC QUOTE #412</span>
+          <span>LIVE WORKFLOW PREVIEW</span>
+          <span class="sample-tag" id="hp-scenario-tag">BACK-OFFICE · HVAC QUOTE</span>
         </div>
         <div class="video-frame">
           <div class="hp-scan-bar is-scanning" id="hp-scan-bar" aria-hidden="true"></div>
           <div class="video-frame-top">
-            <span id="hp-file-name">Job Sheet · 3 rules checked</span>
+            <span id="hp-file-name">Job Sheet · 3 steps</span>
             <span class="hp-status is-scanning" id="hp-status-pill">
               <span class="hp-dot" aria-hidden="true"></span>
-              <span id="hp-status-text">CHECKING RULES…</span>
+              <span id="hp-status-text">RUNNING WORKFLOW…</span>
             </span>
           </div>
           <div class="mini-checks" id="hp-checks">
@@ -2568,7 +2574,7 @@ footer{
             </div>
           </div>
           <div class="hp-action-bar">
-            <span class="hp-footer-note" id="hp-footer-note">Checking rules against your checklist…</span>
+            <span class="hp-footer-note" id="hp-footer-note">Running workflow against your rules…</span>
             <div class="hp-action-btns">
               <button type="button" class="hp-btn hp-btn-approve" id="hp-approve-btn" disabled>Approve</button>
               <button type="button" class="hp-btn hp-btn-flag" id="hp-flag-btn" disabled>Flag</button>
@@ -2595,7 +2601,7 @@ footer{
   <section id="workbench">
     <div class="section-head">
       <div class="section-eyebrow">Try It Live</div>
-      <h2>See how it handles your weekly paperwork.</h2>
+      <h2>See how it fits your weekly workflows.</h2>
       <p class="section-sub">
         Pick your industry or describe what eats your week.
       </p>
@@ -3029,72 +3035,127 @@ footer{
     </div>
   </section>
 
-  <!-- Section 3: Zero-Risk Ways to Start -->
-  <section id="start">
+  <!-- Section 2B: What I Build -->
+  <section id="capabilities">
     <div class="section-head">
-      <div class="section-eyebrow">Zero-Risk Ways to Start</div>
-      <h2>See it work before spending a dollar.</h2>
+      <div class="section-eyebrow">What I Build</div>
+      <h2>Back-office operations, client concierge, and clean reporting.</h2>
       <p class="section-sub">
-        Test the interactive demo above, book a free live sample built for your business, or start with a flat-rate walkthrough.
+        Every workflow follows your written rules, runs inside your own accounts, and pauses for human approval wherever a mistake would cost you.
       </p>
     </div>
 
-    <div class="grid-2">
-      <article class="card card-featured">
-        <div class="card-meta">$0 · NO FILES OR LOGINS NEEDED</div>
-        <h3>Free Tailored Live Demo</h3>
+    <div class="grid-3">
+      <article class="card">
+        <div class="card-meta">BACK-OFFICE OPS</div>
+        <h3>Paperwork, Quotes &amp; Billing</h3>
         <p>
-          Tell me what slows your team down on a 15-minute call (or build your setup in the interactive demo above). I'll put together a working sample around your rules and walk you through what it catches live — no customer files or software logins required.
-        </p>
-        <p style="font-size:15px;color:var(--ink-subtle)">
-          Want to test on real examples later? That's always optional and only when you're ready.
+          Quotes and bids, job sheets, vendor invoices, PO matching, freight packets, timesheets, and rule checks that flag missing details or pricing errors before they slip through.
         </p>
       </article>
-
       <article class="card">
-        <div class="card-meta">5 TO 7 WORKING DAYS · 100% CREDITED</div>
-        <h3>Flat-Rate Office Walkthrough</h3>
+        <div class="card-meta">CONCIERGE &amp; CLIENT OPS</div>
+        <h3>Intake, Onboarding &amp; Follow-Ups</h3>
         <p>
-          I map out one slow process step by step, time three real runs, list where your office rules clash, and give you a flat-rate price to fix it.
+          New-lead triage and routing, client onboarding packets, inbox sorting, appointment prep, and personalized follow-up or review drafts held for one-click approval.
         </p>
-        <p style="font-size:15px;color:var(--ink-subtle)">
-          If you move forward with the build within 60 days, 100% of the audit fee comes off the build price.
+      </article>
+      <article class="card">
+        <div class="card-meta">DATA &amp; REPORTING</div>
+        <h3>CRM Cleanup &amp; Weekly Briefs</h3>
+        <p>
+          Duplicate removal, cross-tool syncing across Jobber, ServiceTitan, QuickBooks, HubSpot, spreadsheets, and email, plus clear weekly KPI summaries for the owner.
         </p>
       </article>
     </div>
   </section>
 
-  <!-- Section 4: How a Build Works -->
-  <section id="process">
+  <!-- Section 3: Ways to Work Together -->
+  <section id="start">
     <div class="section-head">
-      <div class="section-eyebrow">How a Build Works</div>
-      <h2>Built around the tools your office already runs.</h2>
-    </div>
-
-    <div class="compat-strip">
-      Works with the tools your office already uses — Jobber, ServiceTitan, QuickBooks, spreadsheets, email, and more. Nothing gets ripped out.
+      <div class="section-eyebrow">Ways to Work Together</div>
+      <h2>Start free, scope cleanly, add training only if you want it.</h2>
+      <p class="section-sub">
+        Every build runs inside your own accounts at a fixed price — no forced retainers or ongoing lock-in.
+      </p>
     </div>
 
     <div class="grid-3">
-      <article class="card">
-        <div class="card-meta">01 · WATCH FIRST</div>
-        <h3>Map the real work first</h3>
+      <article class="card card-featured">
+        <div class="card-meta">$0 · NO FILES OR LOGINS NEEDED</div>
+        <h3>Free Discovery &amp; Tailored Demo</h3>
         <p>
-          I watch how the job actually gets done today, time three real runs, and write down what "done right" looks like so your staff and the tool follow the same checklist.
+          Walk me through what slows your team down on a 30-minute discovery call (or test your setup above). If there's a fit, I bring a working sample built around your rules on our strategy call — no customer files or logins required.
+        </p>
+        <p style="font-size:15px;color:var(--ink-subtle)">
+          Prefer to map one bottleneck first? Start with a standalone 5–7 day flat-rate workflow audit (100% credited toward your build within 60 days).
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-meta">FIXED PRICE · YOUR ACCOUNTS</div>
+        <h3>Custom Workflow Builds</h3>
+        <p>
+          Single workflow, connected workflows, or multi-team systems. Every build includes floor-map audit, tested automation, plain-English documentation, handoff guides, and an instant off switch.
+        </p>
+        <p style="font-size:15px;color:var(--ink-subtle)">
+          Third-party API and tool costs stay in your own accounts at cost — never marked up.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-meta">OPTIONAL ADD-ONS · BOUNDED</div>
+        <h3>Team Training &amp; Care</h3>
+        <p>
+          Fixed-price enablement chosen per client from what scoping shows — never bundled by default and never open-ended retainers:
+        </p>
+        <ul class="clean-list">
+          <li>Live 90-minute team handoff session on your real cases</li>
+          <li>Recorded walkthrough video + 1-page guides per role</li>
+          <li>Optional 30-day check-in, go-live fixes, or scheduled tune-ups</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 4: How It Works -->
+  <section id="process">
+    <div class="section-head">
+      <div class="section-eyebrow">How It Works</div>
+      <h2>A clear 4-step path from first call to team handoff.</h2>
+    </div>
+
+    <div class="compat-strip">
+      Works with the tools your business already uses — Jobber, ServiceTitan, QuickBooks, HubSpot, spreadsheets, email, and more. Nothing gets ripped out.
+    </div>
+
+    <div class="grid-4">
+      <article class="card">
+        <div class="card-meta">01 · DISCOVERY (30 MIN, FREE)</div>
+        <h3>Find the real bottleneck</h3>
+        <p>
+          Walk through one recurring job eating your week, your current tools, and whether automation fits. No pitch deck — if it's not worth automating, I'll tell you straight.
         </p>
       </article>
       <article class="card">
-        <div class="card-meta">02 · HUMAN SIGN-OFF</div>
-        <h3>Flags instead of guesses</h3>
+        <div class="card-meta">02 · STRATEGY &amp; DEMO</div>
+        <h3>See your workflow mapped live</h3>
         <p>
-          Everything runs inside your own accounts, gets tested on practice runs first, flags anything unclear instead of guessing, and waits for a real person to click Approve.
+          I come back with a plain-English before-and-after map, a working sample built around your rules, and a clear price range so you can judge fit before spending a dollar.
         </p>
       </article>
       <article class="card">
-        <div class="card-meta">03 · EASY HANDOFF</div>
-        <h3>Run it without me</h3>
+        <div class="card-meta">03 · TECHNICAL SCOPING</div>
+        <h3>Lock rules, edge cases &amp; price</h3>
         <p>
-          You get simple 1-page guides, an instant off switch, and a plain manual backup so your office can run it without calling me. Optional live team training or monthly check-ins are available if you want them.
+          I time real runs, document where rules clash, and write a fixed-price build spec with acceptance tests — or run a standalone 5–7 day audit (100% credited within 60 days).
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-meta">04 · BUILD &amp; HANDOFF</div>
+        <h3>Tested, documented &amp; yours to run</h3>
+        <p>
+          Built inside your own accounts with human sign-off and an instant off switch. Delivered with docs, manual backup, and optional live team training or a 30-day check-in.
         </p>
       </article>
     </div>
@@ -3267,8 +3328,8 @@ footer{
     <div class="footer-cta">
       <div>
         <div class="section-eyebrow">Start Here</div>
-        <h2>Tired of retyping the same job sheets, emails, or invoices every week?</h2>
-        <p>Try the interactive demo above, or grab 30 minutes and I'll walk you through a live sample built for how your business runs today.</p>
+        <h2>Tired of repetitive back-office work, follow-ups, or manual checks every week?</h2>
+        <p>Try the interactive demo above, or book a free 30-minute discovery call to see a live sample built for how your business runs today.</p>
       </div>
       <div class="footer-links">
         <a class="btn btn-primary" id="footer-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a 30-Min Call</a>
@@ -4868,8 +4929,8 @@ footer{
 
     const scenarios = [
       {
-        tag: 'HVAC QUOTE #412',
-        fileLabel: 'Job Sheet · 3 rules checked',
+        tag: 'BACK-OFFICE · HVAC QUOTE',
+        fileLabel: 'Job Sheet · 3 steps',
         rows: [
           { label: 'Job address & work order matched', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Condenser serial # missing from note', badgeText: 'MISSING', badgeClass: 'badge-flag' },
@@ -4877,8 +4938,26 @@ footer{
         ]
       },
       {
-        tag: 'VENDOR INVOICE #8841',
-        fileLabel: 'AP Invoice · 3 rules checked',
+        tag: 'CONCIERGE · LEAD TRIAGE',
+        fileLabel: 'Web & Call Leads · 3 steps',
+        rows: [
+          { label: 'New inquiry matched to service area', badgeText: 'QUALIFIED', badgeClass: 'badge-pass' },
+          { label: 'CRM contact & deal card created', badgeText: 'SYNCED', badgeClass: 'badge-pass' },
+          { label: 'Personalized reply & times drafted', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'CONCIERGE · ONBOARDING',
+        fileLabel: 'New Client · 3 steps',
+        rows: [
+          { label: 'Signed SOW parsed into project tasks', badgeText: 'READY', badgeClass: 'badge-pass' },
+          { label: 'Shared folder & kickoff link staged', badgeText: 'STAGED', badgeClass: 'badge-pass' },
+          { label: 'Welcome email waiting on sign-off', badgeText: 'DRAFTED', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'BACK-OFFICE · AP INVOICE',
+        fileLabel: 'Vendor Bill #8841 · 3 steps',
         rows: [
           { label: 'PO #8841 & vendor rate matched', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Duplicate line item flagged ($420)', badgeText: 'DUPLICATE', badgeClass: 'badge-warn' },
@@ -4886,8 +4965,8 @@ footer{
         ]
       },
       {
-        tag: 'CRM LEAD SHEET (42 ROWS)',
-        fileLabel: 'Weekly Export · 3 rules checked',
+        tag: 'DATA & CRM · LEAD SHEET',
+        fileLabel: '42 Rows Cleaned · 3 steps',
         rows: [
           { label: '4 duplicate phone numbers merged', badgeText: 'MERGED', badgeClass: 'badge-pass' },
           { label: '2 leads missing territory rep', badgeText: 'MISSING', badgeClass: 'badge-flag' },
@@ -4895,8 +4974,8 @@ footer{
         ]
       },
       {
-        tag: 'FREIGHT PACKET #1094',
-        fileLabel: 'BOL & Rate Con · 3 rules checked',
+        tag: 'BACK-OFFICE · FREIGHT',
+        fileLabel: 'BOL & Rate Con · 3 steps',
         rows: [
           { label: 'Rate con & BOL weight matched', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Lumper receipt missing signature', badgeText: 'MISSING', badgeClass: 'badge-flag' },
@@ -4904,8 +4983,8 @@ footer{
         ]
       },
       {
-        tag: 'ROOF SUPPLEMENT #219',
-        fileLabel: 'Carrier Scope · 3 rules checked',
+        tag: 'CHECKS · ROOF SUPPLEMENT',
+        fileLabel: 'Carrier Scope #219 · 3 steps',
         rows: [
           { label: 'Ridge vent & starter strip matched', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Drip edge omitted from carrier scope', badgeText: 'MISSING', badgeClass: 'badge-flag' },
@@ -4913,17 +4992,17 @@ footer{
         ]
       },
       {
-        tag: 'CANDIDATE PACKET #618',
-        fileLabel: 'Staffing Intake · 3 rules checked',
+        tag: 'CONCIERGE · STAFFING',
+        fileLabel: 'Candidate Packet · 3 steps',
         rows: [
           { label: 'I-9 & W-4 forms signed and dated', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Background check consent expired', badgeText: 'EXPIRED', badgeClass: 'badge-flag' },
-          { label: 'Shift differential matches bill rate', badgeText: 'OK', badgeClass: 'badge-pass' }
+          { label: 'Shift start note drafted for rep', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
         ]
       },
       {
-        tag: 'LEASE RENEWAL #304B',
-        fileLabel: 'Tenant Packet · 3 rules checked',
+        tag: 'CHECKS · LEASE RENEWAL',
+        fileLabel: 'Unit #304B · 3 steps',
         rows: [
           { label: 'Rent step & lease dates verified', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Renter insurance expired last month', badgeText: 'EXPIRED', badgeClass: 'badge-flag' },
@@ -4931,35 +5010,17 @@ footer{
         ]
       },
       {
-        tag: 'DISPATCH CLOSEOUT (9)',
-        fileLabel: 'Daily Closeout · 3 rules checked',
+        tag: 'CONCIERGE · FOLLOW-UPS',
+        fileLabel: '9 Jobs Closed · 3 steps',
         rows: [
           { label: 'Before/after photos attached to jobs', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Permit fee left off Job #409 invoice', badgeText: 'CHECK PRICE', badgeClass: 'badge-warn' },
-          { label: 'Follow-up review texts queued (7)', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
+          { label: '7 customer review texts drafted', badgeText: 'DRAFTED', badgeClass: 'badge-pass' }
         ]
       },
       {
-        tag: 'PURCHASE ORDER #5520',
-        fileLabel: 'Order Intake · 3 rules checked',
-        rows: [
-          { label: '18 SKUs matched against price list', badgeText: 'OK', badgeClass: 'badge-pass' },
-          { label: 'Backordered item needs sub approval', badgeText: 'HOLD', badgeClass: 'badge-warn' },
-          { label: 'Freight charge exceeds quote by $95', badgeText: 'CHECK PRICE', badgeClass: 'badge-flag' }
-        ]
-      },
-      {
-        tag: 'PATIENT INTAKE (6)',
-        fileLabel: 'Morning Prep · 3 rules checked',
-        rows: [
-          { label: 'Insurance group IDs verified', badgeText: 'OK', badgeClass: 'badge-pass' },
-          { label: '2 patients missing photo ID upload', badgeText: 'MISSING', badgeClass: 'badge-flag' },
-          { label: 'Reminder emails drafted for tomorrow', badgeText: 'READY', badgeClass: 'badge-pass' }
-        ]
-      },
-      {
-        tag: 'WEEKLY TIMESHEETS (14)',
-        fileLabel: 'Payroll Audit · 3 rules checked',
+        tag: 'BACK-OFFICE · PAYROLL',
+        fileLabel: '14 Timesheets · 3 steps',
         rows: [
           { label: 'Job codes matched to active projects', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'Crew B missing Friday lunch punch', badgeText: 'MISSING', badgeClass: 'badge-flag' },
@@ -4967,8 +5028,8 @@ footer{
         ]
       },
       {
-        tag: 'RENEWAL FILE #772',
-        fileLabel: 'Policy Check · 3 rules checked',
+        tag: 'CHECKS · POLICY RENEWAL',
+        fileLabel: 'Client File #772 · 3 steps',
         rows: [
           { label: 'Loss runs & dec page matched', badgeText: 'OK', badgeClass: 'badge-pass' },
           { label: 'COI holder address differs from app', badgeText: 'MISMATCH', badgeClass: 'badge-flag' },
@@ -5054,8 +5115,8 @@ footer{
       flagBtn.disabled = true;
       scanBar.className = 'hp-scan-bar is-scanning';
       statusPill.className = 'hp-status is-scanning';
-      statusText.textContent = 'CHECKING RULES…';
-      footerNote.textContent = 'Checking rules against your checklist…';
+      statusText.textContent = 'RUNNING WORKFLOW…';
+      footerNote.textContent = 'Running workflow against your rules…';
 
       rows.forEach((rowEl, rIdx) => setRowState(rowEl, sc.rows[rIdx], rIdx === 0 ? 'is-scanning' : 'is-pending'));
 
@@ -5200,10 +5261,10 @@ footer{
     const slot = $('hero-rolodex');
     if (!slot) return;
     const items = [
-      'quotes & bids', 'job sheets', 'invoices', 'job photos',
-      'dispatch notes', 'sign-up packets', 'CRM cleanup', 'weekly reports',
-      'lead lists', 'rate sheets', 'timesheets', 'tax receipts',
-      'spreadsheets', 'customer emails', 'call transcripts', 'paperwork'
+      'quotes & bids', 'client onboarding', 'invoices', 'lead follow-ups',
+      'job sheets', 'inbox triage', 'CRM cleanup', 'weekly reports',
+      'dispatch notes', 'patient intake', 'timesheets', 'freight packets',
+      'lease renewals', 'purchase orders', 'customer emails', 'paperwork'
     ];
     let idx = 0;
     let paused = false;
