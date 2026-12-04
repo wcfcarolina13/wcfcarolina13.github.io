@@ -2251,6 +2251,16 @@ h2{
   transition:border-color .22s var(--ease-butter);
 }
 .quote-card:hover{border-color:rgba(255,255,255,.16)}
+.quote-card-featured{
+  grid-column:1 / -1;
+  background-color:rgba(39,166,68,.045);
+  border-color:rgba(110,231,135,.26);
+  padding:24px 26px;
+}
+.quote-card-featured blockquote{
+  font-size:18px;
+  line-height:1.58;
+}
 .quote-card blockquote{
   margin:0;
   font-size:16.5px;
@@ -2360,6 +2370,8 @@ footer{
 }
 @media (max-width: 1020px){
   .quote-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .quote-card-featured{grid-column:auto;padding:20px}
+  .quote-card-featured blockquote{font-size:16.5px}
 }
 @media (max-width: 768px){
   .nav-links{display:none}
@@ -3206,7 +3218,7 @@ footer{
     </div>
 
     <div class="quote-grid">
-      <article class="quote-card">
+      <article class="quote-card quote-card-featured">
         <blockquote>
           "Bradley was great to work with. Gave us recommendations to improve our onboarding workflow and show us exactly where to use AI and where to keep normal automation or manual work. Would hire again and cannot recommend enough!"
         </blockquote>
@@ -3228,6 +3240,19 @@ footer{
           <div>
             <div class="quote-name">Jordan Hatcher</div>
             <div class="quote-role">CLO/COO and Co-Founder, The Grid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="quote-card">
+        <blockquote>
+          "He didn't just use our tools. He really dug into them, and if something was off, he was usually one of the first to spot it. When he found a problem, he came with real examples and good questions, which made it much easier for us to fix. He was patient with the back and forth and always willing to test again until things worked properly."
+        </blockquote>
+        <div class="quote-author">
+          <img src="./assets/av-moura.jpg" alt="Hugo Moura" width="36" height="36">
+          <div>
+            <div class="quote-name">Hugo Moura</div>
+            <div class="quote-role">AI &amp; Data Engineer, The Grid · Moonlit</div>
           </div>
         </div>
       </article>
