@@ -135,16 +135,49 @@ button,input{font-family:inherit}
 .topbar-actions{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:12px;
+  flex:0 0 auto;
 }
-.nav-subtle{
-  font-size:15px;
-  font-weight:500;
-  color:var(--ink-muted);
+.view-switch{
+  display:inline-flex;
+  align-items:center;
+  padding:3px;
+  border-radius:11px;
+  background:rgba(11,14,20,.78);
+  border:1px solid var(--hairline-strong);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.32);
+  gap:2px;
+}
+.vs-opt{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:8px;
+  font-size:13.5px;
+  font-weight:600;
   text-decoration:none;
+  color:var(--ink-subtle);
   white-space:nowrap;
+  transition:background .18s var(--ease-butter), color .18s var(--ease-butter), border-color .18s var(--ease-butter);
 }
-.nav-subtle:hover{color:var(--ink)}
+.vs-opt:hover{color:var(--ink)}
+.vs-opt.vs-fast:not(.is-active){
+  color:#FFA37E;
+}
+.vs-opt.vs-fast:not(.is-active):hover{
+  background:rgba(224,90,43,.14);
+  color:#FFD0BE;
+}
+.vs-opt.is-active{
+  background:linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.06) 100%);
+  color:var(--cream);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.18);
+  cursor:default;
+}
 
 /* Buttons */
 .btn{
@@ -673,7 +706,12 @@ footer{
 }
 @media (max-width: 640px){
   .wrap, .topbar-inner{padding-left:16px;padding-right:16px}
-  .loc-pill, .nav-subtle{display:none}
+  .topbar-inner{flex-wrap:wrap;row-gap:8px}
+  .loc-pill{display:none}
+  .topbar-actions{display:contents}
+  .view-switch{order:3;width:100%}
+  .vs-opt{flex:1 1 50%}
+  .btn-sm{padding:9px 14px;font-size:14px;min-height:42px}
   .btn-lg{width:100%}
   .math-actions{flex-direction:column;align-items:stretch}
   .final-links{width:100%}
@@ -691,7 +729,10 @@ footer{
       <span class="loc-pill">CHARLOTTE, NC</span>
     </a>
     <div class="topbar-actions">
-      <a class="nav-subtle" href="./v2-preview.html">Full Breakdown</a>
+      <div class="view-switch" role="navigation" aria-label="Switch page length">
+        <span class="vs-opt vs-fast is-active" aria-current="page">⚡ Cut to the Chase</span>
+        <a class="vs-opt" href="./v2-preview.html">Full View</a>
+      </div>
       <a class="btn btn-primary btn-sm" id="fast-nav-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book Free 30-Min Call</a>
     </div>
   </div>
@@ -925,7 +966,7 @@ footer{
       <div class="final-links">
         <a class="btn btn-primary btn-lg" id="fast-footer-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call →</a>
         <a class="btn btn-secondary btn-lg" href="https://linkedin.com/in/stonebradley" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn btn-ghost btn-lg" href="./v2-preview.html">Full Breakdown →</a>
+        <a class="btn btn-secondary btn-lg" href="./v2-preview.html">Full View &amp; Live Demo →</a>
       </div>
     </div>
   </section>
