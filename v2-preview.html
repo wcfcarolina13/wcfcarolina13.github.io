@@ -2073,14 +2073,28 @@ h2{
 }
 
 /* Testimonials */
+.testimonials-section{
+  position:relative;
+  margin-top:16px;
+  padding-top:56px;
+}
+.testimonials-section::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.15) 18%, rgba(255,255,255,.15) 82%, transparent 100%);
+}
 .quote-grid{
   display:grid;
   grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:18px;
-  margin-top:20px;
+  margin-top:0;
 }
 .quote-card{
-  background-color:var(--surface-1);
+  background-color:rgba(255,255,255,.024);
   background-image:var(--sheen);
   backdrop-filter:blur(16px) saturate(135%);
   -webkit-backdrop-filter:blur(16px) saturate(135%);
@@ -2106,6 +2120,8 @@ h2{
   display:flex;
   align-items:center;
   gap:10px;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.07);
 }
 .quote-author img, .quote-avatar-fallback{
   width:40px;
@@ -2346,6 +2362,7 @@ footer{
       <a href="#start">Start Free</a>
       <a href="#process">How It Works</a>
       <a href="#proof">Track Record</a>
+      <a href="#reviews">Reviews</a>
     </nav>
     <a class="nav-cta" id="nav-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a 30-Min Call</a>
   </div>
@@ -2969,6 +2986,17 @@ footer{
           <li>Cleaned up <strong>1,806 archived chats</strong>, screened <strong>1,028 funding records</strong> down to 36 real matches, and sorted <strong>660 files</strong> with undo logs.</li>
         </ul>
       </article>
+    </div>
+  </section>
+
+  <!-- Section 5B: Reviews & Endorsements -->
+  <section id="reviews" class="testimonials-section">
+    <div class="section-head">
+      <div class="section-eyebrow">Endorsements</div>
+      <h2>What clients and teammates say.</h2>
+      <p class="section-sub">
+        A verified 5.0 ★ Upwork review and LinkedIn recommendations from founders, business owners, directors, and engineers.
+      </p>
     </div>
 
     <div class="quote-grid">
