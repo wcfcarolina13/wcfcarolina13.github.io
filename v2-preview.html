@@ -339,7 +339,7 @@ h1{
   align-items:center;
   height:1.28em;
   max-width:100%;
-  padding:0 38px 0 16px;
+  padding:0 18px;
   border-radius:12px;
   background:linear-gradient(180deg, rgba(224,90,43,.18) 0%, rgba(28,34,46,.82) 100%);
   border:1px solid rgba(239,109,63,.44);
@@ -349,22 +349,6 @@ h1{
   perspective:520px;
   cursor:pointer;
   transition:width .42s var(--ease-butter), border-color .22s var(--ease-butter), box-shadow .22s var(--ease-butter);
-}
-.rolodex-cue{
-  position:absolute;
-  right:12px;
-  top:50%;
-  transform:translateY(-50%);
-  font-size:.44em;
-  line-height:1;
-  color:#FFA37E;
-  opacity:.58;
-  pointer-events:none;
-  z-index:3;
-  transition:opacity .2s var(--ease-butter);
-}
-.rolodex-slot:hover .rolodex-cue, .rolodex-slot:focus-visible .rolodex-cue{
-  opacity:.95;
 }
 .rolodex-slot:hover, .rolodex-slot:focus-visible{
   border-color:rgba(239,109,63,.76);
@@ -390,7 +374,7 @@ h1{
 }
 .rolodex-item{
   position:absolute;
-  left:16px;
+  left:18px;
   top:0;
   height:100%;
   display:inline-flex;
@@ -556,13 +540,165 @@ h1{
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  padding:10px 12px;
+  min-height:46px;
+  padding:9px 12px;
   background-color:var(--surface-1);
   background-image:var(--sheen);
   border:1px solid var(--hairline);
   border-radius:var(--radius-sm);
   font-size:14.5px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:opacity .28s var(--ease-butter), border-color .28s var(--ease-butter), background-color .28s var(--ease-butter);
+}
+.mini-row.is-pending{
+  opacity:.42;
+}
+.mini-row.is-scanning{
+  opacity:1;
+  border-color:rgba(245,158,11,.48);
+  background-color:rgba(245,158,11,.06);
+}
+.mini-row.is-done{
+  opacity:1;
+}
+.hp-scan-bar{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:2px;
+  background:rgba(255,255,255,.05);
+  overflow:hidden;
+  pointer-events:none;
+}
+.hp-scan-bar::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-45%;
+  width:45%;
+  height:100%;
+  background:linear-gradient(90deg, transparent, #EF6D3F, #F59E0B, transparent);
+  opacity:0;
+}
+.hp-scan-bar.is-scanning::after{
+  opacity:1;
+  animation:hpScanSweep 1.35s ease-in-out infinite;
+}
+.hp-scan-bar.is-held{
+  background:linear-gradient(90deg, rgba(39,166,68,.55), rgba(110,231,135,.85), rgba(39,166,68,.55));
+}
+.hp-scan-bar.is-flagged{
+  background:linear-gradient(90deg, rgba(245,158,11,.5), rgba(251,191,36,.85), rgba(245,158,11,.5));
+}
+@keyframes hpScanSweep{
+  0%{left:-45%}
+  100%{left:105%}
+}
+@keyframes hpDotPulse{
+  0%, 100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.35);opacity:.55}
+}
+.hp-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.03em;
+  white-space:nowrap;
+  color:var(--pass-fg);
+}
+.hp-status.is-scanning{color:#FBBF24}
+.hp-status.is-held{color:var(--pass-fg)}
+.hp-status.is-approved{color:#A7F3D0}
+.hp-status.is-flagged{color:var(--warn-fg)}
+.hp-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:currentColor;
+  flex:0 0 auto;
+}
+.hp-status.is-scanning .hp-dot,
+.hp-status.is-held .hp-dot{
+  animation:hpDotPulse 1.5s ease-in-out infinite;
+}
+.hp-action-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid var(--hairline);
+}
+.hp-footer-note{
+  font-size:13.5px;
+  color:var(--ink-subtle);
+  line-height:1.35;
+}
+.hp-action-btns{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+}
+.hp-btn{
+  font-family:var(--font-sans);
+  font-size:13px;
+  font-weight:600;
+  padding:6px 11px;
+  border-radius:var(--radius-sm);
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:background .2s var(--ease-butter), border-color .2s var(--ease-butter), transform .2s var(--ease-butter), opacity .2s var(--ease-butter);
+}
+.hp-btn:disabled{
+  opacity:.42;
+  cursor:not-allowed;
+  transform:none !important;
+}
+.hp-btn-approve{
+  background:var(--pass-bg);
+  color:var(--pass-fg);
+  border-color:var(--pass-bd);
+}
+.hp-btn-approve:hover:not(:disabled),
+.hp-btn-approve.is-chosen{
+  background:rgba(39,166,68,.28);
+  border-color:rgba(110,231,135,.62);
+}
+.hp-btn-flag{
+  background:var(--warn-bg);
+  color:var(--warn-fg);
+  border-color:var(--warn-bd);
+}
+.hp-btn-flag:hover:not(:disabled),
+.hp-btn-flag.is-chosen{
+  background:rgba(245,158,11,.24);
+  border-color:rgba(251,191,36,.58);
+}
+.hp-dots{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.hp-dot-pip{
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:rgba(255,255,255,.22);
+  transition:width .25s var(--ease-butter), background .25s var(--ease-butter);
+}
+.hp-dot-pip.active{
+  width:18px;
+  background:var(--kiln-hover);
+}
+.hp-step-label{
+  font-size:13px;
+  color:var(--ink-subtle);
+  margin-left:4px;
+  font-variant-numeric:tabular-nums;
 }
 .badge{
   font-family:var(--font-sans);
@@ -607,21 +743,6 @@ h1{
   transition:background .22s var(--ease-butter), transform .22s var(--ease-butter);
 }
 .play-pill:hover{background:rgba(224,90,43,.26);transform:translateY(-1px)}
-.script-drawer{
-  margin-top:12px;
-  padding:14px;
-  border-radius:var(--radius-md);
-  background-color:var(--surface-2);
-  background-image:var(--sheen);
-  border:1px solid var(--hairline);
-  font-size:14.5px;
-  color:var(--ink-muted);
-  display:none;
-  box-shadow:var(--highlight);
-}
-.script-drawer.open{display:block}
-.script-drawer p{margin:0 0 8px}
-.script-drawer p:last-child{margin:0}
 
 /* Section Headers */
 section{padding:44px 0}
@@ -644,6 +765,10 @@ h2{
   font-weight:700;
   line-height:1.14;
   letter-spacing:-.02em;
+}
+.heading-caps{
+  text-transform:uppercase;
+  letter-spacing:.04em;
 }
 .section-sub{
   margin:0;
@@ -2330,16 +2455,16 @@ footer{
   .wc-md{font-size:15.5px;padding:7px 14px}
   .wc-sm{font-size:14px;padding:6px 12px}
   .cloud-footer .btn-primary{width:100%}
-  .rolodex-slot{padding:0 30px 0 12px;border-radius:10px}
+  .rolodex-slot{padding:0 12px;border-radius:10px}
   .rolodex-item{left:12px}
-  .rolodex-cue{right:9px}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     transition:none !important;
     animation:none !important;
   }
-  .pipe-pulse, .bridge-pulse{display:none !important}
+  .pipe-pulse, .bridge-pulse, .hp-scan-bar::after{display:none !important}
+  .hp-dot{animation:none !important}
   .rolodex-item.is-exit, .rolodex-item.is-enter{display:none !important}
   .rolodex-item.is-active{transform:none !important;opacity:1 !important}
   .nav-cta:hover, .btn:hover, .industry-tile:hover, .cloud-word:hover, .back-industry-btn:hover, .chip-btn:hover, .brick-pill:hover, .workflow-brick:hover, .addon-btn:hover, .play-pill:hover, .mini-btn-approve:hover, .mini-btn-flag:hover{
@@ -2358,8 +2483,7 @@ footer{
       <span class="loc-pill">CHARLOTTE, NC</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#workbench">Try It</a>
-      <a href="#start">Start Free</a>
+      <a href="#workbench">Start Free</a>
       <a href="#process">How It Works</a>
       <a href="#proof">Track Record</a>
       <a href="#reviews">Reviews</a>
@@ -2383,7 +2507,6 @@ footer{
             <span class="rolodex-slot" id="hero-rolodex" tabindex="0" role="button" aria-label="Cycles through workflow types — click for next">
               <span class="sr-only">quotes and bids, job sheets, invoices, job photos, dispatch notes, sign-up packets, CRM cleanup, weekly reports, lead lists, rate sheets, timesheets, tax receipts, spreadsheets, customer emails, call transcripts, and paperwork</span>
               <span class="rolodex-item is-active" aria-hidden="true">quotes &amp; bids</span>
-              <span class="rolodex-cue" aria-hidden="true">↕</span>
             </span>
           </span>
           your business <span class="trust-accent">trusts</span>.
@@ -2401,47 +2524,54 @@ footer{
         <div class="hero-actions">
           <a class="btn btn-primary" id="hero-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a 30-Min Call</a>
           <a class="btn btn-secondary" href="#workbench">Try It on Your Business Below</a>
-          <a class="btn btn-ghost" href="#start">Send 3 Old Files Free</a>
         </div>
       </div>
 
-      <!-- 75s Walkthrough Slot -->
-      <aside class="video-slot" aria-label="Workflow walkthrough">
+      <!-- Animated Live Check Preview -->
+      <aside class="video-slot" id="hero-preview" aria-label="Live check preview">
         <div class="video-slot-head">
-          <span>75-SECOND WALKTHROUGH</span>
-          <span class="sample-tag">HOW IT LOOKS</span>
+          <span>LIVE CHECK PREVIEW</span>
+          <span class="sample-tag" id="hp-scenario-tag">HVAC QUOTE #412</span>
         </div>
         <div class="video-frame">
+          <div class="hp-scan-bar is-scanning" id="hp-scan-bar" aria-hidden="true"></div>
           <div class="video-frame-top">
-            <span>FINISHED CHECK</span>
-            <span style="color:var(--pass-fg)">● HELD FOR APPROVAL</span>
+            <span id="hp-file-name">Job Sheet · 3 rules checked</span>
+            <span class="hp-status is-scanning" id="hp-status-pill">
+              <span class="hp-dot" aria-hidden="true"></span>
+              <span id="hp-status-text">CHECKING RULES…</span>
+            </span>
           </div>
-          <div class="mini-checks">
-            <div class="mini-row">
-              <span>Job address &amp; work order matched</span>
-              <span class="badge badge-pass">OK</span>
+          <div class="mini-checks" id="hp-checks">
+            <div class="mini-row is-pending" data-hp-row="0">
+              <span class="hp-row-label">Job address &amp; work order matched</span>
+              <span class="badge badge-neutral hp-row-badge">CHECKING</span>
             </div>
-            <div class="mini-row">
-              <span>Condenser serial # missing from job note</span>
-              <span class="badge badge-flag">MISSING</span>
+            <div class="mini-row is-pending" data-hp-row="1">
+              <span class="hp-row-label">Condenser serial # missing from note</span>
+              <span class="badge badge-neutral hp-row-badge">QUEUED</span>
             </div>
-            <div class="mini-row">
-              <span>Diagnostic credit missing on quote</span>
-              <span class="badge badge-warn">CHECK PRICE</span>
+            <div class="mini-row is-pending" data-hp-row="2">
+              <span class="hp-row-label">Diagnostic credit missing on quote</span>
+              <span class="badge badge-neutral hp-row-badge">QUEUED</span>
             </div>
           </div>
-          <div style="font-size:14px;color:var(--ink-subtle);line-height:1.48">
-            Drafted quote or follow-up waits for one click from your office. Test your own setup below.
+          <div class="hp-action-bar">
+            <span class="hp-footer-note" id="hp-footer-note">Checking rules against your checklist…</span>
+            <div class="hp-action-btns">
+              <button type="button" class="hp-btn hp-btn-approve" id="hp-approve-btn" disabled>Approve</button>
+              <button type="button" class="hp-btn hp-btn-flag" id="hp-flag-btn" disabled>Flag</button>
+            </div>
           </div>
         </div>
         <div class="video-caption">
-          <span>75-second screen walkthrough</span>
-          <button type="button" class="play-pill" id="toggle-script-btn" aria-expanded="false">▶ Read 75s Script</button>
-        </div>
-        <div class="script-drawer" id="script-drawer">
-          <p><strong>[0:00–0:15]</strong> Most businesses test AI on a pile of job sheets, quotes, or invoices, hit one confident mistake, and go right back to checking every PDF by hand. The problem isn't the tool — nobody wrote down your checklist and rules first.</p>
-          <p><strong>[0:15–0:45]</strong> When a job note or invoice arrives, the check compares it against your checklist before your office staff opens a single file — flagging what's missing, showing which rule tripped, and holding the drafted reply or quote for approval.</p>
-          <p><strong>[0:45–1:15]</strong> Your current software stays untouched, and everything runs inside your own accounts. Send three old files with customer names blacked out plus your checklist, and I'll run them free so you see the results in 15 minutes.</p>
+          <div class="hp-dots" id="hp-dots" aria-hidden="true">
+            <span class="hp-dot-pip active"></span>
+            <span class="hp-dot-pip"></span>
+            <span class="hp-dot-pip"></span>
+            <span class="hp-step-label" id="hp-step-label">1 of 3</span>
+          </div>
+          <button type="button" class="play-pill" id="hp-next-btn">Next Example →</button>
         </div>
       </aside>
     </div>
@@ -2889,21 +3019,21 @@ footer{
   <section id="start">
     <div class="section-head">
       <div class="section-eyebrow">Zero-Risk Ways to Start</div>
-      <h2>See it on your own files before spending a dollar.</h2>
+      <h2>See it work before spending a dollar.</h2>
       <p class="section-sub">
-        Try it free on 3 old files, or start with a flat-rate walkthrough of how your office runs today.
+        Test the interactive demo above, book a free live sample built for your business, or start with a flat-rate walkthrough.
       </p>
     </div>
 
     <div class="grid-2">
       <article class="card card-featured">
-        <div class="card-meta">$0 · NO LOGINS NEEDED</div>
-        <h3>Free 3-File Live Test</h3>
+        <div class="card-meta">$0 · NO FILES OR LOGINS NEEDED</div>
+        <h3>Free Tailored Live Demo</h3>
         <p>
-          Send 3 old files with customer names blacked out (job sheets, invoices, or sign-up packets) plus your checklist. I'll run them free and walk you through what it catches in 15 minutes before you spend a dollar.
+          Tell me what slows your team down on a 15-minute call (or build your setup in the interactive demo above). I'll put together a working sample around your rules and walk you through what it catches live — no customer files or software logins required.
         </p>
         <p style="font-size:15px;color:var(--ink-subtle)">
-          Takes about an hour on my end. I never ask for live customer details or your software logins upfront.
+          Want to test on real examples later? That's always optional and only when you're ready.
         </p>
       </article>
 
@@ -2956,11 +3086,10 @@ footer{
     </div>
   </section>
 
-  <!-- Section 5: Track Record & Endorsements -->
+  <!-- Section 5: Track Record -->
   <section id="proof">
     <div class="section-head">
-      <div class="section-eyebrow">Track Record</div>
-      <h2>Real results, checked by hand.</h2>
+      <h2 class="heading-caps">Track Record</h2>
       <p class="section-sub">
         I've been building AI checks and office tools since 2024 and built my first team assistant in January 2025. Before that, I led research and written standards for the Enterprise Ethereum Alliance (2023 Business Readiness Report), QualitaX, and Kava Labs.
       </p>
@@ -3125,7 +3254,7 @@ footer{
       <div>
         <div class="section-eyebrow">Start Here</div>
         <h2>Tired of retyping the same job sheets, emails, or invoices every week?</h2>
-        <p>Send 3 old files with names blacked out, or grab 30 minutes to walk through how your office handles it today.</p>
+        <p>Try the interactive demo above, or grab 30 minutes and I'll walk you through a live sample built for how your business runs today.</p>
       </div>
       <div class="footer-links">
         <a class="btn btn-primary" id="footer-cal-link" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a 30-Min Call</a>
@@ -4705,12 +4834,192 @@ footer{
     }
   });
 
-  $('toggle-script-btn').addEventListener('click', () => {
-    const drawer = $('script-drawer');
-    const open = drawer.classList.toggle('open');
-    $('toggle-script-btn').setAttribute('aria-expanded', String(open));
-    $('toggle-script-btn').textContent = open ? '▼ Hide 75s Script' : '▶ Read 75s Script';
-  });
+  // Animated Hero Live Check Preview controller
+  (function initHeroPreview() {
+    const card = $('hero-preview');
+    if (!card) return;
+    const tagEl = $('hp-scenario-tag');
+    const fileEl = $('hp-file-name');
+    const scanBar = $('hp-scan-bar');
+    const statusPill = $('hp-status-pill');
+    const statusText = $('hp-status-text');
+    const footerNote = $('hp-footer-note');
+    const approveBtn = $('hp-approve-btn');
+    const flagBtn = $('hp-flag-btn');
+    const nextBtn = $('hp-next-btn');
+    const stepLabel = $('hp-step-label');
+    const pips = Array.from(card.querySelectorAll('.hp-dot-pip'));
+    const rows = Array.from(card.querySelectorAll('.mini-row'));
+
+    const scenarios = [
+      {
+        tag: 'HVAC QUOTE #412',
+        fileLabel: 'Job Sheet · 3 rules checked',
+        rows: [
+          { label: 'Job address & work order matched', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Condenser serial # missing from note', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Diagnostic credit missing on quote', badgeText: 'CHECK PRICE', badgeClass: 'badge-warn' }
+        ]
+      },
+      {
+        tag: 'VENDOR INVOICE #8841',
+        fileLabel: 'AP Invoice · 3 rules checked',
+        rows: [
+          { label: 'PO #8841 & vendor rate matched', badgeText: 'OK', badgeClass: 'badge-pass' },
+          { label: 'Duplicate line item flagged ($420)', badgeText: 'DUPLICATE', badgeClass: 'badge-warn' },
+          { label: 'Tax rate matches state exemption', badgeText: 'OK', badgeClass: 'badge-pass' }
+        ]
+      },
+      {
+        tag: 'CRM LEAD SHEET (42 ROWS)',
+        fileLabel: 'Weekly Export · 3 rules checked',
+        rows: [
+          { label: '4 duplicate phone numbers merged', badgeText: 'MERGED', badgeClass: 'badge-pass' },
+          { label: '2 leads missing territory rep', badgeText: 'MISSING', badgeClass: 'badge-flag' },
+          { label: 'Weekly owner KPI brief drafted', badgeText: 'READY', badgeClass: 'badge-pass' }
+        ]
+      }
+    ];
+
+    let idx = 0;
+    let paused = false;
+    let timers = [];
+    let settled = false;
+
+    function clearTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function isReduced() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function setRowState(rowEl, rowData, stateName) {
+      const labelEl = rowEl.querySelector('.hp-row-label');
+      const badgeEl = rowEl.querySelector('.hp-row-badge');
+      labelEl.textContent = rowData.label;
+      rowEl.classList.remove('is-pending', 'is-scanning', 'is-done');
+      rowEl.classList.add(stateName);
+      if (stateName === 'is-done') {
+        badgeEl.className = 'badge ' + rowData.badgeClass + ' hp-row-badge';
+        badgeEl.textContent = rowData.badgeText;
+      } else if (stateName === 'is-scanning') {
+        badgeEl.className = 'badge badge-warn hp-row-badge';
+        badgeEl.textContent = 'CHECKING…';
+      } else {
+        badgeEl.className = 'badge badge-neutral hp-row-badge';
+        badgeEl.textContent = 'QUEUED';
+      }
+    }
+
+    function finishScenario(sc) {
+      settled = true;
+      scanBar.className = 'hp-scan-bar is-held';
+      statusPill.className = 'hp-status is-held';
+      statusText.textContent = 'HELD FOR APPROVAL';
+      footerNote.textContent = 'Ready for your one-click sign-off.';
+      approveBtn.disabled = false;
+      flagBtn.disabled = false;
+      approveBtn.classList.remove('is-chosen');
+      flagBtn.classList.remove('is-chosen');
+      rows.forEach((rowEl, rIdx) => setRowState(rowEl, sc.rows[rIdx], 'is-done'));
+    }
+
+    function scheduleAutoAdvance() {
+      clearTimers();
+      if (isReduced()) return;
+      timers.push(setTimeout(() => {
+        if (!paused) runScenario((idx + 1) % scenarios.length);
+        else scheduleAutoAdvance();
+      }, 4600));
+    }
+
+    function runScenario(targetIdx) {
+      clearTimers();
+      idx = targetIdx;
+      settled = false;
+      const sc = scenarios[idx];
+      tagEl.textContent = sc.tag;
+      fileEl.textContent = sc.fileLabel;
+      stepLabel.textContent = (idx + 1) + ' of ' + scenarios.length;
+      pips.forEach((pip, pIdx) => pip.classList.toggle('active', pIdx === idx));
+      approveBtn.classList.remove('is-chosen');
+      flagBtn.classList.remove('is-chosen');
+
+      if (isReduced()) {
+        finishScenario(sc);
+        return;
+      }
+
+      approveBtn.disabled = true;
+      flagBtn.disabled = true;
+      scanBar.className = 'hp-scan-bar is-scanning';
+      statusPill.className = 'hp-status is-scanning';
+      statusText.textContent = 'CHECKING RULES…';
+      footerNote.textContent = 'Checking rules against your checklist…';
+
+      rows.forEach((rowEl, rIdx) => setRowState(rowEl, sc.rows[rIdx], rIdx === 0 ? 'is-scanning' : 'is-pending'));
+
+      timers.push(setTimeout(() => {
+        setRowState(rows[0], sc.rows[0], 'is-done');
+        setRowState(rows[1], sc.rows[1], 'is-scanning');
+      }, 320));
+
+      timers.push(setTimeout(() => {
+        setRowState(rows[1], sc.rows[1], 'is-done');
+        setRowState(rows[2], sc.rows[2], 'is-scanning');
+      }, 880));
+
+      timers.push(setTimeout(() => {
+        setRowState(rows[2], sc.rows[2], 'is-done');
+      }, 1440));
+
+      timers.push(setTimeout(() => {
+        finishScenario(sc);
+        scheduleAutoAdvance();
+      }, 1750));
+    }
+
+    approveBtn.addEventListener('click', () => {
+      if (!settled) return;
+      scanBar.className = 'hp-scan-bar is-held';
+      statusPill.className = 'hp-status is-approved';
+      statusText.textContent = 'APPROVED · READY TO SEND';
+      footerNote.textContent = 'Approved — logged and queued for delivery.';
+      approveBtn.classList.add('is-chosen');
+      flagBtn.classList.remove('is-chosen');
+      scheduleAutoAdvance();
+    });
+
+    flagBtn.addEventListener('click', () => {
+      if (!settled) return;
+      scanBar.className = 'hp-scan-bar is-flagged';
+      statusPill.className = 'hp-status is-flagged';
+      statusText.textContent = 'FLAGGED · HELD FOR FIX';
+      footerNote.textContent = 'Flagged — held back until someone reviews.';
+      flagBtn.classList.add('is-chosen');
+      approveBtn.classList.remove('is-chosen');
+      scheduleAutoAdvance();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      runScenario((idx + 1) % scenarios.length);
+    });
+
+    card.addEventListener('mouseenter', () => { paused = true; });
+    card.addEventListener('mouseleave', () => {
+      paused = false;
+      if (settled) scheduleAutoAdvance();
+    });
+    card.addEventListener('focusin', () => { paused = true; });
+    card.addEventListener('focusout', () => {
+      paused = false;
+      if (settled) scheduleAutoAdvance();
+    });
+
+    runScenario(0);
+  })();
 
   // Viewport-clamped satin-glass tooltip controller
   const tipEl = $('ui-tooltip');
