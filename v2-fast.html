@@ -481,6 +481,15 @@ input[type="range"]{
   accent-color:var(--kiln);
   cursor:pointer;
 }
+.slider-scale{
+  display:flex;
+  justify-content:space-between;
+  margin-top:5px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-subtle);
+  font-variant-numeric:tabular-nums;
+}
 .math-readout{
   background:var(--well);
   border:1px solid var(--pass-bd);
@@ -527,43 +536,13 @@ input[type="range"]{
   justify-content:space-between;
   gap:14px;
 }
-.link-btn{
-  background:transparent;
-  border:none;
-  padding:6px 0;
-  color:var(--ink-muted);
-  font-size:15px;
+.autofill-hint{
+  font-size:14.5px;
   font-weight:600;
-  text-decoration:underline;
-  text-underline-offset:4px;
-  cursor:pointer;
-}
-.link-btn:hover{color:var(--ink)}
-.preview-drawer{
-  display:none;
-  margin-top:14px;
-  padding:16px;
-  border-radius:12px;
-  background:var(--well);
-  border:1px solid var(--pass-bd);
-}
-.preview-drawer.open{display:block}
-.preview-drawer-title{
-  font-size:13px;
-  font-weight:700;
-  letter-spacing:.04em;
-  text-transform:uppercase;
   color:var(--pass-fg);
-  margin-bottom:8px;
-}
-.preview-drawer pre{
-  margin:0;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:13.5px;
-  line-height:1.5;
-  color:var(--cream);
-  white-space:pre-wrap;
-  word-break:break-word;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
 }
 
 /* Proof & 3 Steps */
@@ -849,6 +828,7 @@ footer{
               <span class="slider-val" id="math-hours-val">8 hrs/wk</span>
             </label>
             <input type="range" id="math-hours" min="2" max="30" step="1" value="8">
+            <div class="slider-scale" aria-hidden="true"><span>2 hrs/wk</span><span>30+ hrs/wk</span></div>
           </div>
           <div class="slider-row">
             <label class="slider-head" for="math-rate">
@@ -856,6 +836,7 @@ footer{
               <span class="slider-val" id="math-rate-val">$45 / hr</span>
             </label>
             <input type="range" id="math-rate" min="25" max="150" step="5" value="45">
+            <div class="slider-scale" aria-hidden="true"><span>$25/hr</span><span>$150+/hr</span></div>
           </div>
         </div>
 
@@ -871,12 +852,7 @@ footer{
 
       <div class="math-actions">
         <a class="btn btn-primary btn-lg" id="fast-picker-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call With This →</a>
-        <button type="button" class="link-btn" id="fast-preview-toggle">Preview Cal.com notes</button>
-      </div>
-
-      <div class="preview-drawer" id="fast-preview-drawer">
-        <div class="preview-drawer-title">Pre-Filled Cal.com Fields</div>
-        <pre id="fast-preview-text"></pre>
+        <span class="autofill-hint">✓ Auto-fills your booking notes on Cal.com</span>
       </div>
     </div>
   </section>
@@ -994,6 +970,6 @@ footer{
   </footer>
 </main>
 
-<script src="./assets/v2-fast.js?v=20261204-1" defer></script>
+<script src="./assets/v2-fast.js?v=20261204-2" defer></script>
 </body>
 </html>
