@@ -412,10 +412,6 @@
 
     $('simple-flow-wrap').classList.toggle('is-hidden', state.mode !== 'simple');
     $('expert-controls').classList.toggle('is-hidden', state.mode !== 'expert');
-    $('toggle-payload-btn').classList.toggle('is-hidden', state.mode !== 'expert');
-    if (state.mode !== 'expert') {
-      $('payload-drawer').classList.remove('open');
-    }
     renderAll();
   }
 
@@ -654,33 +650,93 @@
     return '1-TASK BUILD';
   }
 
+  function clampField(text, maxLen) {
+    if (!text || text.length <= maxLen) return text || '';
+    return text.slice(0, Math.max(0, maxLen - 1)).trimEnd() + '…';
+  }
+
   function buildSummaryText() {
     const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
     if (isPaused) {
-      return 'Call Notes Summary\nStatus: Needs Quick Call (Nothing Pre-Filled)\nReason: ' +
-        (state.triageStatus === 'boundary' ? 'Outside standard build scope (' + state.boundaryType + ')' : 'Waiting on paperwork details');
+      return 'Workflow Setup Brief\nStatus: Needs Quick Call (Nothing Pre-Filled)\nReason: ' +
+        (state.triageStatus === 'boundary' ? 'Outside standard build scope (' + state.boundaryType + ')' : 'Waiting on workflow details');
     }
     const p = PRESETS[state.preset] || PRESETS.custom;
     const listNames = (group, set) => Array.from(set).map(id => BRICK_LABELS[group][id] || id);
     const cleanBottleneck = scrubPII(state.bottleneckText);
     const cleanCustom = state.customBricks.map(scrubPII);
+    const cloudTerms = Array.from(state.selectedCloudTerms).map(scrubPII);
+    const toolsText = state.detectedTools.length ? state.detectedTools.join(', ') : p.defaultTool;
 
     const lines = [
-      'Call Notes Summary (' + (state.mode === 'expert' ? 'DETAILED' : 'SIMPLE') + ' view)',
-      'Industry: ' + p.label,
-      cleanBottleneck ? ('Weekly Headache: ' + cleanBottleneck) : ('Weekly Headache: ' + p.defaultDoc + ' into ' + p.defaultTool),
-      '01 What Comes In: ' + (listNames('ingest', state.ingest).join(', ') || 'None'),
-      '02 Your Rules: ' + (listNames('rulebook', state.rulebook).join(', ') || 'None'),
-      '03 What It Checks: ' + (listNames('checks', state.checks).concat(cleanCustom).join(', ') || 'None'),
-      '04 Ready To Send: ' + (listNames('outputs', state.outputs).join(', ') || 'None'),
-      '05 You Approve: Required Before Anything Sends (Locked ON)',
-      'Included & Options: Off Switch (Included)' + (state.addons.size ? ', ' + listNames('addons', state.addons).join(', ') : ''),
-      'Estimated Scope: ' + getScopeShape()
+      'Workflow Setup Brief (' + (state.mode === 'expert' ? 'DETAILED' : 'SIMPLE') + ' view)',
+      'Industry: ' + p.label
     ];
+    if (cloudTerms.length) {
+      lines.push('Selected Focus: ' + cloudTerms.join(', '));
+    }
+    lines.push(cleanBottleneck ? ('Weekly Bottleneck: ' + cleanBottleneck) : ('Weekly Bottleneck: ' + p.defaultDoc + ' into ' + toolsText));
+    lines.push('01 What Comes In: ' + (listNames('ingest', state.ingest).join(', ') || 'None'));
+    lines.push('02 Your Rules: ' + (listNames('rulebook', state.rulebook).join(', ') || 'None'));
+    lines.push('03 What It Checks: ' + (listNames('checks', state.checks).concat(cleanCustom).join(', ') || 'None'));
+    lines.push('04 Ready To Send: ' + (listNames('outputs', state.outputs).join(', ') || 'None'));
+    lines.push('05 Sign-Off: Required Before Anything Sends (Locked ON)');
+    lines.push('Add-Ons: Off Switch (Included)' + (state.addons.size ? ', ' + listNames('addons', state.addons).join(', ') : ''));
+    lines.push('Estimated Scope: ' + getScopeShape());
     if (state.flaggedGap) {
       lines.push('Owner Note: Flagged a rule to fix');
     }
     return lines.join('\n');
+  }
+
+  function buildCalBookingData() {
+    const p = PRESETS[state.preset] || PRESETS.custom;
+    const cleanBottleneck = scrubPII(state.bottleneckText);
+    const cloudTerms = Array.from(state.selectedCloudTerms).map(scrubPII);
+    const toolsText = state.detectedTools.length ? state.detectedTools.join(', ') : p.defaultTool;
+    const shape = getScopeShape();
+
+    const company = state.preset !== 'custom' ? p.label : '';
+    const goalSource = cleanBottleneck
+      ? cleanBottleneck
+      : cloudTerms.length
+        ? (p.label + ' workflows: ' + cloudTerms.join(', '))
+        : ('Automate ' + p.defaultDoc + ' inside ' + toolsText);
+    const motivation = clampField(goalSource + ' (' + shape + ', human sign-off required)', 950);
+    const currentTools = clampField(toolsText, 200);
+    let notes = clampField(buildSummaryText(), 960);
+
+    function makeHref(notesVal) {
+      const params = new URLSearchParams();
+      if (company) params.set('company', company);
+      params.set('motivation', motivation);
+      params.set('current-tools', currentTools);
+      params.set('notes', notesVal);
+      return CAL_BASE + '?' + params.toString();
+    }
+
+    let href = makeHref(notes);
+    if (href.length > 2200) {
+      notes = clampField(buildSummaryText(), 700);
+      href = makeHref(notes);
+    }
+
+    const previewLines = [];
+    if (company) previewLines.push('What does your company do?: ' + company);
+    previewLines.push('What motivated you to book?: ' + motivation);
+    previewLines.push('Current tools or software: ' + currentTools);
+    previewLines.push('');
+    previewLines.push('Additional Notes:');
+    previewLines.push(notes);
+
+    return {
+      company,
+      motivation,
+      currentTools,
+      notes,
+      previewText: previewLines.join('\n'),
+      href
+    };
   }
 
   function renderTriageBanner() {
@@ -1182,6 +1238,7 @@
     const isSimple = state.mode === 'simple';
     const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
     const wbLink = $('workbench-cal-link');
+    const toggleBtn = $('toggle-payload-btn');
     const tipBtn = $('scope-info-tip');
     $('copy-setup-btn').textContent = isSimple ? 'Copy Setup' : 'Copy Call Notes';
 
@@ -1194,6 +1251,8 @@
         : 'Setup is paused — pick an industry example above or grab 30 minutes to talk through it.';
       if (tipBtn) tipBtn.dataset.tip = pauseTip;
       $('cal-payload-preview').textContent = buildSummaryText();
+      if (toggleBtn) toggleBtn.classList.add('is-hidden');
+      $('payload-drawer').classList.remove('open');
       wbLink.textContent = isSimple ? 'Book a Quick Call →' : 'Book a 30-Min Call →';
       wbLink.href = CAL_BASE;
       ['nav-cal-link', 'hero-cal-link', 'footer-cal-link'].forEach(id => {
@@ -1201,6 +1260,13 @@
         if (el) el.href = CAL_BASE;
       });
       return;
+    }
+
+    if (toggleBtn) {
+      toggleBtn.classList.remove('is-hidden');
+      toggleBtn.textContent = $('payload-drawer').classList.contains('open')
+        ? 'Hide Pre-Filled Call Notes'
+        : 'Preview Pre-Filled Call Notes';
     }
 
     const shape = getScopeShape();
@@ -1222,21 +1288,20 @@
         ' checks + ' + state.outputs.size + ' outputs inside ' + toolsText + '. Nothing sends without your click.';
     }
 
-    const summary = buildSummaryText();
-    $('cal-payload-preview').textContent = summary;
+    const calData = buildCalBookingData();
+    $('cal-payload-preview').textContent = calData.previewText;
 
-    let encoded = encodeURIComponent(summary);
-    if (encoded.length > 1750) {
-      encoded = encodeURIComponent(summary.slice(0, 1100) + '\n[trimmed to fit link]');
-    }
     wbLink.textContent = isSimple ? 'Book a Call With This Setup →' : 'Book a 30-Min Call With This Setup →';
-    wbLink.href = CAL_BASE + '?notes=' + encoded;
+    wbLink.href = calData.href;
 
-    // Keep global page CTAs clean
-    ['nav-cal-link', 'hero-cal-link', 'footer-cal-link'].forEach(id => {
+    ['nav-cal-link', 'hero-cal-link'].forEach(id => {
       const el = $(id);
       if (el) el.href = CAL_BASE;
     });
+    const footerLink = $('footer-cal-link');
+    if (footerLink) {
+      footerLink.href = state.step === 'builder' ? calData.href : CAL_BASE;
+    }
   }
 
   function renderAll() {
@@ -1525,7 +1590,7 @@
   $('toggle-payload-btn').addEventListener('click', () => {
     const drawer = $('payload-drawer');
     const open = drawer.classList.toggle('open');
-    $('toggle-payload-btn').textContent = open ? 'Hide Call Notes' : 'View Call Notes';
+    $('toggle-payload-btn').textContent = open ? 'Hide Pre-Filled Call Notes' : 'Preview Pre-Filled Call Notes';
   });
 
   $('preview-approve-btn').addEventListener('click', () => {
@@ -1548,7 +1613,8 @@
   });
 
   $('copy-setup-btn').addEventListener('click', () => {
-    const text = buildSummaryText();
+    const isPaused = state.triageStatus === 'offtopic' || state.triageStatus === 'boundary';
+    const text = isPaused ? buildSummaryText() : buildCalBookingData().previewText;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         $('copy-setup-btn').textContent = 'Copied ✓';
