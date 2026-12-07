@@ -79,6 +79,13 @@
     .matrix-viewport.is-panning { cursor: grabbing; }
     .matrix-viewport svg { display: block; width: 100%; height: auto; }
     .industry-node:hover .node-hover-halo { opacity: 0.45; }
+    .graph3d-viewport {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .graph3d-viewport.is-grabbing { cursor: grabbing; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -153,15 +160,21 @@
           <button data-lens="trap" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Enterprise / Compliance Slow Lane</button>
         </div>
 
-        <!-- Zoom + Search -->
+        <!-- Zoom + View Switcher + Search -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Zoom:</span>
-            <button data-zoom="full" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Full 2×2</button>
-            <button data-zoom="buying" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Buying Now</button>
-            <button data-zoom="rich" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Rich &amp; Slow</button>
-            <button data-zoom="ready" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Ready &amp; Broke</button>
-            <button data-zoom="broke" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Broke &amp; Behind</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Chart view mode">
+              <button id="btnView2D" type="button" class="px-2.5 py-1 rounded-md font-medium">2D Quadrant</button>
+              <button id="btnView3D" type="button" class="px-2.5 py-1 rounded-md font-medium">3D Knowledge Web</button>
+            </div>
+            <div id="zoomPresetGroup" class="flex flex-wrap items-center gap-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Zoom:</span>
+              <button data-zoom="full" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Full 2×2</button>
+              <button data-zoom="buying" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Buying Now</button>
+              <button data-zoom="rich" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Rich &amp; Slow</button>
+              <button data-zoom="ready" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Ready &amp; Broke</button>
+              <button data-zoom="broke" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Broke &amp; Behind</button>
+            </div>
           </div>
 
           <div class="flex items-center gap-2">
@@ -189,28 +202,70 @@
       <!-- Chart + Inspector -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-            <div class="flex flex-wrap items-center gap-3">
-              <span id="chartMatchCount" class="font-mono tabular-nums">Showing 140 of 140 industries</span>
-              <span class="inline-flex items-center gap-2 text-[11px] opacity-85">
-                <span>● Baseline (120)</span>
-                <span>◆ Researched / Custom</span>
-                <span>◌ Shifted</span>
-              </span>
+          <!-- 2D QUADRANTS -->
+          <div id="matrix2dWrap" class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="flex flex-wrap items-center gap-3">
+                <span id="chartMatchCount" class="font-mono tabular-nums">Showing 140 of 140 industries</span>
+                <span class="inline-flex items-center gap-2 text-[11px] opacity-85">
+                  <span>● Baseline (120)</span>
+                  <span>◆ Researched / Custom</span>
+                  <span>◌ Shifted</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="toggle2DLinksBtn" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium text-[var(--foreground)] hover:bg-[var(--secondary)]">Links: On</button>
+                <span>Pinch / scroll to zoom · Drag to pan</span>
+              </div>
             </div>
-            <span>Pinch / scroll to zoom · Drag to pan · Click dot to inspect</span>
-          </div>
-          <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
-            <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
-            <div id="zoomHud" class="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
-              <button id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
-              <button id="zoomResetBtn" type="button" title="Reset view (Full 2×2)" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">1.0×</button>
-              <button id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">+</button>
+            <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+              <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
+              <div id="zoomHud" class="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
+                <button id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
+                <button id="zoomResetBtn" type="button" title="Reset view (Full 2×2)" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">1.0×</button>
+                <button id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">+</button>
+              </div>
+            </div>
+            <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
+              <span>Hover or tap a dot to preview coordinates and quadrant.</span>
+              <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07)</span>
             </div>
           </div>
-          <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
-            <span>Hover or tap a dot to preview coordinates and quadrant.</span>
-            <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07)</span>
+
+          <!-- 3D OBSIDIAN KNOWLEDGE WEB -->
+          <div id="graph3dWrap" class="hidden space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                <button id="layoutForceBtn" data-layout="force" type="button" class="layout3d-btn px-2.5 py-1 rounded-md font-medium">Obsidian Force Web</button>
+                <button id="layoutMatrix3dBtn" data-layout="matrix3d" type="button" class="layout3d-btn px-2.5 py-1 rounded-md font-medium">3D Matrix Pyramid</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-edge="all" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border">All Links</button>
+                <button data-edge="pe_rollup" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#fbbf24"></span>PE Roll-Up</button>
+                <button data-edge="capital" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#60a5fa"></span>Capital</button>
+                <button data-edge="subsector" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#34d399"></span>Subsector</button>
+                <button data-edge="workflow" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#a855f7"></span>Workflow</button>
+                <button data-edge="referral" class="edge3d-btn px-2 py-0.5 rounded-full text-[11px] border inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#ea580c"></span>Referral</button>
+              </div>
+              <button id="autoRotate3dBtn" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium">Auto-Rotate: On</button>
+            </div>
+
+            <div id="graph3dViewport" class="graph3d-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]" style="aspect-ratio: 3 / 2; min-height: 440px;">
+              <canvas id="graph3dCanvas" class="w-full h-full block"></canvas>
+              <div id="graph3dBadge" class="pointer-events-none absolute top-2.5 left-3 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-sm text-[11px] font-mono text-[var(--muted-foreground)]">
+                Obsidian 3D Web · Loading...
+              </div>
+              <div id="zoom3dHud" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
+                <button id="zoom3dOutBtn" type="button" title="Zoom out 3D" aria-label="Zoom out 3D" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
+                <button id="zoom3dResetBtn" type="button" title="Reset 3D orbit &amp; zoom" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">Reset</button>
+                <button id="zoom3dInBtn" type="button" title="Zoom in 3D" aria-label="Zoom in 3D" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">+</button>
+              </div>
+            </div>
+
+            <div class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
+              <span id="hover3dTooltip">Drag space to orbit · Drag dot to tug springs · Scroll/pinch to zoom · Shift+drag or 2-finger pan</span>
+              <span class="text-xs opacity-75">Click any node or Inspector link to highlight its web</span>
+            </div>
           </div>
 
           <!-- Living Chart Review Toolbar -->
@@ -1072,20 +1127,247 @@
     function loadOverrides() {
       try {
         const raw = localStorage.getItem(OVERRIDE_KEY);
-        if (!raw) return { moved: {}, custom: [] };
+        if (!raw) return { moved: {}, custom: [], links: [] };
         const parsed = JSON.parse(raw);
         return {
           moved: parsed && typeof parsed.moved === "object" && parsed.moved ? parsed.moved : {},
-          custom: Array.isArray(parsed && parsed.custom) ? parsed.custom : []
+          custom: Array.isArray(parsed && parsed.custom) ? parsed.custom : [],
+          links: Array.isArray(parsed && parsed.links) ? parsed.links : []
         };
       } catch {
-        return { moved: {}, custom: [] };
+        return { moved: {}, custom: [], links: [] };
       }
     }
     function saveOverrides() {
       try {
         localStorage.setItem(OVERRIDE_KEY, JSON.stringify(overrides));
       } catch {}
+    }
+
+    const LINK_TYPES = {
+      pe_rollup: { label: "PE Roll-Up",               short: "PE",        color: "#fbbf24" },
+      capital:   { label: "Capital & Network",       short: "Capital",   color: "#60a5fa" },
+      subsector: { label: "Subsector & Value Chain", short: "Subsector", color: "#34d399" },
+      workflow:  { label: "Workflow Reuse",          short: "Workflow",  color: "#a855f7" },
+      referral:  { label: "Warm Referral Path",      short: "Referral",  color: "#ea580c" }
+    };
+
+    const INDUSTRY_LINKS = [
+      // PE Roll-Ups
+      ["Private equity", "Waste hauling & roll-off dumpsters", "pe_rollup"],
+      ["Private equity", "Septic & grease trap services", "pe_rollup"],
+      ["Private equity", "C&D recycling & transfer stations", "pe_rollup"],
+      ["Private equity", "Fire protection & life safety", "pe_rollup"],
+      ["Private equity", "HVAC", "pe_rollup"],
+      ["Private equity", "Commercial HVAC & mechanical", "pe_rollup"],
+      ["Private equity", "Plumbers", "pe_rollup"],
+      ["Private equity", "Commercial plumbing & mechanical", "pe_rollup"],
+      ["Private equity", "Roofers", "pe_rollup"],
+      ["Private equity", "Commercial roofing", "pe_rollup"],
+      ["Private equity", "Water damage restoration", "pe_rollup"],
+      ["Private equity", "Pest control", "pe_rollup"],
+      ["Private equity", "Garage door repair", "pe_rollup"],
+      ["Private equity", "Commercial landscaping & snow", "pe_rollup"],
+      ["Private equity", "Auto collision & MSOs", "pe_rollup"],
+      ["Private equity", "Elevator & escalator service", "pe_rollup"],
+      ["Private equity", "Specialty equipment rental", "pe_rollup"],
+      ["Private equity", "Commercial fleet maintenance", "pe_rollup"],
+      ["Private equity", "Dental practices", "pe_rollup"],
+      ["Private equity", "Vet clinics", "pe_rollup"],
+      ["Private equity", "Insurance agencies", "pe_rollup"],
+      ["Private equity", "IT / MSPs", "pe_rollup"],
+      ["Private equity", "Car washes", "pe_rollup"],
+      ["Private equity", "Self storage", "pe_rollup"],
+      ["Private equity", "Commercial cleaning", "pe_rollup"],
+      ["Search funds & independent sponsors", "Waste hauling & roll-off dumpsters", "pe_rollup"],
+      ["Search funds & independent sponsors", "Septic & grease trap services", "pe_rollup"],
+      ["Search funds & independent sponsors", "Fire protection & life safety", "pe_rollup"],
+      ["Search funds & independent sponsors", "Commercial HVAC & mechanical", "pe_rollup"],
+      ["Search funds & independent sponsors", "Commercial fleet maintenance", "pe_rollup"],
+      ["Search funds & independent sponsors", "IT / MSPs", "pe_rollup"],
+      ["Search funds & independent sponsors", "Wholesale distribution", "pe_rollup"],
+      ["M&A advisors & business brokers", "Private equity", "pe_rollup"],
+      ["M&A advisors & business brokers", "Search funds & independent sponsors", "pe_rollup"],
+
+      // Capital & Network Adjacency
+      ["Private equity", "Private credit funds", "capital"],
+      ["Private equity", "Family offices", "capital"],
+      ["Private credit funds", "Family offices", "capital"],
+      ["Private credit funds", "Banks", "capital"],
+      ["Private credit funds", "Search funds & independent sponsors", "capital"],
+      ["Family offices", "Wealth management", "capital"],
+      ["Family offices", "Commercial real estate", "capital"],
+      ["Banks", "Commercial real estate", "capital"],
+      ["Banks", "Construction GCs", "capital"],
+      ["Banks", "Home builders", "capital"],
+      ["Banks", "Wholesale distribution", "capital"],
+      ["Banks", "Manufacturing", "capital"],
+      ["Banks", "Wealth management", "capital"],
+      ["Accounting firms", "Private equity", "capital"],
+      ["Accounting firms", "Family offices", "capital"],
+      ["Accounting firms", "Tax preparers", "capital"],
+      ["Accounting firms", "Bookkeeping firms", "capital"],
+      ["M&A advisors & business brokers", "Banks", "capital"],
+      ["M&A advisors & business brokers", "Accounting firms", "capital"],
+      ["Specialty equipment rental", "Private credit funds", "capital"],
+
+      // Subsectors & Value Chains
+      ["Waste hauling & roll-off dumpsters", "Septic & grease trap services", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "C&D recycling & transfer stations", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "Portable sanitation & site services", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "Environmental remediation & hydro-vac", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "Junk removal", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "Commercial fleet maintenance", "subsector"],
+      ["Waste hauling & roll-off dumpsters", "Construction GCs", "subsector"],
+      ["Septic & grease trap services", "Portable sanitation & site services", "subsector"],
+      ["Septic & grease trap services", "Environmental remediation & hydro-vac", "subsector"],
+      ["Septic & grease trap services", "Plumbers", "subsector"],
+      ["C&D recycling & transfer stations", "Construction GCs", "subsector"],
+      ["C&D recycling & transfer stations", "Commercial paving & asphalt", "subsector"],
+      ["HVAC", "Commercial HVAC & mechanical", "subsector"],
+      ["HVAC", "Plumbers", "subsector"],
+      ["HVAC", "Electricians", "subsector"],
+      ["HVAC", "Remodelers", "subsector"],
+      ["Plumbers", "Commercial plumbing & mechanical", "subsector"],
+      ["Plumbers", "Water damage restoration", "subsector"],
+      ["Roofers", "Commercial roofing", "subsector"],
+      ["Roofers", "Solar installers", "subsector"],
+      ["Roofers", "Water damage restoration", "subsector"],
+      ["Roofers", "Home builders", "subsector"],
+      ["Roofers", "Construction GCs", "subsector"],
+      ["Fire protection & life safety", "Commercial HVAC & mechanical", "subsector"],
+      ["Fire protection & life safety", "Commercial plumbing & mechanical", "subsector"],
+      ["Fire protection & life safety", "Elevator & escalator service", "subsector"],
+      ["Fire protection & life safety", "Security companies", "subsector"],
+      ["Fire protection & life safety", "Property management", "subsector"],
+      ["Fire protection & life safety", "Commercial real estate", "subsector"],
+      ["Landscaping", "Commercial landscaping & snow", "subsector"],
+      ["Landscaping", "Tree services", "subsector"],
+      ["Landscaping", "Pool cleaning", "subsector"],
+      ["Landscaping", "Fencing contractors", "subsector"],
+      ["Commercial landscaping & snow", "Commercial paving & asphalt", "subsector"],
+      ["Commercial landscaping & snow", "HOA management", "subsector"],
+      ["Trucking", "Freight brokers", "subsector"],
+      ["Trucking", "Logistics & 3PL", "subsector"],
+      ["Trucking", "Warehousing", "subsector"],
+      ["Trucking", "Cold storage", "subsector"],
+      ["Trucking", "Last-mile delivery", "subsector"],
+      ["Trucking", "Commercial fleet maintenance", "subsector"],
+      ["Trucking", "Movers", "subsector"],
+      ["Trucking", "Towing", "subsector"],
+      ["Auto repair shops", "Auto collision & MSOs", "subsector"],
+      ["Auto repair shops", "Car dealerships", "subsector"],
+      ["Auto repair shops", "Commercial fleet maintenance", "subsector"],
+      ["Auto repair shops", "Towing", "subsector"],
+      ["Auto repair shops", "Car washes", "subsector"],
+      ["Auto repair shops", "Car detailing", "subsector"],
+      ["Construction GCs", "Home builders", "subsector"],
+      ["Construction GCs", "Architecture firms", "subsector"],
+      ["Construction GCs", "Engineering firms", "subsector"],
+      ["Construction GCs", "Commercial paving & asphalt", "subsector"],
+      ["Construction GCs", "Utility & telecom contractors", "subsector"],
+      ["Construction GCs", "Specialty equipment rental", "subsector"],
+      ["Construction GCs", "Wholesale distribution", "subsector"],
+      ["Construction GCs", "Manufacturing", "subsector"],
+      ["Manufacturing", "Machine shops", "subsector"],
+      ["Manufacturing", "Wholesale distribution", "subsector"],
+      ["Commercial real estate", "Property management", "subsector"],
+      ["Commercial real estate", "HOA management", "subsector"],
+      ["Commercial real estate", "Real estate teams", "subsector"],
+      ["Commercial real estate", "Mortgage lenders", "subsector"],
+      ["Commercial real estate", "Title companies", "subsector"],
+      ["Commercial real estate", "Self storage", "subsector"],
+      ["Commercial real estate", "Hotels", "subsector"],
+      ["Property management", "Short-term rentals", "subsector"],
+      ["Property management", "Senior living", "subsector"],
+      ["Hospital systems", "Urgent care", "subsector"],
+      ["Hospital systems", "Medical billing", "subsector"],
+      ["Hospital systems", "Home health agencies", "subsector"],
+      ["Hospital systems", "Pharma", "subsector"],
+      ["Hospital systems", "Biotech", "subsector"],
+      ["Hospital systems", "Pharmacies", "subsector"],
+      ["Hospital systems", "Physical therapy", "subsector"],
+      ["Dental practices", "Plastic surgeons", "subsector"],
+      ["Dental practices", "Dermatology", "subsector"],
+      ["Dental practices", "Med spas", "subsector"],
+      ["Dental practices", "Optometrists", "subsector"],
+      ["Dental practices", "Chiropractors", "subsector"],
+      ["Dental practices", "Therapy practices", "subsector"],
+      ["Law firms", "PI law firms", "subsector"],
+      ["Law firms", "Title companies", "subsector"],
+      ["Insurance carriers", "Insurance agencies", "subsector"],
+      ["Staffing agencies", "Recruiting firms", "subsector"],
+      ["Staffing agencies", "Call centers", "subsector"],
+      ["Consulting firms", "IT / MSPs", "subsector"],
+
+      // Workflow Reuse Templates
+      ["HVAC", "Plumbers", "workflow"],
+      ["HVAC", "Roofers", "workflow"],
+      ["HVAC", "Water damage restoration", "workflow"],
+      ["HVAC", "Fire protection & life safety", "workflow"],
+      ["HVAC", "Pest control", "workflow"],
+      ["HVAC", "Garage door repair", "workflow"],
+      ["Water damage restoration", "Auto collision & MSOs", "workflow"],
+      ["Waste hauling & roll-off dumpsters", "Septic & grease trap services", "workflow"],
+      ["Waste hauling & roll-off dumpsters", "Portable sanitation & site services", "workflow"],
+      ["Waste hauling & roll-off dumpsters", "Commercial landscaping & snow", "workflow"],
+      ["Waste hauling & roll-off dumpsters", "Commercial cleaning", "workflow"],
+      ["Waste hauling & roll-off dumpsters", "Last-mile delivery", "workflow"],
+      ["Wholesale distribution", "Freight brokers", "workflow"],
+      ["Wholesale distribution", "Logistics & 3PL", "workflow"],
+      ["Private credit funds", "Family offices", "workflow"],
+      ["Private credit funds", "Accounting firms", "workflow"],
+      ["Insurance agencies", "Mortgage lenders", "workflow"],
+      ["IT / MSPs", "Property management", "workflow"],
+      ["IT / MSPs", "Call centers", "workflow"],
+      ["IT / MSPs", "Staffing agencies", "workflow"],
+      ["IT / MSPs", "SaaS companies", "workflow"],
+
+      // Warm Referral Paths
+      ["Banks", "Waste hauling & roll-off dumpsters", "referral"],
+      ["Banks", "HVAC", "referral"],
+      ["Banks", "Commercial roofing", "referral"],
+      ["Banks", "Commercial fleet maintenance", "referral"],
+      ["M&A advisors & business brokers", "Waste hauling & roll-off dumpsters", "referral"],
+      ["M&A advisors & business brokers", "HVAC", "referral"],
+      ["M&A advisors & business brokers", "Fire protection & life safety", "referral"],
+      ["M&A advisors & business brokers", "Commercial HVAC & mechanical", "referral"],
+      ["M&A advisors & business brokers", "Septic & grease trap services", "referral"],
+      ["IT / MSPs", "Accounting firms", "referral"],
+      ["IT / MSPs", "Law firms", "referral"],
+      ["IT / MSPs", "Wholesale distribution", "referral"],
+      ["IT / MSPs", "Manufacturing", "referral"],
+      ["IT / MSPs", "Construction GCs", "referral"],
+      ["Property management", "Commercial roofing", "referral"],
+      ["Property management", "Commercial HVAC & mechanical", "referral"],
+      ["Property management", "Fire protection & life safety", "referral"],
+      ["Property management", "Commercial landscaping & snow", "referral"],
+      ["Property management", "Commercial cleaning", "referral"],
+      ["Property management", "Elevator & escalator service", "referral"],
+      ["Property management", "Water damage restoration", "referral"],
+      ["Insurance agencies", "Water damage restoration", "referral"],
+      ["Insurance agencies", "Roofers", "referral"],
+      ["Insurance agencies", "Auto collision & MSOs", "referral"],
+      ["Insurance agencies", "Trucking", "referral"]
+    ];
+
+    const CAPITAL_TIER_SET = new Set([
+      "Private equity", "Private credit funds", "Family offices", "Banks",
+      "Wealth management", "M&A advisors & business brokers",
+      "Search funds & independent sponsors", "Accounting firms"
+    ]);
+
+    function getAllLinks() {
+      const base = INDUSTRY_LINKS.map(([a, b, type], idx) => ({ id: `b_${idx}`, a, b, type, custom: false }));
+      const extra = (overrides.links || []).map((l, idx) => ({ id: `c_${idx}`, a: l.a, b: l.b, type: l.type || "subsector", note: l.note || "", custom: true, rawIdx: idx }));
+      return [...base, ...extra];
+    }
+
+    function getConnectedLinks(name) {
+      return getAllLinks().filter(l => l.a === name || l.b === name).map(l => ({
+        ...l,
+        other: l.a === name ? l.b : l.a
+      }));
     }
 
     let overrides = loadOverrides();
@@ -1141,7 +1423,7 @@
       const total = INDUSTRIES.length;
       const addedCount = INDUSTRIES.filter(i => i.source === "researched" || i.source === "custom").length;
       const wasteCount = INDUSTRIES.filter(i => WASTE_SET.has(i.name)).length;
-      const moveCount = Object.keys(overrides.moved).length + overrides.custom.length;
+      const moveCount = Object.keys(overrides.moved).length + overrides.custom.length + (overrides.links ? overrides.links.length : 0);
       const allBtn = document.getElementById("lensAllBtn");
       const wasteBtn = document.getElementById("lensWasteBtn");
       const addedBtn = document.getElementById("lensAddedBtn");
@@ -1170,6 +1452,11 @@
 
     const state = {
       activeTab: "matrix",
+      chartView: "2d",
+      layout3d: "force",
+      edgeFilter3d: "all",
+      autoRotate3d: true,
+      show2DLinks: true,
       lightMode: false,
       lens: "pebridge",
       zoom: "full",
@@ -1200,8 +1487,42 @@
           ? "tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0 bg-[var(--primary)] text-[var(--primary-foreground)]"
           : "tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]";
       });
+      if (tabId === "matrix" && state.chartView === "3d") {
+        resize3DCanvas();
+        start3DLoop();
+      } else {
+        stop3DLoop();
+      }
       if (tabId === "shortlist") { renderShortlistTab(); renderFulfilment(); }
       if (tabId === "telegram") renderTelegramMessage();
+    }
+
+    function switchChartView(view) {
+      state.chartView = view === "3d" ? "3d" : "2d";
+      const wrap2d = document.getElementById("matrix2dWrap");
+      const wrap3d = document.getElementById("graph3dWrap");
+      const zoomGrp = document.getElementById("zoomPresetGroup");
+      const btn2d = document.getElementById("btnView2D");
+      const btn3d = document.getElementById("btnView3D");
+      const is3d = state.chartView === "3d";
+      if (wrap2d) wrap2d.classList.toggle("hidden", is3d);
+      if (wrap3d) wrap3d.classList.toggle("hidden", !is3d);
+      if (zoomGrp) zoomGrp.classList.toggle("hidden", is3d);
+      if (btn2d) btn2d.className = !is3d
+        ? "px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      if (btn3d) btn3d.className = is3d
+        ? "px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      if (is3d) {
+        resize3DCanvas();
+        sync3DGraph(false);
+        step3DPhysics(0.016);
+        render3DFrame();
+        start3DLoop();
+      } else {
+        stop3DLoop();
+      }
     }
 
     const CHART_W = 960, CHART_H = 640;
@@ -1441,6 +1762,7 @@
             <path id="peBridgePath" d="" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#peArrow)" />
             <text id="peBridgeText" x="0" y="0" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">1–2 shop proofs → PE roll-ups ($166K Yr-1)</text>
           </g>
+          <g id="links2DGroup"></g>
           <g id="trailsGroup">
       `;
 
@@ -1513,6 +1835,21 @@
       svg.innerHTML = html;
 
       const byName = new Map(sorted.map(i => [i.name, i]));
+      const links2DGroup = svg.getElementById("links2DGroup");
+      const activeSelInd = byName.get(state.selectedName);
+      const selLinks = (state.show2DLinks && activeSelInd) ? getConnectedLinks(state.selectedName).filter(l => byName.has(l.other)) : [];
+      if (links2DGroup) {
+        links2DGroup.innerHTML = selLinks.map(l => {
+          const lt = LINK_TYPES[l.type] || LINK_TYPES.subsector;
+          return `<path class="link-2d-arc" data-other="${l.other.replace(/"/g, "&quot;")}" d="" fill="none" stroke="${lt.color}" stroke-width="1.6" stroke-opacity="0.55" stroke-dasharray="4 3" pointer-events="none" />`;
+        }).join("");
+      }
+      const links2D = links2DGroup ? Array.from(links2DGroup.querySelectorAll(".link-2d-arc")).map(el => ({
+        el,
+        from: activeSelInd,
+        to: byName.get(el.dataset.other)
+      })).filter(item => item.from && item.to) : [];
+
       const nodeEls = Array.from(svg.querySelectorAll("#nodesGroup > .industry-node")).map(el => {
         const ind = byName.get(el.dataset.name);
         const labelEl = el.querySelector(".node-label");
@@ -1551,6 +1888,7 @@
         quadBuying: svg.getElementById("quadBuying"),
         quadBroke: svg.getElementById("quadBroke"),
         quadReady: svg.getElementById("quadReady"),
+        links2D,
         trails,
         nodes: nodeEls
       };
@@ -1570,6 +1908,13 @@
           ? "cat-btn px-2 py-0.5 rounded-md text-xs border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium inline-flex items-center gap-1.5"
           : "cat-btn px-2 py-0.5 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] inline-flex items-center gap-1.5";
       });
+      const showToggle2DBtn = document.getElementById("toggle2DLinksBtn");
+      if (showToggle2DBtn) {
+        showToggle2DBtn.textContent = `Links: ${state.show2DLinks ? "On" : "Off"}`;
+      }
+      if (state.chartView === "3d") {
+        sync3DGraph(false);
+      }
     }
 
     function applyCameraToScene() {
@@ -1640,6 +1985,19 @@
           t.ghostEl.setAttribute("cy", by.toFixed(1));
         }
       });
+
+      if (matrixScene.links2D && matrixScene.links2D.length) {
+        matrixScene.links2D.forEach(item => {
+          const x1 = sx(item.from.x), y1 = sy(item.from.y);
+          const x2 = sx(item.to.x), y2 = sy(item.to.y);
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const dx = x2 - x1, dy = y2 - y1;
+          const ctrlX = mx - dy * 0.14;
+          const ctrlY = my + dx * 0.14;
+          item.el.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        });
+      }
 
       const showAllLabels = cam.scale >= 1.45 || matrixScene.matchCount <= 28;
       const placedLabels = [];
@@ -1810,6 +2168,45 @@
 
       const shiftedQuad = ind.quad !== ind.baseQuad;
       const isMoved = ind.x !== ind.baseX || ind.y !== ind.baseY;
+      const connLinks = getConnectedLinks(ind.name);
+      const otherOptions = INDUSTRIES
+        .filter(i => i.name !== ind.name)
+        .map(i => i.name)
+        .sort((a, b) => a.localeCompare(b));
+
+      html += `
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Connected Industries (${connLinks.length})</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">Click pill to jump</span>
+          </div>
+          ${connLinks.length ? `
+            <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+              ${connLinks.map(l => {
+                const lt = LINK_TYPES[l.type] || LINK_TYPES.subsector;
+                return `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px]">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${lt.color}" title="${escapeHtml(lt.label)}"></span>
+                    <button type="button" class="conn-jump-btn text-[var(--foreground)] hover:underline text-left" data-target="${escapeHtml(l.other)}" title="${escapeHtml(lt.label)}: ${escapeHtml(l.other)}">${escapeHtml(l.other)}</button>
+                    <span class="text-[10px] text-[var(--muted-foreground)]">(${escapeHtml(lt.short)})</span>
+                    ${l.custom ? `<button type="button" class="conn-del-btn text-[var(--error)] hover:opacity-80 ml-0.5" data-raw-idx="${l.rawIdx}" title="Remove custom link">×</button>` : ""}
+                  </span>
+                `;
+              }).join("")}
+            </div>
+          ` : `<p class="text-[var(--muted-foreground)] text-[11px]">No links mapped yet. Connect one below.</p>`}
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--card-border)]">
+            <select id="linkTargetSelect" class="flex-1 min-w-[130px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[11px]">
+              ${otherOptions.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}
+            </select>
+            <select id="linkTypeSelect" class="px-1.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[11px]">
+              ${Object.entries(LINK_TYPES).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join("")}
+            </select>
+            <button id="addLinkBtn" type="button" class="px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] text-[11px] font-medium hover:opacity-90">+ Link</button>
+          </div>
+        </div>
+      `;
+
       html += `
         <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -1934,6 +2331,52 @@
           updateShortlistCount();
           renderMatrix();
           renderInspector();
+        });
+      }
+
+      panel.querySelectorAll(".conn-jump-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.target;
+          if (!target) return;
+          state.selectedName = target;
+          renderMatrix();
+          renderInspector();
+          if (state.chartView === "3d") focus3DNode(target);
+        });
+      });
+
+      panel.querySelectorAll(".conn-del-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = +btn.dataset.rawIdx;
+          if (!Number.isNaN(idx) && overrides.links) {
+            overrides.links.splice(idx, 1);
+            saveOverrides();
+            syncDynamicCounts();
+            renderMatrix();
+            renderInspector();
+            if (state.chartView === "3d") sync3DGraph(true);
+          }
+        });
+      });
+
+      const addLinkBtn = document.getElementById("addLinkBtn");
+      if (addLinkBtn) {
+        addLinkBtn.addEventListener("click", () => {
+          const target = document.getElementById("linkTargetSelect").value;
+          const type = document.getElementById("linkTypeSelect").value;
+          if (!target || target === ind.name) return;
+          if (!overrides.links) overrides.links = [];
+          const exists = getAllLinks().some(l =>
+            ((l.a === ind.name && l.b === target) || (l.a === target && l.b === ind.name)) && l.type === type
+          );
+          if (!exists) {
+            overrides.links.push({ a: ind.name, b: target, type, addedAt: new Date().toISOString().slice(0, 10) });
+            saveOverrides();
+            syncDynamicCounts();
+            renderMatrix();
+            renderInspector();
+            if (state.chartView === "3d") sync3DGraph(true);
+          }
         });
       }
     }
@@ -2333,6 +2776,46 @@
         state.lightMode = !state.lightMode;
         document.documentElement.classList.toggle("light", state.lightMode);
         themeBtn.textContent = state.lightMode ? "Dark Mode" : "Light Mode";
+        if (state.chartView === "3d") render3DFrame();
+      });
+
+      document.getElementById("btnView2D").addEventListener("click", () => switchChartView("2d"));
+      document.getElementById("btnView3D").addEventListener("click", () => switchChartView("3d"));
+      document.getElementById("toggle2DLinksBtn").addEventListener("click", () => {
+        state.show2DLinks = !state.show2DLinks;
+        renderMatrix();
+      });
+      document.querySelectorAll(".layout3d-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.layout3d = btn.dataset.layout;
+          sync3DControlUI();
+          sync3DGraph(true);
+        });
+      });
+      document.querySelectorAll(".edge3d-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.edgeFilter3d = btn.dataset.edge;
+          sync3DControlUI();
+          sync3DGraph(true);
+        });
+      });
+      document.getElementById("autoRotate3dBtn").addEventListener("click", () => {
+        state.autoRotate3d = !state.autoRotate3d;
+        sync3DControlUI();
+        start3DLoop();
+      });
+      document.getElementById("zoom3dInBtn").addEventListener("click", () => {
+        cam3dTarget.dist = Math.max(220, cam3dTarget.dist * 0.78);
+        start3DLoop();
+      });
+      document.getElementById("zoom3dOutBtn").addEventListener("click", () => {
+        cam3dTarget.dist = Math.min(1350, cam3dTarget.dist * 1.28);
+        start3DLoop();
+      });
+      document.getElementById("zoom3dResetBtn").addEventListener("click", () => {
+        cam3dTarget = { yaw: 0.45, pitch: 0.24, dist: 450, panX: 0, panY: 0 };
+        vel3d = { yaw: 0, pitch: 0 };
+        start3DLoop();
       });
 
       document.querySelectorAll(".lens-btn").forEach(btn => {
@@ -2467,25 +2950,27 @@
           reviewedAt: today,
           totalIndustries: INDUSTRIES.length,
           moved: movedEntries,
-          customAdded: overrides.custom
+          customAdded: overrides.custom,
+          customLinks: overrides.links || []
         };
         const text = JSON.stringify(payload, null, 2);
         try {
           await navigator.clipboard.writeText(text);
         } catch {}
-        livingStatus.textContent = movedEntries.length || overrides.custom.length
-          ? `Copied ✓ (${movedEntries.length} moved, ${overrides.custom.length} added)`
+        const linkCount = (overrides.links || []).length;
+        livingStatus.textContent = movedEntries.length || overrides.custom.length || linkCount
+          ? `Copied ✓ (${movedEntries.length} moved, ${overrides.custom.length} added, ${linkCount} links)`
           : "Copied ✓ (no local moves yet)";
       });
 
       document.getElementById("resetAllMovesBtn").addEventListener("click", () => {
-        const count = Object.keys(overrides.moved).length + overrides.custom.length;
+        const count = Object.keys(overrides.moved).length + overrides.custom.length + (overrides.links ? overrides.links.length : 0);
         if (!count) {
           livingStatus.textContent = "No moved or custom niches to reset.";
           return;
         }
-        if (!confirm(`Reset ${count} moved/custom niche change(s) back to defaults?`)) return;
-        overrides = { moved: {}, custom: [] };
+        if (!confirm(`Reset ${count} moved/custom niche & link change(s) back to defaults?`)) return;
+        overrides = { moved: {}, custom: [], links: [] };
         saveOverrides();
         rebuildIndustries();
         if (!INDUSTRIES.some(i => i.name === state.selectedName)) {
@@ -2493,7 +2978,7 @@
         }
         renderMatrix();
         renderInspector();
-        livingStatus.textContent = "Reset all moves to defaults.";
+        livingStatus.textContent = "Reset all moves & links to defaults.";
       });
 
       rebuildIndustries();
@@ -2501,9 +2986,14 @@
       setTriageView("compare");
       renderGates();
       renderCapacity();
+      init3DWeb();
       renderMatrix();
       renderInspector();
+      if (location.hash === "#3d" || new URLSearchParams(location.search).get("view") === "3d") {
+        state.chartView = "3d";
+      }
       switchTab("matrix");
+      switchChartView(state.chartView);
     }
 
     function setupMatrixInteractions() {
@@ -2711,6 +3201,675 @@
 
       vp.addEventListener("gesturestart", e => e.preventDefault());
       vp.addEventListener("gesturechange", e => e.preventDefault());
+    }
+
+    // 3D OBSIDIAN KNOWLEDGE WEB ENGINE
+    const nodes3d = new Map();
+    let activeEdges3d = [];
+    let activeNodes3d = [];
+    let cam3d = { yaw: 0.45, pitch: 0.24, dist: 450, panX: 0, panY: 0 };
+    let cam3dTarget = { yaw: 0.45, pitch: 0.24, dist: 450, panX: 0, panY: 0 };
+    let vel3d = { yaw: 0, pitch: 0 };
+    let simAlpha3d = 1.0;
+    let raf3dId = null;
+    let last3dTs = 0;
+    let hovered3dName = null;
+    let dragged3dNode = null;
+    let isOrbiting3d = false;
+    let suppress3dClickUntil = 0;
+    let projectedCache3d = [];
+
+    function resize3DCanvas() {
+      const vp = document.getElementById("graph3dViewport");
+      const canvas = document.getElementById("graph3dCanvas");
+      if (!vp || !canvas) return;
+      const w = Math.max(320, vp.clientWidth || 720);
+      const h = Math.max(360, vp.clientHeight || 480);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+    }
+
+    function sync3DControlUI() {
+      document.querySelectorAll(".layout3d-btn").forEach(btn => {
+        const active = btn.dataset.layout === state.layout3d;
+        btn.className = active
+          ? "layout3d-btn px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "layout3d-btn px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      });
+      document.querySelectorAll(".edge3d-btn").forEach(btn => {
+        const active = btn.dataset.edge === state.edgeFilter3d;
+        btn.className = active
+          ? "edge3d-btn px-2 py-0.5 rounded-full text-[11px] border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium inline-flex items-center gap-1"
+          : "edge3d-btn px-2 py-0.5 rounded-full text-[11px] border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] inline-flex items-center gap-1";
+      });
+      const rotBtn = document.getElementById("autoRotate3dBtn");
+      if (rotBtn) {
+        rotBtn.textContent = `Auto-Rotate: ${state.autoRotate3d ? "On" : "Off"}`;
+        rotBtn.classList.toggle("text-[var(--foreground)]", state.autoRotate3d);
+        rotBtn.classList.toggle("text-[var(--muted-foreground)]", !state.autoRotate3d);
+      }
+    }
+
+    function compute3DMatrixTarget(ind) {
+      const tx = (ind.x - 50) * 3.8;
+      const ty = (ind.y - 50) * 2.9;
+      let tz = -70;
+      if (CAPITAL_TIER_SET.has(ind.name)) tz = 115;
+      else if (ind.top13 || PE_BRIDGE_SET.has(ind.name) || ind.quad === "buying") tz = 20;
+      return { tx, ty, tz };
+    }
+
+    function sync3DGraph(reheat) {
+      const matches = getFilteredIndustries();
+      const matchSet = new Set(matches.map(i => i.name));
+      const allLinks = getAllLinks();
+      const filteredByType = state.edgeFilter3d === "all"
+        ? allLinks
+        : allLinks.filter(l => l.type === state.edgeFilter3d);
+
+      // Show matched industries + their 1-hop neighbors so connection structure always stays visible
+      const visibleSet = new Set(matchSet);
+      if (matches.length < INDUSTRIES.length) {
+        filteredByType.forEach(l => {
+          if (matchSet.has(l.a)) visibleSet.add(l.b);
+          if (matchSet.has(l.b)) visibleSet.add(l.a);
+        });
+      }
+      if (state.selectedName && INDUSTRIES.some(i => i.name === state.selectedName)) {
+        visibleSet.add(state.selectedName);
+      }
+
+      const byName = new Map(INDUSTRIES.map(i => [i.name, i]));
+      activeNodes3d = [];
+      let idx3d = 0;
+      visibleSet.forEach(name => {
+        const i = idx3d++;
+        const ind = byName.get(name);
+        if (!ind) return;
+        let sim = nodes3d.get(name);
+        const mt = compute3DMatrixTarget(ind);
+        if (!sim) {
+          const angle = i * 2.39996;
+          const phi = Math.acos(1 - (2 * ((i % 40) + 0.5)) / 40);
+          const radius = CAPITAL_TIER_SET.has(name) ? 75 : PE_BRIDGE_SET.has(name) ? 130 : 185;
+          sim = {
+            name,
+            ind,
+            x: (ind.x - 50) * 2.4 + Math.cos(angle) * 25,
+            y: (ind.y - 50) * 2.0 + Math.sin(angle) * 25,
+            z: Math.cos(phi) * radius * 0.7,
+            vx: 0, vy: 0, vz: 0,
+            tx: mt.tx, ty: mt.ty, tz: mt.tz,
+            degree: 0,
+            isMatch: matchSet.has(name)
+          };
+          nodes3d.set(name, sim);
+        } else {
+          sim.ind = ind;
+          sim.tx = mt.tx;
+          sim.ty = mt.ty;
+          sim.tz = mt.tz;
+          sim.isMatch = matchSet.has(name);
+        }
+        sim.degree = 0;
+        activeNodes3d.push(sim);
+      });
+
+      const activeMap = new Map(activeNodes3d.map(n => [n.name, n]));
+      activeEdges3d = filteredByType
+        .map(l => ({ ...l, s: activeMap.get(l.a), t: activeMap.get(l.b) }))
+        .filter(e => e.s && e.t);
+
+      activeEdges3d.forEach(e => {
+        e.s.degree += 1;
+        e.t.degree += 1;
+      });
+
+      const badge = document.getElementById("graph3dBadge");
+      if (badge) {
+        const modeTxt = state.layout3d === "matrix3d" ? "3D Matrix Pyramid" : "Obsidian 3D Web";
+        badge.textContent = `${modeTxt} · ${activeNodes3d.length} nodes · ${activeEdges3d.length} links`;
+      }
+
+      if (reheat) simAlpha3d = Math.max(simAlpha3d, 0.72);
+      if (state.chartView === "3d") start3DLoop();
+    }
+
+    function focus3DNode(name) {
+      const n = nodes3d.get(name);
+      if (!n) return;
+      // Rotate camera gently toward node direction without jarring jumps
+      const targetYaw = Math.atan2(-n.x, n.z || 1);
+      cam3dTarget.yaw = targetYaw;
+      cam3dTarget.panX = 0;
+      cam3dTarget.panY = 0;
+      start3DLoop();
+    }
+
+    function step3DPhysics(dt) {
+      const nCount = activeNodes3d.length;
+      if (!nCount) return;
+
+      if (state.layout3d === "matrix3d") {
+        const k = 1 - Math.exp(-8 * dt);
+        for (let i = 0; i < nCount; i++) {
+          const n = activeNodes3d[i];
+          if (dragged3dNode === n) continue;
+          n.x += (n.tx - n.x) * k;
+          n.y += (n.ty - n.y) * k;
+          n.z += (n.tz - n.z) * k;
+          n.vx = 0; n.vy = 0; n.vz = 0;
+        }
+        return;
+      }
+
+      if (simAlpha3d < 0.008 && !dragged3dNode) return;
+      simAlpha3d = dragged3dNode ? Math.max(simAlpha3d, 0.35) : simAlpha3d * Math.pow(0.96, dt * 60);
+
+      // Pairwise 3D Coulomb repulsion
+      const repK = 3600 * simAlpha3d;
+      for (let i = 0; i < nCount; i++) {
+        const a = activeNodes3d[i];
+        for (let j = i + 1; j < nCount; j++) {
+          const b = activeNodes3d[j];
+          const dx = a.x - b.x || 0.01;
+          const dy = a.y - b.y || 0.01;
+          const dz = a.z - b.z || 0.01;
+          const d2 = dx * dx + dy * dy + dz * dz + 140;
+          const dist = Math.sqrt(d2);
+          const f = Math.min(22, repK / d2) / dist;
+          const fx = dx * f, fy = dy * f, fz = dz * f;
+          if (dragged3dNode !== a) { a.vx += fx; a.vy += fy; a.vz += fz; }
+          if (dragged3dNode !== b) { b.vx -= fx; b.vy -= fy; b.vz -= fz; }
+        }
+      }
+
+      // Link spring attraction
+      for (let i = 0; i < activeEdges3d.length; i++) {
+        const e = activeEdges3d[i];
+        const a = e.s, b = e.t;
+        const rest = e.type === "subsector" ? 72 : e.type === "workflow" ? 86 : 112;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dz = b.z - a.z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+        const strength = e.type === "subsector" ? 0.045 : 0.028;
+        const pull = (dist - rest) * strength * simAlpha3d;
+        const fx = (dx / dist) * pull;
+        const fy = (dy / dist) * pull;
+        const fz = (dz / dist) * pull;
+        if (dragged3dNode !== a) { a.vx += fx; a.vy += fy; a.vz += fz; }
+        if (dragged3dNode !== b) { b.vx -= fx; b.vy -= fy; b.vz -= fz; }
+      }
+
+      // Gentle centering gravity + spatial quadrant bias + damping
+      const damp = Math.pow(0.84, dt * 60);
+      for (let i = 0; i < nCount; i++) {
+        const n = activeNodes3d[i];
+        if (dragged3dNode === n) continue;
+        n.vx += (-n.x * 0.016 + (n.ind.x - 50) * 0.008) * simAlpha3d;
+        n.vy += (-n.y * 0.016 + (n.ind.y - 50) * 0.008) * simAlpha3d;
+        n.vz += (-n.z * 0.018) * simAlpha3d;
+        n.vx *= damp; n.vy *= damp; n.vz *= damp;
+        n.x += n.vx; n.y += n.vy; n.z += n.vz;
+      }
+    }
+
+    function project3DPoint(wx, wy, wz, w, h) {
+      const cy = Math.cos(cam3d.yaw), sy = Math.sin(cam3d.yaw);
+      const cp = Math.cos(cam3d.pitch), sp = Math.sin(cam3d.pitch);
+      const rx = wx * cy + wz * sy;
+      const rz1 = -wx * sy + wz * cy;
+      const ry = wy * cp - rz1 * sp;
+      const rz = wy * sp + rz1 * cp;
+      const depth = cam3d.dist - rz;
+      if (depth < 40) return null;
+      const fov = (Math.min(w, h) * 1.15) / depth;
+      return {
+        sx: w / 2 + cam3d.panX + rx * fov,
+        sy: h / 2 + cam3d.panY - ry * fov,
+        scale: fov,
+        depth,
+        rz
+      };
+    }
+
+    function render3DFrame() {
+      const canvas = document.getElementById("graph3dCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bgCol = cs.getPropertyValue("--background").trim() || "#0b0b0c";
+      const fgCol = cs.getPropertyValue("--foreground").trim() || "#f6f5f3";
+      const borderCol = cs.getPropertyValue("--border").trim() || "rgba(255,255,255,0.16)";
+      const priCol = cs.getPropertyValue("--primary").trim() || "#f6f5f3";
+      const warnCol = cs.getPropertyValue("--warning").trim() || "#fbbf24";
+      const catColors = {
+        home:       cs.getPropertyValue("--chart-1").trim() || "#ea580c",
+        prof:       cs.getPropertyValue("--chart-2").trim() || "#3b82f6",
+        industrial: cs.getPropertyValue("--chart-3").trim() || "#94a3b8",
+        consumer:   cs.getPropertyValue("--chart-4").trim() || "#d97706",
+        health:     cs.getPropertyValue("--chart-5").trim() || "#ec4899",
+        tech:       cs.getPropertyValue("--chart-6").trim() || "#a855f7",
+        public:     cs.getPropertyValue("--success").trim() || "#34d399"
+      };
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle 3D Matrix floor plane when in 3D Matrix Pyramid layout
+      if (state.layout3d === "matrix3d") {
+        ctx.save();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1;
+        [-190, 0, 190].forEach(gx => {
+          const p1 = project3DPoint(gx, -145, -70, w, h);
+          const p2 = project3DPoint(gx, 145, -70, w, h);
+          if (p1 && p2) {
+            ctx.globalAlpha = gx === 0 ? 0.55 : 0.25;
+            ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          }
+        });
+        [-145, 0, 145].forEach(gy => {
+          const p1 = project3DPoint(-190, gy, -70, w, h);
+          const p2 = project3DPoint(190, gy, -70, w, h);
+          if (p1 && p2) {
+            ctx.globalAlpha = gy === 0 ? 0.55 : 0.25;
+            ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
+      const activeFocusName = hovered3dName || state.selectedName;
+      const focusNeighbors = new Set();
+      if (activeFocusName) {
+        activeEdges3d.forEach(e => {
+          if (e.s.name === activeFocusName) focusNeighbors.add(e.t.name);
+          if (e.t.name === activeFocusName) focusNeighbors.add(e.s.name);
+        });
+      }
+
+      const projMap = new Map();
+      const projList = [];
+      for (let i = 0; i < activeNodes3d.length; i++) {
+        const n = activeNodes3d[i];
+        const p = project3DPoint(n.x, n.y, n.z, w, h);
+        if (!p || !Number.isFinite(p.sx) || !Number.isFinite(p.sy) || !Number.isFinite(p.scale)) continue;
+        const item = { n, p };
+        projMap.set(n.name, item);
+        projList.push(item);
+      }
+      projectedCache3d = projList;
+
+      // Draw edges first
+      ctx.save();
+      for (let i = 0; i < activeEdges3d.length; i++) {
+        const e = activeEdges3d[i];
+        const ps = projMap.get(e.s.name);
+        const pt = projMap.get(e.t.name);
+        if (!ps || !pt) continue;
+        const isFocusEdge = activeFocusName && (e.s.name === activeFocusName || e.t.name === activeFocusName);
+        const col = (LINK_TYPES[e.type] || LINK_TYPES.subsector).color;
+        ctx.strokeStyle = col;
+        if (activeFocusName) {
+          ctx.globalAlpha = isFocusEdge ? 0.85 : 0.1;
+          ctx.lineWidth = isFocusEdge ? 1.85 : 0.85;
+        } else {
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1;
+        }
+        ctx.beginPath();
+        ctx.moveTo(ps.p.sx, ps.p.sy);
+        ctx.lineTo(pt.p.sx, pt.p.sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Sort back-to-front by camera depth
+      projList.sort((a, b) => b.p.depth - a.p.depth);
+
+      for (let i = 0; i < projList.length; i++) {
+        const { n, p } = projList[i];
+        const isSel = n.name === state.selectedName;
+        const isHov = n.name === hovered3dName;
+        const isNbr = focusNeighbors.has(n.name);
+        const isPinned = state.pinned.includes(n.name);
+        const dim = activeFocusName && !isSel && !isHov && !isNbr && !isPinned && !n.isMatch;
+        const dimmedEdgeFade = activeFocusName && !isSel && !isHov && !isNbr && !isPinned;
+
+        const baseR = 3.2 + Math.min(5.2, n.degree * 0.42) + (isSel || isHov ? 2.4 : isPinned ? 1.4 : 0);
+        const rad = Math.max(2.1, Math.min(18, baseR * p.scale));
+        const col = catColors[n.ind.cat] || "#94a3b8";
+
+        ctx.save();
+        ctx.globalAlpha = dim ? 0.18 : dimmedEdgeFade ? 0.34 : 0.96;
+
+        // Soft Obsidian glow for hubs / focused node
+        if (isSel || isHov || n.degree >= 6 || isNbr) {
+          const glowR = rad * (isSel || isHov ? 2.6 : 1.9);
+          const grad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, glowR);
+          grad.addColorStop(0, col);
+          grad.addColorStop(1, "transparent");
+          ctx.save();
+          ctx.globalAlpha = isSel || isHov ? 0.45 : isNbr ? 0.24 : 0.14;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (isSel || isHov) {
+          ctx.strokeStyle = priCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rad + 4, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (isPinned) {
+          ctx.strokeStyle = warnCol;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rad + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.fillStyle = col;
+        ctx.strokeStyle = bgCol;
+        ctx.lineWidth = 1.1;
+        if (n.ind.source === "researched" || n.ind.source === "custom") {
+          const d = rad * 1.25;
+          ctx.beginPath();
+          ctx.moveTo(p.sx, p.sy - d);
+          ctx.lineTo(p.sx + d, p.sy);
+          ctx.lineTo(p.sx, p.sy + d);
+          ctx.lineTo(p.sx - d, p.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw crisp front-to-back labels without collisions
+      const placed3d = [];
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      for (let i = projList.length - 1; i >= 0; i--) {
+        const { n, p } = projList[i];
+        const isSel = n.name === state.selectedName;
+        const isHov = n.name === hovered3dName;
+        const isNbr = focusNeighbors.has(n.name);
+        const isPinned = state.pinned.includes(n.name);
+        const isHub = n.degree >= 6 || p.scale > 1.05;
+        const want = isSel || isHov || isNbr || isPinned || (n.isMatch && isHub);
+        if (!want) continue;
+        if (p.sx < 8 || p.sx > w - 8 || p.sy < 12 || p.sy > h - 8) continue;
+
+        const txt = n.name;
+        const tw = ctx.measureText(txt).width;
+        const anchorRight = p.sx + 10 + tw > w - 10;
+        const lx = anchorRight ? p.sx - 8 : p.sx + 8;
+        const ly = p.sy + 3.5;
+        const box = {
+          x1: (anchorRight ? lx - tw : lx) - 3,
+          x2: (anchorRight ? lx : lx + tw) + 3,
+          y1: ly - 12,
+          y2: ly + 5
+        };
+        const overlaps = placed3d.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+        if (!isSel && !isHov && overlaps) continue;
+        placed3d.push(box);
+
+        ctx.save();
+        ctx.globalAlpha = isSel || isHov ? 1 : isNbr || isPinned ? 0.92 : 0.72;
+        ctx.font = `${isSel || isHov || isPinned ? "600 " : "400 "}11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.textAlign = anchorRight ? "right" : "left";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = bgCol;
+        ctx.strokeText(txt, lx, ly);
+        ctx.fillStyle = fgCol;
+        ctx.fillText(txt, lx, ly);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function start3DLoop() {
+      if (raf3dId !== null || state.chartView !== "3d" || state.activeTab !== "matrix") return;
+      last3dTs = performance.now();
+      const tick = (now) => {
+        if (state.chartView !== "3d" || state.activeTab !== "matrix") {
+          raf3dId = null;
+          return;
+        }
+        const dt = Math.min(0.05, Math.max(0.004, (now - last3dTs) / 1000));
+        last3dTs = now;
+
+        resize3DCanvas();
+        step3DPhysics(dt);
+
+        if (!isOrbiting3d && !dragged3dNode) {
+          if (state.autoRotate3d) {
+            cam3dTarget.yaw += 0.16 * dt;
+          }
+          if (Math.abs(vel3d.yaw) > 0.001 || Math.abs(vel3d.pitch) > 0.001) {
+            cam3dTarget.yaw += vel3d.yaw * dt;
+            cam3dTarget.pitch = Math.max(-1.25, Math.min(1.25, cam3dTarget.pitch + vel3d.pitch * dt));
+            const decay = Math.exp(-5 * dt);
+            vel3d.yaw *= decay;
+            vel3d.pitch *= decay;
+          }
+        }
+
+        const k = 1 - Math.exp(-14 * dt);
+        cam3d.yaw += (cam3dTarget.yaw - cam3d.yaw) * k;
+        cam3d.pitch += (cam3dTarget.pitch - cam3d.pitch) * k;
+        cam3d.dist += (cam3dTarget.dist - cam3d.dist) * k;
+        cam3d.panX += (cam3dTarget.panX - cam3d.panX) * k;
+        cam3d.panY += (cam3dTarget.panY - cam3d.panY) * k;
+
+        render3DFrame();
+        raf3dId = requestAnimationFrame(tick);
+      };
+      raf3dId = requestAnimationFrame(tick);
+    }
+
+    function stop3DLoop() {
+      if (raf3dId !== null) {
+        cancelAnimationFrame(raf3dId);
+        raf3dId = null;
+      }
+    }
+
+    function hitTest3DNode(clientX, clientY) {
+      const canvas = document.getElementById("graph3dCanvas");
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      for (let i = projectedCache3d.length - 1; i >= 0; i--) {
+        const { n, p } = projectedCache3d[i];
+        const hitR = Math.max(10, (4 + Math.min(5, n.degree * 0.42)) * p.scale + 5);
+        if (Math.hypot(mx - p.sx, my - p.sy) <= hitR) return n;
+      }
+      return null;
+    }
+
+    function init3DWeb() {
+      sync3DControlUI();
+      const vp = document.getElementById("graph3dViewport");
+      const canvas = document.getElementById("graph3dCanvas");
+      if (!vp || !canvas) return;
+
+      const ptrs = new Map();
+      let dragState = null;
+      let pinchState = null;
+      let lastTs = performance.now();
+
+      vp.addEventListener("pointerdown", e => {
+        if (e.target.closest("#zoom3dHud")) return;
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { vp.setPointerCapture(e.pointerId); } catch {}
+        lastTs = performance.now();
+
+        if (ptrs.size === 1) {
+          const hit = hitTest3DNode(e.clientX, e.clientY);
+          if (hit) {
+            dragged3dNode = hit;
+            dragState = { mode: "node", node: hit, sx: e.clientX, sy: e.clientY, moved: false };
+            simAlpha3d = Math.max(simAlpha3d, 0.5);
+          } else if (e.shiftKey || e.button === 2) {
+            dragState = { mode: "pan", sx: e.clientX, sy: e.clientY, px: cam3dTarget.panX, py: cam3dTarget.panY, moved: false };
+          } else {
+            isOrbiting3d = true;
+            vel3d = { yaw: 0, pitch: 0 };
+            dragState = { mode: "orbit", sx: e.clientX, sy: e.clientY, yaw: cam3dTarget.yaw, pitch: cam3dTarget.pitch, moved: false };
+          }
+          vp.classList.add("is-grabbing");
+        } else if (ptrs.size === 2) {
+          dragged3dNode = null;
+          isOrbiting3d = false;
+          dragState = null;
+          const pts = Array.from(ptrs.values());
+          pinchState = {
+            dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1,
+            mx: (pts[0].x + pts[1].x) / 2,
+            my: (pts[0].y + pts[1].y) / 2,
+            camDist: cam3dTarget.dist,
+            panX: cam3dTarget.panX,
+            panY: cam3dTarget.panY
+          };
+          suppress3dClickUntil = performance.now() + 260;
+        }
+      });
+
+      vp.addEventListener("pointermove", e => {
+        if (ptrs.size === 0) {
+          const hit = hitTest3DNode(e.clientX, e.clientY);
+          const nextHover = hit ? hit.name : null;
+          if (nextHover !== hovered3dName) {
+            hovered3dName = nextHover;
+            canvas.style.cursor = hovered3dName ? "pointer" : "grab";
+            const tip = document.getElementById("hover3dTooltip");
+            if (tip) {
+              if (hit) {
+                const links = getConnectedLinks(hit.name).length;
+                tip.innerHTML = `<span class="text-[var(--foreground)] font-medium">${escapeHtml(hit.name)} · ${quadLabel(hit.ind.quad)} · ${links} connection(s)</span>`;
+              } else {
+                tip.textContent = "Drag space to orbit · Drag dot to tug springs · Scroll/pinch to zoom · Shift+drag or 2-finger pan";
+              }
+            }
+          }
+          return;
+        }
+
+        if (!ptrs.has(e.pointerId)) return;
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const now = performance.now();
+        const dt = Math.max(0.004, Math.min(0.05, (now - lastTs) / 1000));
+        lastTs = now;
+
+        if (ptrs.size === 2 && pinchState) {
+          const pts = Array.from(ptrs.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const mx = (pts[0].x + pts[1].x) / 2;
+          const my = (pts[0].y + pts[1].y) / 2;
+          cam3dTarget.dist = Math.max(220, Math.min(1350, pinchState.camDist * (pinchState.dist / dist)));
+          cam3dTarget.panX = pinchState.panX + (mx - pinchState.mx);
+          cam3dTarget.panY = pinchState.panY + (my - pinchState.my);
+          return;
+        }
+
+        if (!dragState) return;
+        const dx = e.clientX - dragState.sx;
+        const dy = e.clientY - dragState.sy;
+        if (!dragState.moved && Math.hypot(dx, dy) < 4) return;
+        dragState.moved = true;
+        suppress3dClickUntil = now + 220;
+
+        if (dragState.mode === "node" && dragState.node) {
+          const cy = Math.cos(cam3d.yaw), sy = Math.sin(cam3d.yaw);
+          const cp = Math.cos(cam3d.pitch), sp = Math.sin(cam3d.pitch);
+          const worldScale = cam3d.dist / Math.max(350, Math.min(vp.clientWidth || 720, vp.clientHeight || 480) * 1.15);
+          const wx = dx * worldScale;
+          const wy = -dy * worldScale;
+          const n = dragState.node;
+          dragState.sx = e.clientX;
+          dragState.sy = e.clientY;
+          n.x += wx * cy - wy * sp * sy;
+          n.y += wy * cp;
+          n.z += wx * sy + wy * sp * cy;
+          n.vx = 0; n.vy = 0; n.vz = 0;
+          simAlpha3d = Math.max(simAlpha3d, 0.55);
+        } else if (dragState.mode === "pan") {
+          cam3dTarget.panX = dragState.px + dx;
+          cam3dTarget.panY = dragState.py + dy;
+        } else if (dragState.mode === "orbit") {
+          const prevYaw = cam3dTarget.yaw;
+          const prevPitch = cam3dTarget.pitch;
+          cam3dTarget.yaw = dragState.yaw + dx * 0.007;
+          cam3dTarget.pitch = Math.max(-1.25, Math.min(1.25, dragState.pitch + dy * 0.007));
+          vel3d.yaw = (cam3dTarget.yaw - prevYaw) / dt * 0.6;
+          vel3d.pitch = (cam3dTarget.pitch - prevPitch) / dt * 0.6;
+        }
+      });
+
+      function release3D(e) {
+        ptrs.delete(e.pointerId);
+        if (ptrs.size === 0) {
+          if (dragState && dragState.mode === "node" && !dragState.moved && dragState.node) {
+            state.selectedName = dragState.node.name;
+            renderMatrix();
+            renderInspector();
+            focus3DNode(dragState.node.name);
+          } else if (dragState && dragState.mode === "orbit" && !dragState.moved && performance.now() > suppress3dClickUntil) {
+            const hit = hitTest3DNode(e.clientX, e.clientY);
+            if (hit) {
+              state.selectedName = hit.name;
+              renderMatrix();
+              renderInspector();
+              focus3DNode(hit.name);
+            }
+          }
+          dragged3dNode = null;
+          isOrbiting3d = false;
+          dragState = null;
+          pinchState = null;
+          vp.classList.remove("is-grabbing");
+        }
+      }
+
+      vp.addEventListener("pointerup", release3D);
+      vp.addEventListener("pointercancel", release3D);
+      vp.addEventListener("contextmenu", e => e.preventDefault());
+      vp.addEventListener("wheel", e => {
+        e.preventDefault();
+        const factor = Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.002));
+        cam3dTarget.dist = Math.max(220, Math.min(1350, cam3dTarget.dist * factor));
+        start3DLoop();
+      }, { passive: false });
+      vp.addEventListener("gesturestart", e => e.preventDefault());
+      vp.addEventListener("gesturechange", e => e.preventDefault());
+      window.addEventListener("resize", () => {
+        if (state.chartView === "3d") resize3DCanvas();
+      });
     }
 
     init();
