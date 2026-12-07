@@ -81,8 +81,21 @@
       cursor: grab;
     }
     .matrix-viewport.is-panning { cursor: grabbing; }
-    #matrixSvg { display: block; width: 100%; height: auto; }
+    #matrixSvg { display: block; width: 100%; height: auto; max-height: min(660px, 70vh); }
     .industry-node:hover .node-hover-halo { opacity: 0.45; }
+    #explorerSidebar {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    #explorerSidebar.is-closed {
+      transform: translateX(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes sidebarFlash {
+      0% { border-color: var(--primary); }
+      100% { border-color: var(--border); }
+    }
+    .sidebar-flash { animation: sidebarFlash 420ms ease-out; }
     .graph3d-viewport {
       touch-action: none;
       user-select: none;
@@ -187,64 +200,37 @@
     </header>
 
     <!-- TAB 1: EXPANDED INDUSTRY MATRIX -->
-    <section id="tab-matrix" class="tab-panel space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-        <!-- Lenses -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Lens:</span>
-          <button id="lensAllBtn" data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 140</button>
-          <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE Bridge</button>
-          <button id="lensWasteBtn" data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste &amp; Environmental (6)</button>
-          <button id="lensAddedBtn" data-lens="added" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Added Research (20+)</button>
-          <button data-lens="trades" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Trades Cohort</button>
-          <button data-lens="top13" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">2027 Top 13</button>
-          <button data-lens="wideopen" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Wide Open Only (5)</button>
-          <button data-lens="fastpilot" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Fastest 30-Day Pilot</button>
-          <button data-lens="trap" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Enterprise / Compliance Slow Lane</button>
-        </div>
-
-        <!-- Zoom + View Switcher + Search -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
-          <div class="flex flex-wrap items-center gap-2">
+    <section id="tab-matrix" class="tab-panel space-y-3">
+      <!-- Slim Top Chart Toolbar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
             <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Chart view mode">
               <button id="btnView2D" type="button" class="px-2.5 py-1 rounded-md font-medium">2D Quadrant</button>
               <button id="btnView3D" type="button" class="px-2.5 py-1 rounded-md font-medium">3D Knowledge Web</button>
             </div>
-            <div id="zoomPresetGroup" class="flex flex-wrap items-center gap-1">
-              <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Zoom:</span>
-              <button data-zoom="full" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Full 2×2</button>
-              <button data-zoom="buying" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Buying Now</button>
-              <button data-zoom="rich" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Rich &amp; Slow</button>
-              <button data-zoom="ready" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Ready &amp; Broke</button>
-              <button data-zoom="broke" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Broke &amp; Behind</button>
+            <div class="flex flex-wrap items-center gap-1">
+              <button data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 140</button>
+              <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE</button>
+              <button data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste (6)</button>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <input id="matrixSearch" type="search" placeholder="Search 140 industries..." class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
-            <button id="toggleCatFilters" type="button" class="sm:hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium shrink-0">
-              Filters
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="matrixSearch" type="search" placeholder="Search 140 industries..." class="w-44 sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="openFiltersSidebarBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">
+              <span>Filters &amp; Tools</span>
+              <span id="sidebarFilterBadge" class="hidden px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums text-[10px]">1</span>
+            </button>
+            <button id="openInspectorSidebarBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 max-w-[200px] shrink-0">
+              <span class="truncate" id="openInspectorBtnLabel">Inspect: Private equity</span>
             </button>
           </div>
         </div>
-
-        <!-- Category Pills -->
-        <div id="catFilterRow" class="hidden sm:flex flex-wrap items-center gap-1.5 pt-1">
-          <span class="text-xs text-[var(--muted-foreground)] mr-1">Category:</span>
-          <button data-cat="all" class="cat-btn px-2 py-0.5 rounded-md text-xs border">All</button>
-          <button data-cat="home" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-1)"></span>Home services</button>
-          <button data-cat="health" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-5)"></span>Health &amp; wellness</button>
-          <button data-cat="prof" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-2)"></span>Professional &amp; finance</button>
-          <button data-cat="industrial" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-3)"></span>Industrial</button>
-          <button data-cat="consumer" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-4)"></span>Consumer &amp; local</button>
-          <button data-cat="tech" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-6)"></span>Tech, media &amp; online</button>
-          <button data-cat="public" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--success)"></span>Public &amp; nonprofit</button>
-        </div>
       </div>
 
-      <!-- Chart + Inspector -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2 min-w-0">
+      <!-- Full-Width Chart Canvas -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2 min-w-0">
           <!-- 2D QUADRANTS -->
           <div id="matrix2dWrap" class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
@@ -258,7 +244,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button id="toggle2DLinksBtn" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium text-[var(--foreground)] hover:bg-[var(--secondary)]">Links: On</button>
-                <span>Pinch / scroll to zoom · Drag to pan</span>
+                <span>Click dot to inspect · Pinch / scroll to zoom · Drag to pan</span>
               </div>
             </div>
             <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
@@ -291,7 +277,7 @@
               </div>
             </div>
             <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
-              <span>Hover or tap a dot to preview coordinates and quadrant.</span>
+              <span>Click any dot or label to inspect in sidebar · Hover to preview coordinates.</span>
               <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07)</span>
             </div>
           </div>
@@ -352,67 +338,120 @@
               <span class="text-xs opacity-75">Click any node or Inspector link to highlight its web</span>
             </div>
           </div>
+      </div>
 
-          <!-- Living Chart Review Toolbar -->
-          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="toggleAddNicheBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium hover:opacity-90">
-                  + Add Niche
-                </button>
-                <button id="copyDiffBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:bg-[var(--secondary)]">
-                  Copy Review Diff
-                </button>
-                <button id="undoHumanBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-45" disabled>
-                  Undo Human Edit (0)
-                </button>
-                <button id="resetAllMovesBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-                  Revert All Human Edits (0)
-                </button>
-              </div>
-              <span id="livingChartStatus" class="text-xs text-[var(--success)] font-medium"></span>
-            </div>
-
-            <form id="addNicheForm" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
-              <div class="sm:col-span-4">
-                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Niche name</label>
-                <input id="newNicheName" type="text" placeholder="e.g., Commercial solar O&M" required class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
-              </div>
-              <div class="sm:col-span-3">
-                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Category</label>
-                <select id="newNicheCat" class="w-full px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-                  <option value="industrial">Industrial</option>
-                  <option value="home">Home services</option>
-                  <option value="prof">Professional &amp; finance</option>
-                  <option value="consumer">Consumer &amp; local</option>
-                  <option value="health">Health &amp; wellness</option>
-                  <option value="tech">Tech, media &amp; online</option>
-                  <option value="public">Public &amp; nonprofit</option>
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Readiness (<span id="newNicheXVal" class="font-mono">55</span>)</label>
-                <input id="newNicheX" type="range" min="0" max="100" value="55" class="w-full accent-[var(--primary)]" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Budget (<span id="newNicheYVal" class="font-mono">60</span>)</label>
-                <input id="newNicheY" type="range" min="0" max="100" value="60" class="w-full accent-[var(--primary)]" />
-              </div>
-              <div class="sm:col-span-9">
-                <input id="newNicheNote" type="text" placeholder="Optional review note (why added, warm intro path, target workflow)..." class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
-              </div>
-              <div class="sm:col-span-3 flex items-center justify-end gap-1.5">
-                <button id="cancelAddNicheBtn" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">Cancel</button>
-                <button type="submit" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Save Niche</button>
-              </div>
-            </form>
+      <!-- Collapsible Right Sidebar Drawer -->
+      <div id="sidebarBackdrop" class="lg:hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px] hidden" aria-hidden="true"></div>
+      <aside id="explorerSidebar" class="fixed top-0 right-0 bottom-0 z-40 w-full sm:w-[430px] max-w-[92vw] bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col is-closed" aria-label="Explorer Inspector &amp; Filters Sidebar">
+        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+            <button id="sidebarTabInspectBtn" data-sidebar-tab="inspect" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Inspect Industry</button>
+            <button id="sidebarTabToolsBtn" data-sidebar-tab="tools" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Filters &amp; Tools</button>
           </div>
+          <button id="closeSidebarBtn" type="button" title="Close sidebar (Esc)" aria-label="Close sidebar" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center text-base leading-none">×</button>
         </div>
 
-        <aside id="inspectorPanel" class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
-          <!-- Populated dynamically -->
-        </aside>
-      </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <div id="sidebarPaneInspect">
+            <div id="inspectorPanel" class="space-y-3 min-w-0">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div id="sidebarPaneTools" class="hidden space-y-4 text-xs">
+            <!-- 1. Lenses -->
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+              <span class="font-semibold text-[var(--foreground)] block">Market Lenses</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="lensAllBtn" data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 140</button>
+                <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE Bridge</button>
+                <button id="lensWasteBtn" data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste &amp; Environmental (6)</button>
+                <button id="lensAddedBtn" data-lens="added" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Added Research (20+)</button>
+                <button data-lens="trades" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Trades Cohort</button>
+                <button data-lens="top13" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">2027 Top 13</button>
+                <button data-lens="wideopen" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Wide Open Only (5)</button>
+                <button data-lens="fastpilot" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Fastest 30-Day Pilot</button>
+                <button data-lens="trap" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Enterprise / Compliance Slow Lane</button>
+              </div>
+            </div>
+
+            <!-- 2. Categories -->
+            <div id="catFilterRow" class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+              <span class="font-semibold text-[var(--foreground)] block">Category Filter</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-cat="all" class="cat-btn px-2 py-0.5 rounded-md text-xs border">All</button>
+                <button data-cat="home" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-1)"></span>Home services</button>
+                <button data-cat="health" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-5)"></span>Health &amp; wellness</button>
+                <button data-cat="prof" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-2)"></span>Professional &amp; finance</button>
+                <button data-cat="industrial" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-3)"></span>Industrial</button>
+                <button data-cat="consumer" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-4)"></span>Consumer &amp; local</button>
+                <button data-cat="tech" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--chart-6)"></span>Tech, media &amp; online</button>
+                <button data-cat="public" class="cat-btn px-2 py-0.5 rounded-md text-xs border inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--success)"></span>Public &amp; nonprofit</button>
+              </div>
+            </div>
+
+            <!-- 3. Quadrant Zoom Presets -->
+            <div id="zoomPresetGroup" class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+              <span class="font-semibold text-[var(--foreground)] block">2D Quadrant Zoom Presets</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-zoom="full" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Full 2×2</button>
+                <button data-zoom="buying" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Buying Now</button>
+                <button data-zoom="rich" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Rich &amp; Slow</button>
+                <button data-zoom="ready" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Ready &amp; Broke</button>
+                <button data-zoom="broke" class="zoom-btn px-2.5 py-1 rounded-md text-xs border transition-colors">Broke &amp; Behind</button>
+              </div>
+            </div>
+
+            <!-- 4. Living Chart & Research Tools -->
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2.5">
+              <span class="font-semibold text-[var(--foreground)] block">Living Chart &amp; Provenance</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="toggleAddNicheBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium hover:opacity-90">+ Add Niche</button>
+                <button id="copyDiffBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:bg-[var(--secondary)]">Copy Review Diff</button>
+                <button id="undoHumanBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-45" disabled>Undo Human Edit (0)</button>
+                <button id="resetAllMovesBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Revert All Human Edits (0)</button>
+              </div>
+              <span id="livingChartStatus" class="block text-xs text-[var(--success)] font-medium"></span>
+
+              <form id="addNicheForm" class="hidden space-y-2.5 pt-2 border-t border-[var(--card-border)]">
+                <div>
+                  <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Niche name</label>
+                  <input id="newNicheName" type="text" placeholder="e.g., Commercial solar O&M" required class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Category</label>
+                  <select id="newNicheCat" class="w-full px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                    <option value="industrial">Industrial</option>
+                    <option value="home">Home services</option>
+                    <option value="prof">Professional &amp; finance</option>
+                    <option value="consumer">Consumer &amp; local</option>
+                    <option value="health">Health &amp; wellness</option>
+                    <option value="tech">Tech, media &amp; online</option>
+                    <option value="public">Public &amp; nonprofit</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Readiness (<span id="newNicheXVal" class="font-mono">55</span>)</label>
+                    <input id="newNicheX" type="range" min="0" max="100" value="55" class="w-full accent-[var(--primary)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Budget (<span id="newNicheYVal" class="font-mono">60</span>)</label>
+                    <input id="newNicheY" type="range" min="0" max="100" value="60" class="w-full accent-[var(--primary)]" />
+                  </div>
+                </div>
+                <div>
+                  <input id="newNicheNote" type="text" placeholder="Optional review note (why added, warm intro path, target workflow)..." class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+                </div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <button id="cancelAddNicheBtn" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">Cancel</button>
+                  <button type="submit" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Save Niche</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- TAB 2: STRATEGY, ALIGNMENT & CAPACITY -->
@@ -1735,11 +1774,72 @@
       pitchSearch: "",
       pitchChannel: "email",
       pitchVersionId: "__agentic__",
-      pitchDirty: false
+      pitchDirty: false,
+      sidebarOpen: false,
+      sidebarTab: "inspect"
     };
+
+    function syncSidebarUI() {
+      const sb = document.getElementById("explorerSidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      const paneInspect = document.getElementById("sidebarPaneInspect");
+      const paneTools = document.getElementById("sidebarPaneTools");
+      const tabInspectBtn = document.getElementById("sidebarTabInspectBtn");
+      const tabToolsBtn = document.getElementById("sidebarTabToolsBtn");
+      const inspLbl = document.getElementById("openInspectorBtnLabel");
+      if (inspLbl) inspLbl.textContent = `Inspect: ${state.selectedName}`;
+
+      if (sb) sb.classList.toggle("is-closed", !state.sidebarOpen);
+      if (bd) bd.classList.toggle("hidden", !state.sidebarOpen);
+      const isInspect = state.sidebarTab !== "tools";
+      if (paneInspect) paneInspect.classList.toggle("hidden", !isInspect);
+      if (paneTools) paneTools.classList.toggle("hidden", isInspect);
+      if (tabInspectBtn) {
+        tabInspectBtn.className = isInspect
+          ? "px-2.5 py-1.5 rounded-md font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "px-2.5 py-1.5 rounded-md font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      }
+      if (tabToolsBtn) {
+        tabToolsBtn.className = !isInspect
+          ? "px-2.5 py-1.5 rounded-md font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "px-2.5 py-1.5 rounded-md font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      }
+      const badge = document.getElementById("sidebarFilterBadge");
+      if (badge) {
+        const activeFilters = (state.lens !== "all" ? 1 : 0) + (state.cat !== "all" ? 1 : 0) + (state.zoom !== "full" ? 1 : 0);
+        badge.classList.toggle("hidden", activeFilters === 0);
+        badge.textContent = String(activeFilters);
+      }
+    }
+
+    function openSidebar(tabName) {
+      if (tabName) state.sidebarTab = tabName;
+      state.sidebarOpen = true;
+      syncSidebarUI();
+    }
+
+    function closeSidebar() {
+      state.sidebarOpen = false;
+      syncSidebarUI();
+    }
+
+    function selectIndustryFromChart(name) {
+      if (!name) return;
+      state.selectedName = name;
+      renderMatrix();
+      renderInspector();
+      openSidebar("inspect");
+      const sb = document.getElementById("explorerSidebar");
+      if (sb) {
+        sb.classList.remove("sidebar-flash");
+        void sb.offsetWidth;
+        sb.classList.add("sidebar-flash");
+      }
+    }
 
     function switchTab(tabId) {
       state.activeTab = tabId;
+      if (tabId !== "matrix") closeSidebar();
       document.querySelectorAll(".tab-panel").forEach(el => {
         el.classList.toggle("hidden", el.id !== `tab-${tabId}`);
       });
@@ -1838,6 +1938,13 @@
 
     function clientToSvg(clientX, clientY) {
       const svg = document.getElementById("matrixSvg");
+      if (svg && typeof svg.getScreenCTM === "function") {
+        const ctm = svg.getScreenCTM();
+        if (ctm) {
+          const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+          return { px: pt.x, py: pt.y };
+        }
+      }
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return { px: CHART_W / 2, py: CHART_H / 2 };
       return {
@@ -2065,6 +2172,7 @@
         const labelTxt = `${rankPrefix}${ind.name}`;
 
         html += `<g class="industry-node cursor-pointer" data-name="${safeName}" opacity="${opacity}" transform="translate(0,0)">`;
+        html += `<circle class="node-hit" cx="0" cy="0" r="9" fill="transparent" />`;
         html += `<circle class="node-hover-halo" cx="0" cy="0" r="11" fill="${color}" opacity="0" pointer-events="none" />`;
         if (isSelected) {
           html += `<circle cx="0" cy="0" r="12" fill="none" stroke="var(--primary)" stroke-width="2" />`;
@@ -2080,7 +2188,7 @@
         } else {
           html += `<circle class="node-shape" cx="0" cy="0" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
         }
-        html += `<text class="node-label" x="9" y="4" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="${isSelected || isPinned ? "600" : "400"}" style="display:none">${escapeXml(labelTxt)}</text>`;
+        html += `<text class="node-label" x="9" y="4" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="${isSelected || isPinned ? "600" : "400"}" pointer-events="none" style="display:none">${escapeXml(labelTxt)}</text>`;
         html += `</g>`;
       });
 
@@ -2184,6 +2292,7 @@
       if (state.chartView === "3d") {
         sync3DGraph(false);
       }
+      syncSidebarUI();
     }
 
     function applyCameraToScene() {
@@ -4475,8 +4584,26 @@ Best,
         state.search = e.target.value;
         renderMatrix();
       });
-      document.getElementById("toggleCatFilters").addEventListener("click", () => {
-        document.getElementById("catFilterRow").classList.toggle("hidden");
+      const toggleCatBtn = document.getElementById("toggleCatFilters");
+      if (toggleCatBtn) {
+        toggleCatBtn.addEventListener("click", () => {
+          document.getElementById("catFilterRow").classList.toggle("hidden");
+        });
+      }
+      document.getElementById("openFiltersSidebarBtn").addEventListener("click", () => {
+        if (state.sidebarOpen && state.sidebarTab === "tools") closeSidebar();
+        else openSidebar("tools");
+      });
+      document.getElementById("openInspectorSidebarBtn").addEventListener("click", () => {
+        if (state.sidebarOpen && state.sidebarTab === "inspect") closeSidebar();
+        else { renderInspector(); openSidebar("inspect"); }
+      });
+      document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+      document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+      document.getElementById("sidebarTabInspectBtn").addEventListener("click", () => { renderInspector(); openSidebar("inspect"); });
+      document.getElementById("sidebarTabToolsBtn").addEventListener("click", () => openSidebar("tools"));
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape" && state.sidebarOpen) closeSidebar();
       });
 
       document.getElementById("triageBtnCompare").addEventListener("click", () => setTriageView("compare"));
@@ -4667,6 +4794,28 @@ Best,
       });
     }
 
+    function findClosest2DIndustry(clientX, clientY, maxSvgDist = 20) {
+      const pt = clientToSvg(clientX, clientY);
+      const b = camBounds(cam);
+      const matchedNames = new Set(getFilteredIndustries().map(m => m.name));
+      let best = null;
+      let bestDist = maxSvgDist;
+      for (const pass of [true, false]) {
+        for (const ind of INDUSTRIES) {
+          if (matchedNames.has(ind.name) !== pass) continue;
+          const px = PAD.l + ((ind.x - b.xMin) / (b.xMax - b.xMin)) * PW;
+          const py = PAD.t + (1 - (ind.y - b.yMin) / (b.yMax - b.yMin)) * PH;
+          const d = Math.hypot(pt.px - px, pt.py - py);
+          if (d <= bestDist) {
+            bestDist = d;
+            best = ind.name;
+          }
+        }
+        if (best) return best;
+      }
+      return null;
+    }
+
     function setupMatrixInteractions() {
       const vp = document.getElementById("matrixViewport");
       const svg = document.getElementById("matrixSvg");
@@ -4679,11 +4828,8 @@ Best,
       svg.addEventListener("click", e => {
         dismissChartHints();
         if (performance.now() < suppressClickUntil) return;
-        const node = e.target.closest(".industry-node");
-        if (!node) return;
-        state.selectedName = node.dataset.name;
-        renderMatrix();
-        renderInspector();
+        const picked = findClosest2DIndustry(e.clientX, e.clientY, 22) || (e.target.closest(".industry-node")?.dataset?.name || null);
+        if (picked) selectIndustryFromChart(picked);
       });
 
       svg.addEventListener("dblclick", e => {
@@ -4718,20 +4864,23 @@ Best,
         if (e.target.closest("#zoomHud")) return;
         if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        try { vp.setPointerCapture(e.pointerId); } catch {}
         inertia.vx = 0;
         inertia.vy = 0;
         lastMoveTs = performance.now();
 
         if (activePointers.size === 1) {
+          const downNode = e.target && e.target.closest ? e.target.closest(".industry-node") : null;
           panOrigin = {
             x: e.clientX,
             y: e.clientY,
             cam: { ...cam },
-            dragged: false
+            dragged: false,
+            captured: false,
+            downNodeName: downNode && downNode.dataset ? downNode.dataset.name : null
           };
           pinchOrigin = null;
         } else if (activePointers.size === 2) {
+          try { vp.setPointerCapture(e.pointerId); } catch {}
           const pts = Array.from(activePointers.values());
           const mx = (pts[0].x + pts[1].x) / 2;
           const my = (pts[0].y + pts[1].y) / 2;
@@ -4789,14 +4938,19 @@ Best,
           const dyPx = e.clientY - panOrigin.y;
           if (!panOrigin.dragged && Math.hypot(dxPx, dyPx) < 4) return;
 
+          if (!panOrigin.captured) {
+            panOrigin.captured = true;
+            try { vp.setPointerCapture(e.pointerId); } catch {}
+          }
           panOrigin.dragged = true;
           isInteracting = true;
           vp.classList.add("is-panning");
           suppressClickUntil = now + 220;
 
+          const ctm = svg.getScreenCTM ? svg.getScreenCTM() : null;
           const rect = svg.getBoundingClientRect();
-          const scaleRatioX = CHART_W / (rect.width || CHART_W);
-          const scaleRatioY = CHART_H / (rect.height || CHART_H);
+          const scaleRatioX = ctm && ctm.a ? (1 / ctm.a) : (CHART_W / (rect.width || CHART_W));
+          const scaleRatioY = ctm && ctm.d ? (1 / ctm.d) : (CHART_H / (rect.height || CHART_H));
           const span = 100 / panOrigin.cam.scale;
           const dxData = -((dxPx * scaleRatioX) / PW) * span;
           const dyData = ((dyPx * scaleRatioY) / PH) * span;
@@ -4819,18 +4973,26 @@ Best,
         }
       });
 
-      function endPointer(e) {
+      function endPointer(e, isCancel) {
         activePointers.delete(e.pointerId);
         if (activePointers.size === 1) {
           const rem = Array.from(activePointers.values())[0];
-          panOrigin = { x: rem.x, y: rem.y, cam: { ...cam }, dragged: true };
+          panOrigin = { x: rem.x, y: rem.y, cam: { ...cam }, dragged: true, captured: false, downNodeName: null };
           pinchOrigin = null;
         } else if (activePointers.size === 0) {
           const hadDrag = (panOrigin && panOrigin.dragged) || !!pinchOrigin;
+          const tapOrigin = panOrigin;
           isInteracting = false;
           vp.classList.remove("is-panning");
           panOrigin = null;
           pinchOrigin = null;
+          if (!isCancel && !hadDrag && tapOrigin) {
+            const picked = findClosest2DIndustry(e.clientX, e.clientY, 22) || tapOrigin.downNodeName;
+            if (picked) {
+              suppressClickUntil = performance.now() + 260;
+              selectIndustryFromChart(picked);
+            }
+          }
           if (hadDrag && (Math.abs(inertia.vx) > 0.25 || Math.abs(inertia.vy) > 0.25)) {
             startCameraLoop();
           } else {
@@ -4840,8 +5002,8 @@ Best,
         }
       }
 
-      vp.addEventListener("pointerup", endPointer);
-      vp.addEventListener("pointercancel", endPointer);
+      vp.addEventListener("pointerup", e => endPointer(e, false));
+      vp.addEventListener("pointercancel", e => endPointer(e, true));
 
       vp.addEventListener("wheel", e => {
         dismissChartHints();
@@ -4861,9 +5023,10 @@ Best,
           e.preventDefault();
           inertia.vx = 0;
           inertia.vy = 0;
+          const ctm = svg.getScreenCTM ? svg.getScreenCTM() : null;
           const rect = svg.getBoundingClientRect();
-          const scaleRatioX = CHART_W / (rect.width || CHART_W);
-          const scaleRatioY = CHART_H / (rect.height || CHART_H);
+          const scaleRatioX = ctm && ctm.a ? (1 / ctm.a) : (CHART_W / (rect.width || CHART_W));
+          const scaleRatioY = ctm && ctm.d ? (1 / ctm.d) : (CHART_H / (rect.height || CHART_H));
           const span = 100 / targetCam.scale;
           targetCam = clampCamera({
             cx: targetCam.cx + ((e.deltaX * scaleRatioX) / PW) * span,
@@ -5512,16 +5675,12 @@ Best,
         ptrs.delete(e.pointerId);
         if (ptrs.size === 0) {
           if (dragState && dragState.mode === "node" && !dragState.moved && dragState.node) {
-            state.selectedName = dragState.node.name;
-            renderMatrix();
-            renderInspector();
+            selectIndustryFromChart(dragState.node.name);
             focus3DNode(dragState.node.name);
           } else if (dragState && dragState.mode === "orbit" && !dragState.moved && performance.now() > suppress3dClickUntil) {
             const hit = hitTest3DNode(e.clientX, e.clientY);
             if (hit) {
-              state.selectedName = hit.name;
-              renderMatrix();
-              renderInspector();
+              selectIndustryFromChart(hit.name);
               focus3DNode(hit.name);
             }
           }
