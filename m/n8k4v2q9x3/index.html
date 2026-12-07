@@ -84,11 +84,11 @@
               Scope &amp; Niche Explorer · Blue-Collar → PE Roll-Ups
             </h1>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)]">
-              Directional @lukepierceops data · Internal planning only
+              Market Readiness × Budget Framework · Partner-Safe View
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            Shared partner workspace: 120-Industry Matrix × 2027 Top 13 × 2-Phase Roll-Up Strategy
+          <p id="headerMatrixSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Shared partner workspace: 140-Industry Matrix × 2027 Top 13 × 2-Phase Roll-Up Strategy
           </p>
         </div>
 
@@ -100,7 +100,7 @@
 
           <button id="badgeShortlist" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90">
             <span>Shortlist</span>
-            <span id="shortlistCount" class="px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums text-xs">4</span>
+            <span id="shortlistCount" class="px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums text-xs">5</span>
           </button>
 
           <button id="badgeReadiness" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90">
@@ -112,8 +112,8 @@
 
       <!-- Tab Strip -->
       <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pt-1 border-t border-[var(--card-border)]" aria-label="Explorer sections">
-        <button data-tab="matrix" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
-          1. 120-Industry Matrix
+        <button id="tabBtnMatrix" data-tab="matrix" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
+          1. 140-Industry Matrix
         </button>
         <button data-tab="reality" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
           2. Strategy, Alignment &amp; Capacity
@@ -127,14 +127,16 @@
       </nav>
     </header>
 
-    <!-- TAB 1: 120-INDUSTRY MATRIX -->
+    <!-- TAB 1: EXPANDED INDUSTRY MATRIX -->
     <section id="tab-matrix" class="tab-panel space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
         <!-- Lenses -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Lens:</span>
-          <button data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 120</button>
+          <button id="lensAllBtn" data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 140</button>
           <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE Bridge</button>
+          <button id="lensWasteBtn" data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste &amp; Environmental (6)</button>
+          <button id="lensAddedBtn" data-lens="added" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Added Research (20+)</button>
           <button data-lens="trades" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Trades Cohort</button>
           <button data-lens="top13" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">2027 Top 13</button>
           <button data-lens="wideopen" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Wide Open Only (5)</button>
@@ -154,7 +156,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <input id="matrixSearch" type="search" placeholder="Search 120 industries..." class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <input id="matrixSearch" type="search" placeholder="Search 140 industries..." class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
             <button id="toggleCatFilters" type="button" class="sm:hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium shrink-0">
               Filters
             </button>
@@ -179,15 +181,74 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-            <span id="chartMatchCount" class="font-mono tabular-nums">Showing 10 of 120 industries</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="chartMatchCount" class="font-mono tabular-nums">Showing 140 of 140 industries</span>
+              <span class="inline-flex items-center gap-2 text-[11px] opacity-85">
+                <span>● Baseline (120)</span>
+                <span>◆ Researched / Custom</span>
+                <span>◌ Shifted</span>
+              </span>
+            </div>
             <span>Click any dot to inspect · Pin shortlist candidates</span>
           </div>
           <div class="w-full overflow-x-auto">
-            <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto min-w-[560px] rounded-lg border border-[var(--card-border)] bg-[var(--background)]" role="img" aria-label="120 Industries Readiness vs Budget Matrix"></svg>
+            <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto min-w-[560px] rounded-lg border border-[var(--card-border)] bg-[var(--background)]" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
           </div>
-          <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex items-center justify-between">
+          <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
             <span>Hover or tap a dot to preview coordinates and quadrant.</span>
-            <span class="text-xs opacity-75">Source: @lukepierceops (2027 Guide)</span>
+            <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07)</span>
+          </div>
+
+          <!-- Living Chart Review Toolbar -->
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggleAddNicheBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium hover:opacity-90">
+                  + Add Niche
+                </button>
+                <button id="copyDiffBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:bg-[var(--secondary)]">
+                  Copy Review Diff
+                </button>
+                <button id="resetAllMovesBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  Reset All Moves (0)
+                </button>
+              </div>
+              <span id="livingChartStatus" class="text-xs text-[var(--success)] font-medium"></span>
+            </div>
+
+            <form id="addNicheForm" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Niche name</label>
+                <input id="newNicheName" type="text" placeholder="e.g., Commercial solar O&M" required class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Category</label>
+                <select id="newNicheCat" class="w-full px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  <option value="industrial">Industrial</option>
+                  <option value="home">Home services</option>
+                  <option value="prof">Professional &amp; finance</option>
+                  <option value="consumer">Consumer &amp; local</option>
+                  <option value="health">Health &amp; wellness</option>
+                  <option value="tech">Tech, media &amp; online</option>
+                  <option value="public">Public &amp; nonprofit</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Readiness (<span id="newNicheXVal" class="font-mono">55</span>)</label>
+                <input id="newNicheX" type="range" min="0" max="100" value="55" class="w-full accent-[var(--primary)]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Budget (<span id="newNicheYVal" class="font-mono">60</span>)</label>
+                <input id="newNicheY" type="range" min="0" max="100" value="60" class="w-full accent-[var(--primary)]" />
+              </div>
+              <div class="sm:col-span-9">
+                <input id="newNicheNote" type="text" placeholder="Optional review note (why added, warm intro path, target workflow)..." class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+              </div>
+              <div class="sm:col-span-3 flex items-center justify-end gap-1.5">
+                <button id="cancelAddNicheBtn" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">Cancel</button>
+                <button type="submit" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Save Niche</button>
+              </div>
+            </form>
           </div>
         </div>
 
@@ -389,7 +450,7 @@
             <p class="text-xs text-[var(--muted-foreground)]">Syncs with pins from Tab 1. Compare readiness, warm-intro fit, compliance friction, and 21-day deliverable.</p>
           </div>
           <button id="resetPinsBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium self-start">
-            Reset Default 4
+            Reset Default 5
           </button>
         </div>
 
@@ -695,6 +756,35 @@
       ["Salons & barbers", 24, 6, "consumer"]
     ];
 
+    // 20 Researched Additions (2026-12-07): 5 Waste subsectors + 11 PE roll-up commercial services + 4 Capital/Deal channels
+    const RESEARCHED_INDUSTRIES = [
+      // Waste & Environmental Services (5)
+      ["Waste hauling & roll-off dumpsters", 54, 57, "industrial"],
+      ["Septic & grease trap services", 53, 53, "home"],
+      ["C&D recycling & transfer stations", 36, 70, "industrial"],
+      ["Portable sanitation & site services", 47, 46, "industrial"],
+      ["Environmental remediation & hydro-vac", 44, 66, "industrial"],
+
+      // PE Roll-Up Blue-Collar & Commercial Services (11)
+      ["Fire protection & life safety", 61, 68, "industrial"],
+      ["Commercial roofing", 57, 65, "home"],
+      ["Commercial HVAC & mechanical", 59, 71, "industrial"],
+      ["Commercial plumbing & mechanical", 55, 64, "industrial"],
+      ["Elevator & escalator service", 46, 74, "industrial"],
+      ["Commercial fleet maintenance", 56, 59, "industrial"],
+      ["Auto collision & MSOs", 58, 55, "consumer"],
+      ["Specialty equipment rental", 54, 69, "industrial"],
+      ["Commercial landscaping & snow", 51, 54, "home"],
+      ["Commercial paving & asphalt", 41, 59, "industrial"],
+      ["Utility & telecom contractors", 39, 76, "industrial"],
+
+      // Capital / Deal-Channel Adjacencies (4)
+      ["Private credit funds", 74, 86, "prof"],
+      ["Family offices", 63, 81, "prof"],
+      ["M&A advisors & business brokers", 72, 57, "prof"],
+      ["Search funds & independent sponsors", 80, 54, "prof"]
+    ];
+
     const TOP13_META = {
       "Wholesale distribution": {
         rank: 1, bestFit: "$10M–$150M rev", buyer: "COO or owner (often 2nd gen)", yr1: "$99.5K",
@@ -827,31 +917,234 @@
         note: "Local security/alarm companies sit in Broke & behind with tight budgets and low AI readiness."
       },
       "Junk removal": {
-        verdict: "Waste / Hauling Adjacent",
+        verdict: "Waste Subsector · Ready-Axis Adjacent",
         tone: "warning",
-        note: "Sits on the Ready-but-broke axis right next to independent ~$3.5M waste-management and hauling operators. Strong Phase 1 test case when an owner gets inbound buyer interest and wants ops cleaned up."
+        note: "Covers residential/light commercial hauling, sitting below commercial waste subsectors. Now paired with 5 dedicated Waste & Environmental dots (Waste hauling & roll-off dumpsters, Septic & grease trap, C&D recycling/transfer stations, Portable sanitation, Hydro-vac). Strong Phase 1 fit only where $2k–$5k/mo admin pain is confirmed."
+      },
+      "Waste hauling & roll-off dumpsters": {
+        verdict: "Phase 1 Anchor · Pre-Exit Hauling Fit",
+        tone: "success",
+        note: "Phase 1 anchor: independent ~$3.5M pre-exit hauling/roll-off shops getting inbound PE buyer calls. Active roll-up platforms prize route density, clean container billing, weight/tipping-fee reconciliation, missed-pickup flags, and diligence-ready SOPs."
+      },
+      "Septic & grease trap services": {
+        verdict: "Phase 1–2 PE Roll-Up Darling",
+        tone: "success",
+        note: "7,000+ fragmented US shops actively consolidated by PE environmental platforms (typical 4x–6x tuck-ins). Mandated commercial pumping schedules + route logs make recurring inspection billing and manifest reconciliation clean 21-day pilots."
+      },
+      "C&D recycling & transfer stations": {
+        verdict: "Rich & Slow · Asset-Heavy Infrastructure",
+        tone: "warning",
+        note: "Strategic bottleneck waste assets capturing dual tipping fees and recycled commodity revenue. Bigger budgets than residential haulers, but slower industrial/regulatory close—save for post-proof Phase 2."
+      },
+      "Portable sanitation & site services": {
+        verdict: "Ready-Adjacent · Seasonal Tuck-In",
+        tone: "warning",
+        note: "Common add-on to roll-off and septic PE platforms. High asset-utilization & event/construction seasonality, though solo operators sit slightly below $5k/mo standalone budgets unless consolidated."
+      },
+      "Environmental remediation & hydro-vac": {
+        verdict: "Rich & Slow · Compliance & Field Reporting",
+        tone: "warning",
+        note: "Larger environmental contracts with heavy permitting, chain-of-custody, and hydro-vac field logs. Good Phase 2 margin expansion once an initial waste/industrial case study is live."
+      },
+      "Fire protection & life safety": {
+        verdict: "Top-Tier PE Roll-Up Vertical",
+        tone: "success",
+        note: "Arguably the highest-velocity commercial roll-up vertical. Legally mandated NFPA sprinkler/alarm inspections create sticky recurring demand—field deficiency notes → quote & compliance packet is a clean wedge."
+      },
+      "Commercial roofing": {
+        verdict: "High-Activity PE Commercial Trade",
+        tone: "success",
+        note: "Heavily rolled up across regional C&I platforms with larger ticket sizes and multi-building preventative maintenance contracts than residential roofing. Clean fit for inspection photo → scope/billing workflows."
+      },
+      "Commercial HVAC & mechanical": {
+        verdict: "Higher-Budget Upgrade on Residential HVAC",
+        tone: "success",
+        note: "Larger commercial service contracts and recurring PM agreements than resi HVAC, actively acquired by multi-trade PE platforms. Strong Stage 2 target after proving a resi/waste pilot."
+      },
+      "Commercial plumbing & mechanical": {
+        verdict: "Strong Commercial Trade Extension",
+        tone: "success",
+        note: "Essential non-discretionary commercial & institutional maintenance; less consumer price sensitivity than residential calls. Clean dispatch, parts-markup, and work-order billing pain."
+      },
+      "Elevator & escalator service": {
+        verdict: "High Margin · Sticky PE Contracts",
+        tone: "warning",
+        note: "Tightly licensed, contractual recurring maintenance rolled up to challenge legacy OEMs. Rich budgets and sticky ops, though specialized compliance & slower sales cycles place it in Rich & Slow."
+      },
+      "Commercial fleet maintenance": {
+        verdict: "Logistics-Adjacent B2B Roll-Up",
+        tone: "success",
+        note: "Recurring mobile & shop maintenance for delivery, utility, and waste fleets—direct overlap with industrial commercial borrower profiles. High ROI on work-order triage, parts chasing, and PM compliance."
+      },
+      "Auto collision & MSOs": {
+        verdict: "Multi-Shop PE Roll-Up (DRP Heavy)",
+        tone: "success",
+        note: "Classic regional MSO consolidation plus independent $3M–$5M collision/garage shops. Painful insurance DRP supplement documentation, parts status updates, and cycle-time tracking."
+      },
+      "Specialty equipment rental": {
+        verdict: "CapEx-Heavy Commercial Fleet Ops",
+        tone: "success",
+        note: "Power gen, trench safety, HVAC trailers, and site rentals tied to infrastructure & construction. Clear back-office automation wins in utilization tracking, damage billing, and contract renewals."
+      },
+      "Commercial landscaping & snow": {
+        verdict: "Recurring Contract Upgrade Over Resi Lawn",
+        tone: "success",
+        note: "Moves landscaping out of Broke & Behind via multi-site HOA/commercial contracts and PE roll-up platforms. Snow-event verification logs, crew dispatch, and seasonal contract renewals."
+      },
+      "Commercial paving & asphalt": {
+        verdict: "Rich & Slow · Lumpy CapEx Bids",
+        tone: "warning",
+        note: "Larger commercial/municipal projects with fragmented family ownership and PE interest, though seasonal estimating and field-heavy ops mean longer sales cycles."
+      },
+      "Utility & telecom contractors": {
+        verdict: "Rich & Slow · Long Infrastructure Cycles",
+        tone: "warning",
+        note: "Large fiber/grid infrastructure budgets rolled up by LMM sponsors, but slow bonding/compliance/municipal approval cycles rule it out for a 30-day Phase 1 pilot."
+      },
+      "Private credit funds": {
+        verdict: "Phase 2/3 Network Match · Document-Heavy Ops",
+        tone: "warning",
+        note: "Matches warm credit/banking adjacency. Rapid growth in direct lending & asset-backed deals creates severe PDF overload (capital calls, loan covenants, borrower financials), though institutional vendor diligence requires post-proof credibility."
+      },
+      "Family offices": {
+        verdict: "Phase 2/3 Warm Adjacent · High Intent / Fragmented",
+        tone: "warning",
+        note: "Industry studies show 65–80% view AI as strategic while back-office private-market reporting (K-1s, capital calls, SPV/trust tracking) remains highly manual. Win via direct trust/Charlotte intros after Phase 1 proof."
+      },
+      "M&A advisors & business brokers": {
+        verdict: "Channel Multiplier · Pre-Exit Shop Pipeline",
+        tone: "success",
+        note: "Direct gatekeepers to $1M–$10M founders preparing to sell to PE (the 'button up to sell for more' thesis). High readiness for CIM prep, financial-packet organization, and seller operational readiness."
+      },
+      "Search funds & independent sponsors": {
+        verdict: "Fastest PE-Adjacent Buyer",
+        tone: "success",
+        note: "Smaller, agile acquirers of single $2M–$10M service businesses without institutional PE bureaucracy. Strong post-close 100-day ops-modernization buyers once 1 blue-collar case study exists."
       },
       "Pharma": { verdict: "Hold (Enterprise/FDA)", tone: "error", note: "Highest budget edge, heavy regulatory & enterprise procurement gates." },
       "Hospital systems": { verdict: "Hold (HIPAA/Procurement)", tone: "error", note: "Slow close + HIPAA/BAA + multi-committee IT procurement." }
     };
 
-    const TRADES_COHORT = new Set(["HVAC", "Plumbers", "Roofers", "Water damage restoration", "Junk removal"]);
-    const PE_BRIDGE_SET = new Set(["Private equity", "HVAC", "Plumbers", "Roofers", "Water damage restoration", "Solar installers", "Pest control", "Garage door repair", "Junk removal", "Commercial cleaning"]);
+    const TRADES_COHORT = new Set([
+      "HVAC", "Plumbers", "Roofers", "Water damage restoration", "Junk removal",
+      "Waste hauling & roll-off dumpsters", "Septic & grease trap services",
+      "Fire protection & life safety", "Commercial roofing",
+      "Commercial HVAC & mechanical", "Commercial plumbing & mechanical",
+      "Commercial fleet maintenance", "Commercial landscaping & snow"
+    ]);
+    const WASTE_SET = new Set([
+      "Waste hauling & roll-off dumpsters", "Septic & grease trap services",
+      "C&D recycling & transfer stations", "Portable sanitation & site services",
+      "Environmental remediation & hydro-vac", "Junk removal"
+    ]);
+    const PE_BRIDGE_SET = new Set([
+      "Private equity", "Private credit funds", "Family offices",
+      "M&A advisors & business brokers", "Search funds & independent sponsors",
+      "Waste hauling & roll-off dumpsters", "Septic & grease trap services",
+      "C&D recycling & transfer stations", "Portable sanitation & site services",
+      "Environmental remediation & hydro-vac", "Junk removal",
+      "Fire protection & life safety", "Commercial roofing",
+      "Commercial HVAC & mechanical", "Commercial plumbing & mechanical",
+      "Commercial fleet maintenance", "Auto collision & MSOs",
+      "Specialty equipment rental", "Commercial landscaping & snow",
+      "HVAC", "Plumbers", "Roofers", "Water damage restoration",
+      "Solar installers", "Pest control", "Garage door repair", "Commercial cleaning"
+    ]);
     const WIDE_OPEN_SET = new Set(["Wholesale distribution", "Manufacturing", "Accounting firms", "Construction GCs", "IT / MSPs"]);
-    const FAST_PILOT_SET = new Set(["IT / MSPs", "HVAC", "Plumbers", "Roofers", "Water damage restoration", "Freight brokers", "Insurance agencies"]);
+    const FAST_PILOT_SET = new Set(["IT / MSPs", "HVAC", "Plumbers", "Roofers", "Water damage restoration", "Waste hauling & roll-off dumpsters", "Fire protection & life safety", "Freight brokers", "Insurance agencies"]);
     const TRAP_SET = new Set(["Banks", "Credit unions", "Insurance carriers", "Wealth management", "Private equity", "Pharma", "Hospital systems", "Government", "Security companies"]);
 
-    const INDUSTRIES = RAW_INDUSTRIES.map(([name, x, y, cat]) => {
-      const quad = (x >= 50 && y >= 50) ? "buying"
-                 : (x < 50 && y >= 50)  ? "rich"
-                 : (x >= 50 && y < 50)  ? "ready"
-                 : "broke";
-      const top13 = TOP13_META[name] || null;
-      const extra = EXTRA_NOTES[name] || null;
-      return { name, x, y, cat, quad, top13, extra };
-    });
+    const OVERRIDE_KEY = "millwhistle_partner_overrides_v1";
+    function loadOverrides() {
+      try {
+        const raw = localStorage.getItem(OVERRIDE_KEY);
+        if (!raw) return { moved: {}, custom: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          moved: parsed && typeof parsed.moved === "object" && parsed.moved ? parsed.moved : {},
+          custom: Array.isArray(parsed && parsed.custom) ? parsed.custom : []
+        };
+      } catch {
+        return { moved: {}, custom: [] };
+      }
+    }
+    function saveOverrides() {
+      try {
+        localStorage.setItem(OVERRIDE_KEY, JSON.stringify(overrides));
+      } catch {}
+    }
 
-    const DEFAULT_PINS = ["HVAC", "Private equity", "IT / MSPs", "Wholesale distribution"];
+    let overrides = loadOverrides();
+    let INDUSTRIES = [];
+
+    function calcQuad(x, y) {
+      return (x >= 50 && y >= 50) ? "buying"
+           : (x < 50 && y >= 50)  ? "rich"
+           : (x >= 50 && y < 50)  ? "ready"
+           : "broke";
+    }
+
+    function rebuildIndustries() {
+      const baseList = [
+        ...RAW_INDUSTRIES.map(([name, x, y, cat]) => ({ name, x, y, cat, source: "baseline" })),
+        ...RESEARCHED_INDUSTRIES.map(([name, x, y, cat]) => ({ name, x, y, cat, source: "researched" })),
+        ...overrides.custom.map(c => ({
+          name: c.name, x: +c.x, y: +c.y, cat: c.cat || "industrial",
+          source: "custom", customNote: c.note || "", addedAt: c.addedAt || ""
+        }))
+      ];
+      INDUSTRIES = baseList.map(item => {
+        const mv = overrides.moved[item.name];
+        const x = mv ? +mv.x : item.x;
+        const y = mv ? +mv.y : item.y;
+        const quad = calcQuad(x, y);
+        const top13 = TOP13_META[item.name] || null;
+        const extra = EXTRA_NOTES[item.name] || (item.source === "custom" ? {
+          verdict: "Custom Added Niche (Review Item)",
+          tone: "warning",
+          note: item.customNote || "Custom niche added during chart review."
+        } : null);
+        return {
+          name: item.name,
+          baseX: item.x,
+          baseY: item.y,
+          x,
+          y,
+          cat: item.cat,
+          source: item.source,
+          quad,
+          baseQuad: calcQuad(item.x, item.y),
+          top13,
+          extra,
+          reviewNote: mv && mv.note ? mv.note : (item.customNote || ""),
+          updatedAt: mv && mv.updatedAt ? mv.updatedAt : (item.addedAt || "")
+        };
+      });
+      syncDynamicCounts();
+    }
+
+    function syncDynamicCounts() {
+      const total = INDUSTRIES.length;
+      const addedCount = INDUSTRIES.filter(i => i.source === "researched" || i.source === "custom").length;
+      const wasteCount = INDUSTRIES.filter(i => WASTE_SET.has(i.name)).length;
+      const moveCount = Object.keys(overrides.moved).length + overrides.custom.length;
+      const allBtn = document.getElementById("lensAllBtn");
+      const wasteBtn = document.getElementById("lensWasteBtn");
+      const addedBtn = document.getElementById("lensAddedBtn");
+      const hdrSub = document.getElementById("headerMatrixSubtitle");
+      const tabBtn = document.getElementById("tabBtnMatrix");
+      const searchEl = document.getElementById("matrixSearch");
+      const resetAllBtn = document.getElementById("resetAllMovesBtn");
+      if (allBtn) allBtn.textContent = `All ${total}`;
+      if (wasteBtn) wasteBtn.textContent = `Waste & Environmental (${wasteCount})`;
+      if (addedBtn) addedBtn.textContent = `Added Research (${addedCount})`;
+      if (hdrSub) hdrSub.textContent = `Shared partner workspace: ${total}-Industry Matrix × 2027 Top 13 × 2-Phase Roll-Up Strategy`;
+      if (tabBtn) tabBtn.textContent = `1. ${total}-Industry Matrix`;
+      if (searchEl) searchEl.placeholder = `Search ${total} industries...`;
+      if (resetAllBtn) resetAllBtn.textContent = `Reset All Moves (${moveCount})`;
+    }
+
+    const DEFAULT_PINS = ["Waste hauling & roll-off dumpsters", "HVAC", "Fire protection & life safety", "Private equity", "IT / MSPs"];
     const GATES_DEF = [
       { id: "niche",    title: "1. Blue-collar → PE sequence locked",        detail: "Confirm Phase 1 (1–2 blue-collar shops first) before Phase 2 (PE roll-ups), and park hype/slow lanes.", state: "in_progress" },
       { id: "buyer",    title: "2. First owner + office admin call booked",  detail: "Confirm the Phase 1 waste/trades owner + office administrator for a 20-minute workflow walkthrough.", state: "in_progress" },
@@ -909,6 +1202,9 @@
       "Private equity", "Banks", "Insurance carriers", "Wealth management",
       "Wholesale distribution", "Manufacturing", "Accounting firms", "Construction GCs",
       "IT / MSPs", "SaaS companies", "HVAC", "Plumbers", "Roofers", "Water damage restoration",
+      "Waste hauling & roll-off dumpsters", "Septic & grease trap services",
+      "Fire protection & life safety", "Commercial roofing", "Family offices",
+      "Private credit funds", "Search funds & independent sponsors",
       "Freight brokers", "Insurance agencies", "Property management", "Staffing agencies",
       "Junk removal", "Security companies", "Government", "Hospital systems"
     ]);
@@ -919,6 +1215,8 @@
         if (state.cat !== "all" && ind.cat !== state.cat) return false;
         if (q && !ind.name.toLowerCase().includes(q)) return false;
         if (state.lens === "pebridge" && !PE_BRIDGE_SET.has(ind.name)) return false;
+        if (state.lens === "waste" && !WASTE_SET.has(ind.name)) return false;
+        if (state.lens === "added" && ind.source === "baseline") return false;
         if (state.lens === "trades" && !TRADES_COHORT.has(ind.name)) return false;
         if (state.lens === "top13" && !ind.top13) return false;
         if (state.lens === "wideopen" && !WIDE_OPEN_SET.has(ind.name)) return false;
@@ -944,7 +1242,7 @@
 
       const matches = getFilteredIndustries();
       const matchSet = new Set(matches.map(m => m.name));
-      document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of 120 industries`;
+      document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of ${INDUSTRIES.length} industries`;
 
       let html = "";
       const bnX = Math.max(pad.l, Math.min(W - pad.r, x50));
@@ -1019,6 +1317,15 @@
 
         const r = isSelected ? 7.5 : isPinned ? 6.5 : isMatch ? 5.2 : 3.5;
         const opacity = isMatch ? 1 : 0.16;
+        const isResearched = ind.source === "researched" || ind.source === "custom";
+        const isShifted = ind.x !== ind.baseX || ind.y !== ind.baseY;
+
+        if (isShifted && isMatch) {
+          const bx = sx(ind.baseX);
+          const by = sy(ind.baseY);
+          html += `<line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7" />`;
+          html += `<circle cx="${bx}" cy="${by}" r="3.5" fill="none" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7" />`;
+        }
 
         html += `<g class="industry-node cursor-pointer" data-name="${ind.name.replace(/"/g, "&quot;")}" opacity="${opacity}">`;
         if (isSelected) {
@@ -1029,7 +1336,12 @@
           html += `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="var(--foreground)" stroke-width="1.2" stroke-opacity="0.7" />`;
         }
 
-        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
+        if (isResearched) {
+          const d = r * 1.28;
+          html += `<polygon points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
+        } else {
+          html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
+        }
 
         const wantLabel = isMatch && (
           isSelected || isPinned || showAllLabels ||
@@ -1040,8 +1352,8 @@
           const rankPrefix = (ind.top13 && (state.lens === "top13" || state.lens === "wideopen" || isSelected || isPinned))
             ? `#${ind.top13.rank} ` : "";
           const labelTxt = `${rankPrefix}${ind.name}`;
-          const approxW = labelTxt.length * 6.5;
-          const anchorRight = cx > W - 150;
+          const approxW = labelTxt.length * 6.7;
+          const anchorRight = (cx + 12 + approxW) > (W - pad.r);
           const lx = anchorRight ? cx - 9 : cx + 9;
           const ly = cy + 4;
           const box = {
@@ -1133,12 +1445,13 @@
         </div>
 
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium" style="color:${quadBadgeColor}">
+          <span id="inspQuadBadge" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium" style="color:${quadBadgeColor}">
             ${quadLabel(ind.quad)}
           </span>
-          <span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono tabular-nums text-[var(--muted-foreground)]">
+          <span id="inspCoordBadge" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono tabular-nums text-[var(--muted-foreground)]">
             Readiness ${ind.x}/100 · Budget ${ind.y}/100
           </span>
+          ${ind.source !== "baseline" ? `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">${ind.source === "custom" ? "◆ Custom" : "◆ Researched Dec 7"}</span>` : ""}
           ${ind.top13 ? `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] font-medium">2027 Top 13 #${ind.top13.rank}</span>` : ""}
         </div>
       `;
@@ -1176,7 +1489,7 @@
         `;
       } else if (ind.extra) {
         const e = ind.extra;
-        const borderVar = e.tone === "error" ? "var(--error)" : "var(--warning)";
+        const borderVar = e.tone === "error" ? "var(--error)" : e.tone === "success" ? "var(--success)" : "var(--warning)";
         html += `
           <div class="p-3 rounded-lg border bg-[var(--background)] text-xs space-y-1.5" style="border-color:${borderVar}">
             <span class="font-semibold block" style="color:${borderVar}">${escapeHtml(e.verdict)}</span>
@@ -1208,6 +1521,43 @@
         `;
       }
 
+      const shiftedQuad = ind.quad !== ind.baseQuad;
+      const isMoved = ind.x !== ind.baseX || ind.y !== ind.baseY;
+      html += `
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Revisit &amp; Reposition</span>
+            <span id="revisitShiftBadge" class="text-[11px] font-mono ${isMoved ? "text-[var(--warning)]" : "text-[var(--muted-foreground)]"}">
+              ${shiftedQuad ? `${quadLabel(ind.baseQuad)} → ${quadLabel(ind.quad)}` : isMoved ? `Moved from (${ind.baseX}, ${ind.baseY})` : "Default coords"}
+            </span>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] mb-0.5">
+              <span>Readiness (X)</span>
+              <span id="revisitXVal" class="font-mono text-[var(--foreground)]">${ind.x}/100</span>
+            </div>
+            <input id="revisitXSlider" type="range" min="0" max="100" step="1" value="${ind.x}" class="w-full accent-[var(--primary)]" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] mb-0.5">
+              <span>Budget (Y)</span>
+              <span id="revisitYVal" class="font-mono text-[var(--foreground)]">${ind.y}/100</span>
+            </div>
+            <input id="revisitYSlider" type="range" min="0" max="100" step="1" value="${ind.y}" class="w-full accent-[var(--primary)]" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Review note</label>
+            <input id="revisitNoteInput" type="text" value="${escapeHtml(ind.reviewNote || "")}" placeholder="Why move or re-evaluate this vertical..." class="w-full px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button id="revisitResetBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[11px] text-[var(--foreground)] ${isMoved ? "" : "opacity-50"}" ${isMoved ? "" : "disabled"}>
+              Reset to default (${ind.baseX}, ${ind.baseY})
+            </button>
+            ${ind.source === "custom" ? `<button id="removeCustomBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--error)] text-[11px] text-[var(--error)]">Remove custom</button>` : ""}
+          </div>
+        </div>
+      `;
+
       panel.innerHTML = html;
       document.getElementById("pinToggleBtn").addEventListener("click", () => {
         if (state.pinned.includes(ind.name)) {
@@ -1219,6 +1569,86 @@
         renderMatrix();
         renderInspector();
       });
+
+      function applyMoveUpdate(newX, newY, noteVal) {
+        const curInd = INDUSTRIES.find(i => i.name === ind.name);
+        if (!curInd) return;
+        const cleanNote = noteVal !== undefined ? noteVal : (curInd.reviewNote || "");
+        const atDefault = newX === curInd.baseX && newY === curInd.baseY && !cleanNote;
+        if (atDefault) {
+          delete overrides.moved[curInd.name];
+        } else {
+          overrides.moved[curInd.name] = {
+            x: newX,
+            y: newY,
+            note: cleanNote,
+            updatedAt: new Date().toISOString().slice(0, 10)
+          };
+        }
+        saveOverrides();
+        rebuildIndustries();
+        const updated = INDUSTRIES.find(i => i.name === curInd.name);
+        if (!updated) return;
+
+        // Update inspector badges/readouts in-place so slider dragging never loses focus
+        const qBadge = document.getElementById("inspQuadBadge");
+        const cBadge = document.getElementById("inspCoordBadge");
+        const sBadge = document.getElementById("revisitShiftBadge");
+        const xVal = document.getElementById("revisitXVal");
+        const yVal = document.getElementById("revisitYVal");
+        const rstBtn = document.getElementById("revisitResetBtn");
+        if (qBadge) {
+          qBadge.textContent = quadLabel(updated.quad);
+          qBadge.style.color = updated.quad === "buying" ? "var(--success)"
+            : updated.quad === "rich" ? "var(--warning)"
+            : updated.quad === "ready" ? "var(--accent)" : "var(--error)";
+        }
+        if (cBadge) cBadge.textContent = `Readiness ${updated.x}/100 · Budget ${updated.y}/100`;
+        if (xVal) xVal.textContent = `${updated.x}/100`;
+        if (yVal) yVal.textContent = `${updated.y}/100`;
+        const movedNow = updated.x !== updated.baseX || updated.y !== updated.baseY;
+        const shiftedNow = updated.quad !== updated.baseQuad;
+        if (sBadge) {
+          sBadge.textContent = shiftedNow ? `${quadLabel(updated.baseQuad)} → ${quadLabel(updated.quad)}`
+            : movedNow ? `Moved from (${updated.baseX}, ${updated.baseY})` : "Default coords";
+          sBadge.className = `text-[11px] font-mono ${movedNow ? "text-[var(--warning)]" : "text-[var(--muted-foreground)]"}`;
+        }
+        if (rstBtn) {
+          rstBtn.disabled = !movedNow;
+          rstBtn.classList.toggle("opacity-50", !movedNow);
+        }
+        renderMatrix();
+      }
+
+      const xSlider = document.getElementById("revisitXSlider");
+      const ySlider = document.getElementById("revisitYSlider");
+      const noteInput = document.getElementById("revisitNoteInput");
+      const resetBtn = document.getElementById("revisitResetBtn");
+      const removeBtn = document.getElementById("removeCustomBtn");
+
+      xSlider.addEventListener("input", e => applyMoveUpdate(+e.target.value, +ySlider.value, noteInput.value));
+      ySlider.addEventListener("input", e => applyMoveUpdate(+xSlider.value, +e.target.value, noteInput.value));
+      noteInput.addEventListener("change", e => applyMoveUpdate(+xSlider.value, +ySlider.value, e.target.value.trim()));
+      resetBtn.addEventListener("click", () => {
+        delete overrides.moved[ind.name];
+        saveOverrides();
+        rebuildIndustries();
+        renderMatrix();
+        renderInspector();
+      });
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          overrides.custom = overrides.custom.filter(c => c.name !== ind.name);
+          delete overrides.moved[ind.name];
+          state.pinned = state.pinned.filter(n => n !== ind.name);
+          state.selectedName = "Private equity";
+          saveOverrides();
+          rebuildIndustries();
+          updateShortlistCount();
+          renderMatrix();
+          renderInspector();
+        });
+      }
     }
 
     function updateShortlistCount() {
@@ -1416,7 +1846,7 @@
     function renderShortlistTab() {
       const wrap = document.getElementById("shortlistTableWrap");
       if (state.pinned.length === 0) {
-        wrap.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-4">No industries pinned yet. Pin candidates in Tab 1 or click "Reset Default 4".</p>`;
+        wrap.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-4">No industries pinned yet. Pin candidates in Tab 1 or click "Reset Default 5".</p>`;
       } else {
         const rows = state.pinned.map(name => getShortlistMeta(name)).filter(Boolean);
         wrap.innerHTML = `
@@ -1688,6 +2118,95 @@
         }
       });
 
+      const newXInput = document.getElementById("newNicheX");
+      const newYInput = document.getElementById("newNicheY");
+      const addForm = document.getElementById("addNicheForm");
+      const livingStatus = document.getElementById("livingChartStatus");
+
+      newXInput.addEventListener("input", e => { document.getElementById("newNicheXVal").textContent = e.target.value; });
+      newYInput.addEventListener("input", e => { document.getElementById("newNicheYVal").textContent = e.target.value; });
+      document.getElementById("toggleAddNicheBtn").addEventListener("click", () => {
+        addForm.classList.toggle("hidden");
+      });
+      document.getElementById("cancelAddNicheBtn").addEventListener("click", () => {
+        addForm.classList.add("hidden");
+      });
+      addForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("newNicheName").value.trim();
+        if (!name) return;
+        if (INDUSTRIES.some(i => i.name.toLowerCase() === name.toLowerCase())) {
+          livingStatus.textContent = `"${name}" already exists on the chart.`;
+          return;
+        }
+        const cat = document.getElementById("newNicheCat").value;
+        const x = +newXInput.value;
+        const y = +newYInput.value;
+        const note = document.getElementById("newNicheNote").value.trim();
+        overrides.custom.push({
+          name, x, y, cat, note,
+          addedAt: new Date().toISOString().slice(0, 10)
+        });
+        saveOverrides();
+        rebuildIndustries();
+        state.selectedName = name;
+        addForm.reset();
+        newXInput.value = 55;
+        newYInput.value = 60;
+        document.getElementById("newNicheXVal").textContent = "55";
+        document.getElementById("newNicheYVal").textContent = "60";
+        addForm.classList.add("hidden");
+        livingStatus.textContent = `Added "${name}" (${quadLabel(calcQuad(x, y))}).`;
+        renderMatrix();
+        renderInspector();
+      });
+
+      document.getElementById("copyDiffBtn").addEventListener("click", async () => {
+        const today = new Date().toISOString().slice(0, 10);
+        const movedEntries = Object.entries(overrides.moved).map(([name, mv]) => {
+          const ind = INDUSTRIES.find(i => i.name === name);
+          return {
+            name,
+            from: ind ? { x: ind.baseX, y: ind.baseY, quad: quadLabel(ind.baseQuad) } : null,
+            to: { x: mv.x, y: mv.y, quad: quadLabel(calcQuad(mv.x, mv.y)) },
+            note: mv.note || "",
+            updatedAt: mv.updatedAt || today
+          };
+        });
+        const payload = {
+          reviewedAt: today,
+          totalIndustries: INDUSTRIES.length,
+          moved: movedEntries,
+          customAdded: overrides.custom
+        };
+        const text = JSON.stringify(payload, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {}
+        livingStatus.textContent = movedEntries.length || overrides.custom.length
+          ? `Copied ✓ (${movedEntries.length} moved, ${overrides.custom.length} added)`
+          : "Copied ✓ (no local moves yet)";
+      });
+
+      document.getElementById("resetAllMovesBtn").addEventListener("click", () => {
+        const count = Object.keys(overrides.moved).length + overrides.custom.length;
+        if (!count) {
+          livingStatus.textContent = "No moved or custom niches to reset.";
+          return;
+        }
+        if (!confirm(`Reset ${count} moved/custom niche change(s) back to defaults?`)) return;
+        overrides = { moved: {}, custom: [] };
+        saveOverrides();
+        rebuildIndustries();
+        if (!INDUSTRIES.some(i => i.name === state.selectedName)) {
+          state.selectedName = "Private equity";
+        }
+        renderMatrix();
+        renderInspector();
+        livingStatus.textContent = "Reset all moves to defaults.";
+      });
+
+      rebuildIndustries();
       updateShortlistCount();
       setTriageView("compare");
       renderGates();
