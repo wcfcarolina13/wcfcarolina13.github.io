@@ -149,6 +149,9 @@
         <button data-tab="telegram" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
           4. Shared Riff &amp; Alignment Summary
         </button>
+        <button data-tab="pitches" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
+          5. Cold Pitch Studio
+        </button>
       </nav>
     </header>
 
@@ -694,6 +697,119 @@
       </div>
     </section>
 
+    <!-- TAB 5: COLD PITCH STUDIO -->
+    <section id="tab-pitches" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-base font-semibold text-[var(--foreground)]">Cold Pitch Builder &amp; Industry Sifter</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Sift across all 140 market segments by likely pain points, clear benefits, and proof wedge, then compare Agentic defaults against your saved versions.
+            </p>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-[var(--foreground)]">Select market segment / industry:</span>
+              <span id="pitchFilterCount" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">1 / 140</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="pitchIndustrySearch" type="search" placeholder="Search 140 industries..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <button id="pitchPrevBtn" type="button" title="Previous industry" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">← Prev</button>
+              <button id="pitchNextBtn" type="button" title="Next industry" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">Next →</button>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-pitch-filter="all" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">All (140)</button>
+              <button type="button" data-pitch-filter="pinned" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">Pinned</button>
+              <button type="button" data-pitch-filter="curated" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">✦ Curated</button>
+              <button type="button" data-pitch-filter="pebridge" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">Blue-Collar → PE</button>
+              <button type="button" data-pitch-filter="waste" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">Waste (6)</button>
+              <button type="button" data-pitch-filter="saved" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">★ Saved</button>
+            </div>
+            <div id="pitchIndustryList" class="max-h-44 overflow-y-auto space-y-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1.5"></div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <span class="font-medium text-[var(--foreground)] block">Choose pitch channel &amp; format:</span>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input type="radio" name="pitchChannel" value="email" checked class="mt-0.5 accent-[var(--primary)]" />
+              <div>
+                <span class="font-semibold block text-[var(--foreground)]">1. Cold Email (Pain → Clear Benefit → Sample Test)</span>
+                <span class="text-[var(--muted-foreground)]">Subject + 4 concise sentences anchored on one concrete admin bottleneck and a free 5-sample proof check.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input type="radio" name="pitchChannel" value="dm" class="mt-0.5 accent-[var(--primary)]" />
+              <div>
+                <span class="font-semibold block text-[var(--foreground)]">2. Warm Intro / LinkedIn DM</span>
+                <span class="text-[var(--muted-foreground)]">3-line conversational opener for owner introductions, referrals, or LinkedIn DMs without any pitch deck.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input type="radio" name="pitchChannel" value="call" class="mt-0.5 accent-[var(--primary)]" />
+              <div>
+                <span class="font-semibold block text-[var(--foreground)]">3. 60-Second Call / Voice Opener</span>
+                <span class="text-[var(--muted-foreground)]">Spoken owner discovery hook with pain diagnostic question, benefit summary, and a 20-minute workflow check ask.</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="pitchIntelBox" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="pitchHeaderTitle" class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Cold Pitch Draft</h3>
+                <span id="pitchProvenanceBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--accent)]">✦ Agentic Default</span>
+              </div>
+              <p id="pitchHeaderSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Editable pitch workspace with immutable Agentic baseline &amp; saved custom versions.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="pitchResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90">
+                Reset to Agentic Default
+              </button>
+              <button id="pitchSaveToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] hover:opacity-90">
+                + Save Version
+              </button>
+              <button id="pitchCopyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">
+                Copy Pitch
+              </button>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="pitchVersionSelect" class="font-medium text-[var(--muted-foreground)] shrink-0">Version:</label>
+              <select id="pitchVersionSelect" class="flex-1 min-w-[200px] px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></select>
+              <span id="pitchSavedCountBadge" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">0 saved</span>
+              <button id="pitchUpdateSavedBtn" type="button" class="hidden px-2 py-1 rounded-md border border-[var(--accent)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)] hover:opacity-90">
+                Update Saved
+              </button>
+              <button id="pitchDeleteSavedBtn" type="button" class="hidden px-2 py-1 rounded-md border border-[var(--error)] bg-[var(--background)] text-[11px] font-medium text-[var(--error)] hover:opacity-90">
+                Delete
+              </button>
+            </div>
+            <form id="pitchSaveForm" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+              <input id="pitchVersionNameInput" type="text" placeholder="Version label (e.g., Pre-Exit Angle, Short Local Owner)..." class="flex-1 min-w-[180px] px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <button type="submit" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">Save Version</button>
+              <button id="pitchCancelSaveBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Cancel</button>
+            </form>
+          </div>
+
+          <textarea id="pitchTextarea" rows="15" class="w-full p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)] leading-relaxed focus:outline-none focus:border-[var(--primary)]"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span id="pitchSyncInfo">Ready</span>
+            <span id="pitchCopyStatus" class="font-medium text-[var(--success)]"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -1163,16 +1279,17 @@
     function loadOverrides() {
       try {
         const raw = localStorage.getItem(OVERRIDE_KEY);
-        if (!raw) return { moved: {}, custom: [], links: [], history: [] };
+        if (!raw) return { moved: {}, custom: [], links: [], history: [], pitches: {} };
         const parsed = JSON.parse(raw);
         return {
           moved: parsed && typeof parsed.moved === "object" && parsed.moved ? parsed.moved : {},
           custom: Array.isArray(parsed && parsed.custom) ? parsed.custom : [],
           links: Array.isArray(parsed && parsed.links) ? parsed.links : [],
-          history: Array.isArray(parsed && parsed.history) ? parsed.history.slice(-50) : []
+          history: Array.isArray(parsed && parsed.history) ? parsed.history.slice(-50) : [],
+          pitches: parsed && typeof parsed.pitches === "object" && parsed.pitches ? parsed.pitches : {}
         };
       } catch {
-        return { moved: {}, custom: [], links: [], history: [] };
+        return { moved: {}, custom: [], links: [], history: [], pitches: {} };
       }
     }
     function saveOverrides() {
@@ -1539,7 +1656,13 @@
       cashMonthly: 0,
       scopeType: "bounded",
       fulfilmentMode: "hybrid",
-      tgMode: "alignment"
+      tgMode: "alignment",
+      pitchIndustry: "Waste hauling & roll-off dumpsters",
+      pitchFilter: "all",
+      pitchSearch: "",
+      pitchChannel: "email",
+      pitchVersionId: "__agentic__",
+      pitchDirty: false
     };
 
     function switchTab(tabId) {
@@ -1561,6 +1684,7 @@
       }
       if (tabId === "shortlist") { renderShortlistTab(); renderFulfilment(); }
       if (tabId === "telegram") renderTelegramMessage();
+      if (tabId === "pitches") renderPitchStudio();
     }
 
     function switchChartView(view) {
@@ -2160,9 +2284,14 @@
             </div>
             <h2 class="text-lg font-semibold text-[var(--foreground)] mt-0.5">${escapeHtml(ind.name)}</h2>
           </div>
-          <button id="pinToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border shrink-0 ${isPinned ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]"}">
-            ${isPinned ? "Pinned ✓" : "+ Pin to Shortlist"}
-          </button>
+          <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+            <button id="openPitchFromInspectorBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]" title="Open Cold Pitch Studio for this industry">
+              Cold Pitch →
+            </button>
+            <button id="pinToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border shrink-0 ${isPinned ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]"}">
+              ${isPinned ? "Pinned ✓" : "+ Pin to Shortlist"}
+            </button>
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-1.5 text-xs">
@@ -2346,6 +2475,12 @@
       `;
 
       panel.innerHTML = html;
+      document.getElementById("openPitchFromInspectorBtn").addEventListener("click", () => {
+        state.pitchIndustry = ind.name;
+        state.pitchVersionId = "__agentic__";
+        state.pitchDirty = false;
+        switchTab("pitches");
+      });
       document.getElementById("pinToggleBtn").addEventListener("click", () => {
         if (state.pinned.includes(ind.name)) {
           state.pinned = state.pinned.filter(n => n !== ind.name);
@@ -2956,6 +3091,1203 @@
       document.getElementById("copyStatus").textContent = "";
     }
 
+    const AGENTIC_PITCH_LIBRARY = {
+      "Waste hauling & roll-off dumpsters": {
+        date: "2026-12-07",
+        buyer: "Owner-operator, Ops Manager, or Office Dispatcher ($2M–$15M hauling)",
+        pains: [
+          "Weight slips, landfill tipping receipts, and roll-off swap logs sit in email/texts and get re-keyed manually into QuickBooks or dispatch sheets.",
+          "Unbilled extra tonnage, detention time, and missed container swaps quietly leak margin every week.",
+          "Messy ticket trails slow down clean financials when a regional platform or buyer asks for margin by route."
+        ],
+        benefits: [
+          "Reads driver tickets & landfill receipts into one clean review queue before invoicing—keeping your dispatcher in final control.",
+          "Flags mismatched tonnages and overdue container swaps automatically before billing cycles close.",
+          "Gives buyers and accountants clean unit economics without changing your existing accounting software."
+        ],
+        proofWedge: "Send 5 anonymized weight slips & roll-off invoices—we'll send back a working matched billing sheet within 48 hours.",
+        email: `Subject: Quick check on weight slips & roll-off billing at [Company]
+
+Hi [First Name],
+
+Notice most independent roll-off haulers we talk to lose hours every week re-keying driver weight slips, tipping receipts, and extra-tonnage fees from photos/texts into billing.
+
+We build lightweight tools that sit on top of QuickBooks and your dispatch sheet—pulling those tickets into one clean check-off queue so your office coordinator approves invoices in minutes instead of hunting missing charges.
+
+No big software migration and your team stays in full control. Open to sending 5 redacted weight slips so we can show you a side-by-side sample back in 48 hours?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question: for roll-off swaps & landfill weight slips at [Company], is your office still matching paper tickets to invoices manually? We set up simple check-off tools on top of existing billing so extra tonnage doesn't slip through. Happy to run 5 sample tickets side by side at no cost if helpful.`,
+        call: `"Hey [First Name], quick question before I take any time — on your roll-off routes, how is your office handling landfill weight slips and swap updates before invoicing? Most ~$3M haulers tell us someone is stuck re-typing receipts out of email and texts every Friday, which makes extra tonnage easy to miss. We build small approval queues right over QuickBooks so your coordinator just clicks approve in a few minutes. Want to drop 5 redacted tickets over for a quick 48-hour sample test?"`
+      },
+      "Septic & grease trap services": {
+        date: "2026-12-07",
+        buyer: "Owner, Service Manager, or Compliance Admin",
+        pains: [
+          "Recurring pump-out intervals and municipal FOG/manifest filings live across calendars, clipboards, and messy spreadsheets.",
+          "Emergency backup calls pull crews off scheduled routes without fast re-routing or customer follow-up.",
+          "Missed recurring grease-trap renewals mean predictable route revenue walks away unnoticed."
+        ],
+        benefits: [
+          "Keeps recurring pump schedules, manifest logs, and city compliance packets organized in one daily queue.",
+          "Drafts automated renewal reminders and inspection summaries for commercial kitchen & HOA accounts.",
+          "Supports route coordinators with clean pre-filled job histories before trucks roll."
+        ],
+        proofWedge: "Share 5 redacted manifests or pump logs—we'll return an organized compliance + renewal queue in 48 hours.",
+        email: `Subject: Septic & grease trap manifest + renewal check
+
+Hi [First Name],
+
+Route-based septic and grease trap shops usually lose good recurring revenue not on trucks, but when pump-out renewals and municipal FOG manifests pile up across calendars and email.
+
+We build simple dispatch and compliance helpers that turn field pump notes into ready-to-send manifests and flag commercial accounts coming due—so your office team approves everything from one screen.
+
+If you send 5 redacted manifests or pump schedules, we'll turn around a live sample workflow in 48 hours so you can judge fit first. Open to a look?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question on [Company]'s commercial grease trap & septic routes: is tracking recurring pump dates and city FOG manifests still mostly manual in the office? Happy to mock up a quick clean queue from 5 sample manifests so your team can kick the tires first.`,
+        call: `"Hey [First Name], do you have 30 seconds? I work with route-based septic and grease trap operators. Usually their office hits a wall chasing municipal manifests and spotting which commercial kitchen pump-outs are overdue for renewal. We put a clean approval queue on top of their existing schedule so manifests go out faster and renewals don't slip. Open to testing 5 redacted job logs on a quick 20-minute walkthrough?"`
+      },
+      "C&D recycling & transfer stations": {
+        date: "2026-12-07",
+        buyer: "Facility General Manager, Scale-House Lead, or Ops Director",
+        pains: [
+          "Inbound scale-house tickets, contamination surcharges, and outgoing commodity invoices rarely reconcile without manual spreadsheet cleanup.",
+          "Contractors dispute mixed-load vs clean-load fees when photo evidence isn't tied cleanly to the ticket.",
+          "Monthly diversion & weight reporting takes days of spreadsheet massaging for major GCs."
+        ],
+        benefits: [
+          "Links inbound scale tickets, load photos, and contamination notes into one clear exception-review screen.",
+          "Produces clean monthly diversion certificates for GC accounts in minutes instead of manual assembly.",
+          "Tightens billing accuracy on overweight and contaminated loads before statements go out."
+        ],
+        proofWedge: "Test 5 anonymized scale tickets & load notes to see clean reconciliation and GC diversion output.",
+        email: `Subject: Scale-house tickets & contamination disputes at [Company]
+
+Hi [First Name],
+
+For C&D transfer stations, most billing friction happens when scale-house weight tickets, contaminated-load photos, and GC diversion reports live in separate folders.
+
+We build focused exception-review tools that match load photos and contamination notes directly to scale tickets and draft monthly GC diversion summaries automatically—while your scale lead keeps final sign-off.
+
+Worth testing 5 redacted scale tickets in a quick 48-hour demo to see if it saves your office team a few hours each week?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — saw [Company] handles C&D sorting/transfer. Curious how much manual time goes into matching scale tickets with load photos and putting together GC diversion reports? Happy to run 5 sample tickets through a clean workflow preview if useful.`,
+        call: `"Hey [First Name], quick question on your transfer station billing — how are scale tickets, contaminated-load photos, and GC diversion spreadsheets pulled together each month? Most facility managers tell us it's pure manual spreadsheet work on Friday afternoon. We set up a lightweight matcher your scale lead reviews in minutes. Can I show you a 5-ticket example on a brief call?"`
+      },
+      "Portable sanitation & site services": {
+        date: "2026-12-07",
+        buyer: "Owner, Route Manager, or Event/Construction Desk",
+        pains: [
+          "GC job sites finish or move dates without telling the office, leaving units unbilled or stranded off-route.",
+          "Weekly service proof logs and extra-clean requests get buried across driver texts.",
+          "Splitting single-event rentals vs multi-month construction billing creates constant invoice edits."
+        ],
+        benefits: [
+          "Turns driver drop/pickup confirmations and call-off notices into clean weekly billing queues.",
+          "Flags dormant site units and missed service stops before route revenue leaks.",
+          "Speeds up seasonal event & construction quoting with consistent unit/delivery pricing."
+        ],
+        proofWedge: "Send 5 redacted job-site rental logs and see a clean call-off + billing reconciliation sample.",
+        email: `Subject: Stranded units & job-site call-offs at [Company]
+
+Hi [First Name],
+
+On construction and event sanitation routes, money usually slips between when a contractor finishes a site and when your office catches the pickup & final billing cycle.
+
+We build lightweight route-to-billing queues that pull driver pickup photos, call-off texts, and rental start dates together for quick coordinator review—cutting down missed extensions and billing edits.
+
+Want to test 5 anonymized site orders with us this week and review the output together in 15 minutes?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question: when GCs move timelines on portable units at [Company], is tracking call-offs and extra service stops still mostly manual texts and spreadsheets? Happy to share a simple 5-order sample setup if helpful.`,
+        call: `"Hey [First Name], quick one for you — how does your dispatch team catch job-site call-offs and stranded units before billing closes each month? Operators tell us driver texts and contractor schedule changes get lost constantly. We build a clean daily check-off queue over your existing billing sheet. Open to seeing a 5-job sample?"`
+      },
+      "Environmental remediation & hydro-vac": {
+        date: "2026-12-07",
+        buyer: "Ops VP, Project Manager, or Compliance Director",
+        pains: [
+          "Crew daily field logs, disposal manifests, and change orders take days to turn into compliant client billing packets.",
+          "Missing chain-of-custody signatures or equipment hours stall $20k+ project invoices.",
+          "Estimators spend evenings assembling repetitive scope-of-work and safety packets for utilities and GCs."
+        ],
+        benefits: [
+          "Compiles daily field logs, equipment hours, and disposal manifests into audit-ready billing packets for PM sign-off.",
+          "Catches missing signatures or mismatched manifest numbers before packets hit the client.",
+          "Speeds up routine RFP & safety pre-qualification assembly using your verified past jobs."
+        ],
+        proofWedge: "Run 3 redacted field logs into one complete draft billing + manifest packet in 48 hours.",
+        email: `Subject: Field logs to compliant billing packets at [Company]
+
+Hi [First Name],
+
+In hydro-vac and remediation, crews finish the work fast—then projects sit waiting for field logs, equipment hours, and disposal manifests to get stitched into one clean invoice packet.
+
+We build internal billing-packet tools that flag missing chain-of-custody fields early and assemble the clean package for your PM to review and approve in minutes.
+
+Open to testing 3 redacted field tickets with us to see how clean the draft packet comes back?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question at [Company]: how long does it usually take to turn crew hydro-vac logs and disposal manifests into client-ready billing packets? We help remediation PMs automate the packet assembly while keeping full sign-off control.`,
+        call: `"Hey [First Name], quick check — on your hydro-vac and remediation jobs, is turning daily crew logs and disposal manifests into clean billing packets bottlenecking cash flow? Most PMs say chasing missing manifest details delays invoicing by days. We build an assembly queue your PM approves cleanly. Want to test 3 redacted logs?"`
+      },
+      "Fire protection & life safety": {
+        date: "2026-12-07",
+        buyer: "Owner, Service/Inspection Manager, or Ops Director",
+        pains: [
+          "Inspectors capture sprinkler/alarm deficiencies in the field, then deficiency repair quotes sit weeks before going to building owners.",
+          "Missed deficiency quotes mean high-margin pull-through repair revenue never gets captured.",
+          "Recurring annual/quarterly compliance deadlines across commercial properties require constant manual tracking."
+        ],
+        benefits: [
+          "Converts completed inspection deficiency notes directly into clean repair quote drafts for estimator review within 24 hours.",
+          "Tracks building inspection due dates and open deficiency approvals in one exception dashboard.",
+          "Helps capture predictable pull-through service margin buyers value without adding office overhead."
+        ],
+        proofWedge: "Drop 5 redacted inspection reports—we return ready-to-review deficiency repair quote drafts in 48 hours.",
+        email: `Subject: Deficiency reports → repair quotes at [Company]
+
+Hi [First Name],
+
+Most fire protection teams are great at getting annual inspections done—the leak happens right after, when field deficiency notes sit in PDFs for weeks before repair quotes ever reach the property manager.
+
+We build focused workflow tools that turn completed inspection notes into clean repair quote drafts for your estimator to approve and send the next day.
+
+If you send 5 redacted deficiency reports, we'll show you the quote drafts side by side within 48 hours—no commitment. Worth a quick look?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — curious how fast [Company] turns field sprinkler/alarm deficiency reports into repair quotes for building owners? We help life-safety shops cut that lag from weeks to next-day PM review. Happy to show a quick 5-report test.`,
+        call: `"Hey [First Name], quick question on your inspection division — once a tech finishes a sprinkler or alarm inspection with deficiencies, how many days does it usually take before the repair quote hits the property manager? Most shops tell us those notes sit waiting on office review and they lose repair pull-through. We build a next-day quote draft queue your estimator signs off on. Open to seeing 5 sample reports turned around?"`
+      },
+      "HVAC": {
+        date: "2026-12-07",
+        buyer: "Owner, General Manager, or Office Manager ($1.5M–$8M shop)",
+        pains: [
+          "Missed after-hours calls, slow estimate follow-up, and unbilled tech notes leave booked jobs on the table every week.",
+          "Office coordinators spend hours moving ServiceTitan/Housecall/spreadsheet notes into clean customer quotes and invoices.",
+          "Unconverted maintenance agreement renewals hurt recurring shoulder-season cash flow."
+        ],
+        benefits: [
+          "Follows up open replacement estimates and stalled maintenance renewals automatically for office approval.",
+          "Turns messy tech wrap-up notes into crisp customer summaries and clean invoice drafts.",
+          "Helps keep missed calls and inbound web leads booked quickly without replacing your front desk."
+        ],
+        proofWedge: "Run 10 redacted open quotes or tech wrap-up sheets through a live 48-hour follow-up & cleanup sample.",
+        email: `Subject: Unsold HVAC estimates & tech wrap-up notes at [Company]
+
+Hi [First Name],
+
+When HVAC dispatch gets busy, the easiest money left sitting isn't new ad spend—it's open replacement quotes from the last 30 days and tech wrap-up notes waiting to become clean invoices.
+
+We set up one simple workflow on top of your existing dispatch tool that drafts personalized quote follow-ups and cleans up tech notes for your office manager's quick approval.
+
+Want to test 10 redacted job notes or open quotes with us to see how clean the output looks in 48 hours?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question for [Company]: how are your techs' field notes turned into final invoices and how systematically are 7-to-30 day open replacement quotes followed up? Happy to run a free 10-job sample cleanup so you can see it on real numbers.`,
+        call: `"Hey [First Name], quick check — in most residential HVAC shops right now, open replacement quotes sit unfollowed and office managers spend Friday afternoon decoding tech job notes before billing. We put a tight approval queue over your dispatch system so follow-ups and invoices move in minutes. Open to a 20-minute look using 10 anonymized job notes?"`
+      },
+      "Commercial HVAC & mechanical": {
+        date: "2026-12-07",
+        buyer: "Service VP, Estimator, or Commercial Ops Director",
+        pains: [
+          "Multi-site PM checklists, chiller/RTU asset histories, and T&M service tickets stall between field technicians and facility portals.",
+          "Large mechanical bid specs and submittal packages consume senior estimators' nights and weekends.",
+          "Overtime and material markups on T&M tickets get disputed when notes lack clear scope backup."
+        ],
+        benefits: [
+          "Assembles clean T&M backup packets (hours, parts, tech notes) for service manager review before billing facility teams.",
+          "Drafts initial spec-compliance checklists on commercial bids to speed up senior estimator review.",
+          "Keeps commercial PM agreement deliverables documented cleanly across multi-building accounts."
+        ],
+        proofWedge: "Send 5 redacted T&M service tickets or 1 sample spec packet for a 48-hour workflow benchmark.",
+        email: `Subject: Commercial T&M ticket backup & bid prep at [Company]
+
+Hi [First Name],
+
+For commercial mechanical contractors, slow cash flow usually traces back to two places: T&M tickets waiting on scope backup for facility portals, and estimators buried in spec sheets.
+
+We build focused review workflows that turn tech field logs into clean T&M billing packets and first-pass bid checklists—so your service manager and estimators stay in control without manual re-typing.
+
+Open to testing 5 anonymized T&M tickets with us to see the output in 48 hours?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question on [Company]'s commercial service side: is turning tech RTU/chiller notes into facility-ready T&M billing packets taking up PM hours each week? Happy to share a quick 5-ticket sample workflow.`,
+        call: `"Hey [First Name], quick question on commercial service ops — how much time do your PMs lose assembling T&M hours, parts, and tech notes before commercial property portals accept the invoice? We help mechanical teams cut that back-and-forth cleanly with an approval queue. Want to test 5 redacted tickets?"`
+      },
+      "Plumbers": {
+        date: "2026-12-07",
+        buyer: "Owner or Office Coordinator ($1M–$6M shop)",
+        pains: [
+          "Quotes given on site for water heaters, repipes, or sewer work get forgotten when the truck moves to the next emergency call.",
+          "Phone leads after hours or during peak mornings bounce to competitors when no one calls back within 5 minutes.",
+          "Parts receipts and permit notes take extra office hours to reconcile per job."
+        ],
+        benefits: [
+          "Keeps every open big-ticket quote on a gentle human-approved follow-up cadence.",
+          "Captures inbound texts/missed calls with clean callback summaries ready for your dispatcher.",
+          "Cleans up daily job-costing receipts against work orders before bookkeeping closes."
+        ],
+        proofWedge: "Run 10 redacted job quotes/receipts and review a clean follow-up & job-costing draft back in 48 hours.",
+        email: `Subject: Open sewer/water-heater quotes & dispatch follow-up
+
+Hi [First Name],
+
+Most plumbing owners tell us the same thing: emergency calls get handled fast, while big-ticket quotes for repipes, sewer work, and water heaters quietly stall because nobody has time to follow up cleanly.
+
+We install one lightweight workflow on top of your existing dispatch setup—flagging stalled quotes, drafting polite owner-style check-ins, and keeping job receipts tidy for bookkeeper approval.
+
+Want us to run 10 anonymized open quotes as a free 48-hour sample first?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — curious at [Company]: once your plumbers give an estimate on a bigger repipe or sewer job, does someone systematically check back in, or do busy weeks bury half of them? Happy to mock up a clean follow-up & receipt queue on 10 sample jobs.`,
+        call: `"Hey [First Name], quick question — when your techs price a water heater or sewer line and the homeowner wants to sleep on it, who follows up cleanly three days later? Most plumbing offices are too slammed putting out dispatch fires. We build a simple check-off queue your coordinator approves each morning. Worth a 15-minute look?"`
+      },
+      "Commercial plumbing & mechanical": {
+        date: "2026-12-07",
+        buyer: "Operations Manager, Estimator, or Commercial Service Lead",
+        pains: [
+          "Backflow testing certificates, hydro-jetting schedules, and commercial tenant TI change orders slip between paper forms and billing.",
+          "Drawings/RFI tracking and material submittals pull senior project managers off active sites.",
+          "Multi-location restaurant/retail service portals demand tedious proof-of-service uploads."
+        ],
+        benefits: [
+          "Organizes backflow certs, compliance schedules, and tenant change-order backups in one office queue.",
+          "Prepares clean portal-ready invoice + photo packets for PM sign-off.",
+          "Flags upcoming annual commercial backflow/grease-line renewals proactively."
+        ],
+        proofWedge: "Send 5 redacted backflow/service work orders for a side-by-side compliance + portal packet demo.",
+        email: `Subject: Backflow compliance & commercial service portals
+
+Hi [First Name],
+
+Between city backflow certificates, commercial change orders, and tenant portal uploads, commercial plumbing offices spend way too much time moving the same job details three times.
+
+We build lightweight office workflows that assemble clean portal-ready job packets and track recurring backflow renewals—leaving final approval with your PMs.
+
+Open to seeing 5 redacted work orders formatted cleanly in 48 hours?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question on [Company]'s commercial service & backflow division: how manual are your tenant portal uploads and annual backflow compliance reminders right now? Happy to run a 5-ticket sample cleanup.`,
+        call: `"Hey [First Name], quick check — on your commercial plumbing accounts, how much office labor goes into city backflow paperwork and uploading photos into third-party tenant portals? We build a fast prep queue your office team reviews in minutes. Want to test 5 redacted tickets?"`
+      },
+      "Commercial roofing": {
+        date: "2026-12-07",
+        buyer: "Owner, Service Director, or Commercial Estimator",
+        pains: [
+          "Leak-service dispatches across warehouses/retail plazas involve scattered roof photos, moisture notes, and delayed repair proposals.",
+          "Multi-page warranty claims, roof maintenance plans, and insurance Xactimate/scope backups take days to assemble.",
+          "Property managers ask for standardized portfolio roof condition summaries across 10–50 buildings."
+        ],
+        benefits: [
+          "Turns technician roof photos + voice notes into crisp building-owner inspection reports & repair proposals for estimator review.",
+          "Standardizes preventative roof maintenance summaries across multi-building commercial accounts.",
+          "Speeds up leak-call triage and warranty claim documentation without changing field apps."
+        ],
+        proofWedge: "Drop 3 redacted leak-inspection photo folders—get back formatted property-manager repair reports in 48 hours.",
+        email: `Subject: Roof inspection photos → owner proposals at [Company]
+
+Hi [First Name],
+
+Commercial roofing service teams lose hours turning roof-walk photos and tech leak notes into clean proposals property managers actually approve quickly.
+
+We build simple prep workflows that organize field photos and scope notes into branded inspection reports + repair estimates for your estimator to review and price in minutes.
+
+Want to test 3 anonymized leak inspections with us this week and see how clean the draft proposal comes back?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question at [Company]: how long does it usually take to turn a service tech's commercial roof photos & leak notes into a clean proposal for the property manager? Happy to format 3 sample inspections free so your estimator can judge.`,
+        call: `"Hey [First Name], quick one — on your commercial roof leak and PM inspections, how is your team turning field photos and roof notes into polished proposals for building owners? Most commercial estimators tell us formatting reports eats half their afternoon. We automate the report draft so your estimator just reviews numbers. Open to a 3-inspection test?"`
+      },
+      "Roofers": {
+        date: "2026-12-07",
+        buyer: "Owner, Sales Manager, or Production Coordinator",
+        pains: [
+          "Insurance supplements, adjuster follow-ups, and production material-order checks stall jobs and tie up cash.",
+          "Storm/retail leads go cold in CRM pipelines when reps chase new roofs instead of older estimates.",
+          "Missing permit docs or shingle-color confirmations create costly crew delays on install morning."
+        ],
+        benefits: [
+          "Assembles supplement photo/line-item comparison checklists cleanly for your supplementer's review.",
+          "Follows up stale retail estimates and tracks adjuster check-ins automatically.",
+          "Runs pre-build checklist verification (permits, material order, homeowner access) 48 hours before crew arrival."
+        ],
+        proofWedge: "Test 5 redacted scope/supplement files or stale quotes for a 48-hour side-by-side workflow sample.",
+        email: `Subject: Supplement checklists & stalled estimates at [Company]
+
+Hi [First Name],
+
+Roofing owners usually don't have a lead problem—they lose margin and cash speed waiting on adjuster supplement packages, pre-build checks, and open estimates that never get touched twice.
+
+We build focused ops workflows on top of your CRM that flag stalled deals and compile clean supplement & pre-install checklists for your production team to approve.
+
+Open to sending 5 redacted job scopes for a free 48-hour workflow demo?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — curious how [Company] keeps production pre-build checks and supplement follow-ups from bottlenecking cash flow during busy weeks? Happy to run 5 sample scopes through a clean review workflow first.`,
+        call: `"Hey [First Name], quick question — between adjuster supplements, pre-install material checks, and stale estimates, where is office admin stalling installs most at [Company] right now? We set up tight check-off queues on top of existing roofing CRMs. Want to see a 5-job sample?"`
+      },
+      "Water damage restoration": {
+        date: "2026-12-07",
+        buyer: "Owner, Mitigation Manager, or Reconstruction PM",
+        pains: [
+          "Daily moisture readings, drying logs, and room photos from field crews take too long to reconcile into carrier-compliant packets.",
+          "Delayed documentation holds up insurance carrier approvals and slows DSO.",
+          "Handing a job cleanly from emergency dry-out mitigation to rebuild estimation often drops scope details."
+        ],
+        benefits: [
+          "Audits daily drying logs, psychrometric readings, and photo sets for missing compliance items before carrier submission.",
+          "Prepares structured mitigation-to-rebuild handoff summaries for project managers.",
+          "Helps keep adjuster communication logged and invoices cleaner on the first pass."
+        ],
+        proofWedge: "Run 3 redacted mitigation job logs to verify compliance completeness & clean PM handoff.",
+        email: `Subject: Mitigation drying logs & carrier packet delays at [Company]
+
+Hi [First Name],
+
+In water mitigation, the dry-out happens fast—the bottleneck is usually scrubbing daily moisture logs, photos, and tech notes so carriers pay on the first pass without kickbacks.
+
+We build internal QA queues that scan drying files for missing logs or mismatched room photos and organize clean packets for your mitigation manager's final sign-off.
+
+Want to test 3 anonymized job files with us in a quick 48-hour check?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question for [Company]: how much PM time goes into auditing daily drying logs and photo documentation before submitting mitigation packets to carriers? Happy to run a free 3-file QA test.`,
+        call: `"Hey [First Name], quick check — before your mitigation files hit the adjuster, how much time is spent catching missing moisture readings or room photos so the claim doesn't bounce back? We build a fast pre-submit QA check for your manager. Open to testing 3 redacted files?"`
+      },
+      "Commercial fleet maintenance": {
+        date: "2026-12-07",
+        buyer: "Shop Owner, Fleet Service Manager, or Ops VP",
+        pains: [
+          "Work orders, DOT inspection defects, and parts-chasing notes pile up across mechanics' tickets and customer fleet managers.",
+          "Chasing approval on mid-repair estimates leaves bays tied up with waiting trucks.",
+          "PM (preventive maintenance) schedules across waste, delivery, and utility customer fleets rely on manual reminders."
+        ],
+        benefits: [
+          "Turns tech inspection notes & DOT findings into fast, itemized fleet-manager approval summaries to free bays quicker.",
+          "Tracks recurring PM mileage/hour intervals cleanly across multi-vehicle commercial contracts.",
+          "Reconciles parts vendor slips directly against open shop work orders."
+        ],
+        proofWedge: "Test 5 redacted DOT/repair work orders to see faster customer estimate summaries & parts matching.",
+        email: `Subject: Bay hold-ups & fleet repair approvals at [Company]
+
+Hi [First Name],
+
+In commercial fleet shops, empty bays rarely hurt margin—trucks sitting on lifts waiting for parts matching, DOT defect write-ups, and fleet-manager approvals do.
+
+We build lightweight shop workflows that turn tech inspection notes into clean fleet-ready estimate summaries and track PM intervals across your recurring accounts—keeping your service writer in charge.
+
+Open to testing 5 anonymized work orders cleanly in 48 hours?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question for [Company]: how much shop-writer time goes into turning mechanic DOT/PM notes into clean approval packets for commercial fleet managers? Happy to show a quick 5-ticket sample.`,
+        call: `"Hey [First Name], quick check on your shop floor — when a commercial truck sits in the bay waiting on estimate approval or parts reconciliation, how is your service writer assembling those notes for the fleet manager? We help fleet shops speed up approvals and PM scheduling cleanly. Want to test 5 sample tickets?"`
+      },
+      "Auto collision & MSOs": {
+        date: "2026-12-07",
+        buyer: "MSO Owner, Regional Director, or Shop Estimator",
+        pains: [
+          "Supplement delays with insurance adjusters, missing teardown photos, and unreturned parts credits bloat cycle times across locations.",
+          "Estimators spend more hours typing status updates and supplement notes than writing accurate initial sheets.",
+          "Owner/MSO leadership lacks a unified morning view of bottlenecked ROs across multiple bays."
+        ],
+        benefits: [
+          "Cross-checks teardown notes & photos against estimate lines to flag missing supplement backup early.",
+          "Drafts clean customer + insurer cycle-time updates for estimator sign-off.",
+          "Surfaces stalled ROs across rooftops in one clean morning review list."
+        ],
+        proofWedge: "Run 5 redacted supplement files through an automated completeness check in 48 hours.",
+        email: `Subject: Collision supplement lags & cycle-time stalls
+
+Hi [First Name],
+
+Across multi-shop collision groups, cycle time usually stalls for one simple reason: teardown photos, parts updates, and supplement notes take too long to package for insurer review.
+
+We build pre-submission supplement checks and clean RO status roll-ups that sit alongside your shop management system—helping estimators clear bottlenecks faster without adding headcount.
+
+Want to test 5 redacted RO supplement folders with us this week?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — curious how [Company] spots stalled ROs and incomplete insurer supplement packets across bays before cycle times slip? Happy to run a free 5-RO completeness check.`,
+        call: `"Hey [First Name], quick one for your estimators — how are you catching missing teardown photos or incomplete supplement backup before files sit on an adjuster's desk for four days? We build a fast pre-submit checker right over existing shop workflows. Open to a 5-RO sample test?"`
+      },
+      "Private equity": {
+        date: "2026-12-07",
+        buyer: "Operating Partner, Portfolio Ops VP, or Deal Associate",
+        pains: [
+          "Newly acquired lower-middle-market add-ons (HVAC, waste, fleet, life safety) run on messy spreadsheets and inconsistent quoting/billing.",
+          "Monthly board/KPI reporting across 5–40 portfolio companies relies on manual Excel cleanup every close.",
+          "Enterprise AI vendors pitch bloated 9-month rollouts that portco operators refuse to use."
+        ],
+        benefits: [
+          "Deploys focused 21-day single-workflow wins inside portcos—cleaning up ticketing, quoting, or back-office close first.",
+          "Standardizes messy add-on CSVs and QuickBooks exports into consistent operating KPI roll-ups.",
+          "Builds verifiable margin expansion & clean data hygiene across roll-up acquisitions."
+        ],
+        proofWedge: "Pick 1 messy portco workflow (weight slips, T&M packets, or KPI roll-up)—ship a 5-file sample benchmark in 48 hours.",
+        email: `Subject: 21-day practical workflows for [Firm]'s service roll-ups
+
+Hi [First Name],
+
+Most trades and route-service add-ons look great in the deal model until you inherit the post-close back office—dispatch notes in texts, unbilled tickets, and manual Friday spreadsheet closes.
+
+Instead of six-figure software overhauls operators resist, we deploy bounded 21-day workflow wins (ticket-to-invoice matching, quote follow-up, standardized portco KPI cleanup) proven first at the shop level.
+
+Worth a 15-minute conversation on one portco workflow worth piloting on a fast prove-it-first test?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick note regarding [Firm]'s industrial/trades portfolio: we focus on narrow, 21-day back-office fixes (ticket reconciliation, deficiency-to-quote speed, portco KPI cleanup) built specifically for $2M–$20M add-ons. Happy to share how we structure low-friction prove-it pilots.`,
+        call: `"Hey [First Name], thanks for taking a minute — with [Firm]'s trades or route-service platforms, where are newly acquired add-ons still burning hours on manual ticketing, billing cleanup, or monthly KPI roll-ups? Instead of heavy platform re-writes, we ship one 21-day workflow fix at a time. Open to a quick look at a 1-workflow scope?"`
+      },
+      "Search funds & independent sponsors": {
+        date: "2026-12-07",
+        buyer: "Search Fund Principal / Independent Sponsor / New CEO",
+        pains: [
+          "Day-1 post-close reality hits fast: seller carried pricing, scheduling, and billing shortcuts in their head.",
+          "First-time operators need immediate margin & cash-collection discipline without breaking loyal office teams.",
+          "Limited internal tech budget means long enterprise implementations are non-starters."
+        ],
+        benefits: [
+          "Documents and automates repetitive office handoffs (quotes, work-order billing, AR follow-up) cleanly in Weeks 1–4.",
+          "Preserves the seller's existing accounting/field tools while stripping manual copy-paste work.",
+          "Delivers fast, measurable Day-100 operating wins buyers & lenders notice."
+        ],
+        proofWedge: "Bring 1 bottlenecked Day-100 office workflow—we scope a fixed 21-day pilot with clear human sign-off.",
+        email: `Subject: Day-100 office ops cleanup for newly acquired trades
+
+Hi [First Name],
+
+When you close on a $2M–$10M service business, the first 100 days usually reveal that clean billing, quoting, and AR follow-up lived in one key person's inbox.
+
+We partner with searchers and independent sponsors on focused 21-day builds—putting clean approval queues over QuickBooks and existing field tools without disrupting the crew.
+
+If you have one post-close workflow bottleneck on deck this quarter, open to a quick 20-minute scoping check?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — congrats on the search/portfolio focus. We help newly acquired $2M–$10M service businesses automate Day-100 back-office friction (ticket-to-invoice matching, stale quotes, weekly KPI prep) in 21-day fixed scopes without new ERP headaches. Happy to trade notes anytime.`,
+        call: `"Hey [First Name], quick question on your post-close playbook — once you step into a service company, what's the first manual office bottleneck you usually want off the spreadsheet (quoting, ticket reconciliation, or weekly cash tracking)? We ship fixed 21-day helpers that keep the existing office team in control. Worth comparing notes?"`
+      },
+      "M&A advisors & business brokers": {
+        date: "2026-12-07",
+        buyer: "Managing Partner / Senior Business Broker (Lower Middle Market)",
+        pains: [
+          "Promising blue-collar sellers ($2M–$10M trades/waste/fleet) get valuation haircuts because books, WIP logs, and customer metrics are disorganized.",
+          "Compiling CIMs, add-back schedules, and buyer Q&A data rooms takes weeks of manual doc chasing.",
+          "Deals stall in diligence when buyers wait days for route/margin breakdowns."
+        ],
+        benefits: [
+          "Helps pre-market sellers clean up ticket-to-invoice trails and route economics 60–90 days before listing.",
+          "Structures seller tax returns, QuickBooks dumps, and contract schedules into clean buyer-ready packets.",
+          "Gives your brokerage a practical pre-exit readiness partner so deals close cleaner and faster."
+        ],
+        proofWedge: "Run 1 anonymized seller trial-balance + work-order export to see clean buyer-ready KPI packaging.",
+        email: `Subject: Pre-exit op cleanup for $2M–$10M trades sellers
+
+Hi [First Name],
+
+You probably see great $2M–$10M trades and waste owners walk in with real cash flow—then take valuation friction because job logs, margin-by-route, and contract renewals live across paper and messy spreadsheets.
+
+We help sellers clean up those exact billing and operational trails before going to market (plus speed up data-room doc prep for advisors), without ripping out QuickBooks.
+
+Worth a brief 15-minute intro to see if we could be a helpful pre-exit resource for one upcoming seller?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick note: we help pre-exit $2M–$10M trades & waste operators clean up messy ticket-to-invoice data rooms and recurring KPI reporting so buyers trust the numbers faster. Happy to connect as a lightweight pre-exit resource for your sellers.`,
+        call: `"Hey [First Name], quick check — how often do strong $2M to $10M blue-collar sellers come to you with solid cash flow, but messy route/billing records slow down buyer diligence? We help owners tighten those operating trails and doc prep cleanly before listing. Open to a brief 15-minute intro?"`
+      },
+      "Family offices": {
+        date: "2026-12-07",
+        buyer: "Direct Investment Principal / Family Office COO",
+        pains: [
+          "Direct operating holdings (industrial, logistics, services) submit inconsistent financials and siloed ops reports.",
+          "Lean central teams (2–6 people) lack internal bandwidth to audit operating software across holdings.",
+          "Deal memos and co-invest decks stack up across disparate PDFs without fast side-by-side comparison."
+        ],
+        benefits: [
+          "Provides quiet, boutique workflow automation across direct operating businesses without public-agency bloat.",
+          "Standardizes portfolio operating metrics and deal-memo extraction into clean weekly briefs.",
+          "Keeps sensitive financial & operational records strictly private with zero shared training exposure."
+        ],
+        proofWedge: "Scoped 1-workflow confidential pilot on either holding-company reporting or direct opco back-office cleanup.",
+        email: `Subject: Quiet operating-company workflows for direct holdings
+
+Hi [First Name],
+
+Direct-investing family offices rarely need massive tech transformations—just clean, confidential execution on direct holdings where spreadsheets and disconnected billing hold back operating visibility.
+
+We run a small boutique practice that installs focused internal workflows (invoice reconciliation, standardized monthly opco KPIs, private doc assembly) strictly scoped to 21 days with full human oversight.
+
+Open to an exploratory 15-minute conversation if any operating holding is due for quiet back-office cleanup?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — we work quietly with operators and direct-investment teams on practical 21-day back-office workflows (opco reporting standardization, ticket/AR matching, confidential doc cleanup). Happy to share a brief scope overview if useful for any operating holding.`,
+        call: `"Hey [First Name], quick question — across your direct operating companies, is monthly KPI consolidation or back-office ticketing inside one of the older industrial holdings still mostly manual? We build discreet, fixed-scope 21-day workflows. Open to a brief conversation?"`
+      },
+      "Private credit funds": {
+        date: "2026-12-07",
+        buyer: "Director of Portfolio Monitoring / Credit Partner / COO",
+        pains: [
+          "Borrowers send monthly borrowing-base certificates, AR agings, and compliance packages in wildly different PDFs and spreadsheets.",
+          "Analysts burn days re-keying covenant checks and flagging late/incomplete borrower reporting.",
+          "Field audits and industrial borrower watchlists lack quick automated variance flags."
+        ],
+        benefits: [
+          "Extracts borrower financials, AR agings, and covenant ratios into clean analyst exception-review tables.",
+          "Flags late submissions, missing schedules, and margin variance early for credit committee review.",
+          "Works strictly inside private, audit-logged environments built for sensitive borrower records."
+        ],
+        proofWedge: "Test 3 anonymized borrower reporting packages into a structured covenant & exception summary.",
+        email: `Subject: Borrower reporting & covenant packet cleanup at [Firm]
+
+Hi [First Name],
+
+On private credit monitoring desks, analysts still spend an unreasonable chunk of close week copying borrowing-base tables and financial schedules out of inconsistent borrower PDFs.
+
+We build private exception-review pipelines that standardize borrower AR agings and covenant packets for analyst sign-off—shrinking manual copy-paste while keeping credit control tight.
+
+Open to testing 3 redacted borrower packets cleanly in a 48-hour benchmark?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question on [Firm]'s portfolio monitoring side: how manual is extracting monthly borrower AR agings & covenant schedules from PDF reporting packages? Happy to show a private 3-packet benchmark workflow.`,
+        call: `"Hey [First Name], quick check — during monthly close, how many analyst hours go into re-keying inconsistent borrower PDFs and Excel schedules into your covenant tracking sheet? We build private extraction & exception queues your analysts approve cleanly. Open to a brief look?"`
+      },
+      "IT / MSPs": {
+        date: "2026-12-07",
+        buyer: "MSP Owner, Service Delivery Manager, or vCIO",
+        pains: [
+          "L1/L2 ticket triage, vendor license reconciliation (M365/SaaS seats vs ConnectWise/Autotask billing), and QBR prep leak margin monthly.",
+          "Techs skip billing descriptions cleanly on ad-hoc client requests, causing write-offs at invoice run.",
+          "Onboarding new SMB clients requires repetitive checklist coordination across tools."
+        ],
+        benefits: [
+          "Audits seat counts and recurring SaaS licenses against PSA billing lines before monthly invoices send.",
+          "Drafts clean ticket summaries & client-facing QBR health digests from existing PSA logs.",
+          "Speeds up ticket routing and warranty/renewal tracking cleanly."
+        ],
+        proofWedge: "Audit 1 anonymized PSA-vs-vendor license export or 20 closed tickets in 48 hours.",
+        email: `Subject: Unbilled SaaS seats & PSA ticket cleanup at [Company]
+
+Hi [First Name],
+
+Even sharp MSPs routinely leak margin in two quiet spots: vendor license counts drifting out of sync with PSA client billing, and engineers spending Friday fixing vague ticket notes before invoicing.
+
+We build tight internal helpers over ConnectWise/Autotask/Halo that flag license billing mismatches before invoices run and turn raw ticket notes into client-ready billing & QBR summaries.
+
+Open to running a quick 48-hour mismatch test on one anonymized license export?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — curious how [Company] catches M365/vendor seat drift against monthly PSA billing and cuts time spent scrubbing tech notes for QBRs? Happy to run a quick anonymized mismatch test.`,
+        call: `"Hey [First Name], quick one for your service desk — how are you reconciling vendor seat counts against monthly PSA invoices right now, or do mismatches only show up months later? We build fast pre-billing reconciliation checks and ticket-summary helpers. Want to test 1 anonymized export?"`
+      },
+      "Wholesale distribution": {
+        date: "2026-12-07",
+        buyer: "VP Ops, Inside Sales Lead, or Distribution Owner",
+        pains: [
+          "Customer POs arrive as messy PDFs, emails, and faxed spreadsheets that CSRs manually re-type into the ERP.",
+          "Slow RFQ turnaround on custom part lists sends urgent contractors to faster-quoting competitors.",
+          "Reconciling vendor price changes, freight surcharges, and backorder updates burns inside sales hours."
+        ],
+        benefits: [
+          "Reads incoming PDF/email POs and RFQ line items into clean SKU-matched ERP draft orders for CSR sign-off.",
+          "Turns vendor price-sheet updates into structured margin alerts before quotes go out below target.",
+          "Speeds up quote turnaround cleanly without replacing your existing ERP or CSR team."
+        ],
+        proofWedge: "Send 5 anonymized customer PDF POs or RFQs—get back clean SKU-matched draft tables in 48 hours.",
+        email: `Subject: PDF POs & RFQ re-entry at [Company]
+
+Hi [First Name],
+
+In wholesale distribution, inside sales reps spend half their day re-keying emailed contractor PDFs and spreadsheets into ERP order lines—slowing quote turnaround on urgent jobs.
+
+We build lightweight intake queues that extract incoming PDF POs and RFQs, match part numbers cleanly against your catalog, and tee up the order for fast CSR one-click approval.
+
+Open to sending 5 redacted PDF POs/RFQs for a live 48-hour accuracy test?
+
+Best,
+[Your Name]`,
+        dm: `Hi [First Name] — quick question at [Company]: how much CSR time is currently eaten up manually keying contractor PDF orders and multi-line RFQs into your ERP? Happy to run 5 sample PDFs cleanly in 48 hours so you can inspect accuracy.`,
+        call: `"Hey [First Name], quick question for your inside sales desk — when contractor orders or 30-line RFQs hit your inbox as messy PDFs, is your team still keying every line item into the ERP by hand? We install a clean SKU-matching approval queue over your catalog. Worth testing 5 redacted PDFs?"`
+      }
+    };
+
+    const CATEGORY_PITCH_DEFAULTS = {
+      home: {
+        buyer: "Owner-operator, General Manager, or Office Coordinator ($1M–$10M)",
+        pains: [
+          "Field job notes, photos, and paper work orders get re-keyed manually into estimates and invoices every week.",
+          "Busy dispatch windows bury open estimates and recurring service renewals that never receive timely follow-up.",
+          "Office teams juggle phone calls, texts, and spreadsheets with no single morning check-off queue."
+        ],
+        benefits: [
+          "Turns messy field notes and work orders into clean estimate & invoice drafts for quick office sign-off.",
+          "Keeps open quotes and recurring maintenance accounts moving on an owner-approved cadence.",
+          "Works directly over your existing dispatch/accounting setup with zero heavy software overhaul."
+        ],
+        proofWedge: "Send 5 anonymized job sheets or open quotes—receive a clean side-by-side draft queue within 48 hours."
+      },
+      industrial: {
+        buyer: "Operations Manager, Plant/Fleet Lead, or Controller",
+        pains: [
+          "Paper tickets, field manifests, and vendor slips stack up between dispatch and accounting.",
+          "Delayed documentation and manual spreadsheet reconciliation slow down invoicing and hide route/job margin.",
+          "Estimators and coordinators burn hours checking compliance paperwork and recurring PM/contract schedules."
+        ],
+        benefits: [
+          "Matches field tickets, photos, and receipts into one exception-review screen before invoicing closes.",
+          "Flags overdue compliance logs, unbilled extras, and contract renewals automatically.",
+          "Improves billing speed and clean operating records while keeping your coordinators in full control."
+        ],
+        proofWedge: "Run 5 redacted field tickets or compliance logs into a clean reconciliation sample within 48 hours."
+      },
+      prof: {
+        buyer: "Managing Partner, Practice Lead, or Operations Director",
+        pains: [
+          "High-paid principals and analysts burn billable hours sorting client PDFs, financial schedules, and repetitive intake docs.",
+          "Inconsistent client files slow onboarding, diligence turnarounds, and weekly leadership reporting.",
+          "Proposal/scope drafting pulls senior staff away from client delivery and origination."
+        ],
+        benefits: [
+          "Extracts inconsistent client PDFs and spreadsheets into structured review tables for fast human sign-off.",
+          "Accelerates onboarding packets, status digests, and scope drafts without losing firm voice.",
+          "Runs privately on strict client-confidentiality boundaries."
+        ],
+        proofWedge: "Test 3 anonymized client packets or schedules into a clean structured review output in 48 hours."
+      },
+      health: {
+        buyer: "Practice Administrator, Multi-Site Ops Director, or Managing Partner",
+        pains: [
+          "Front-desk intake, insurance verification follow-ups, and incomplete patient/referral paperwork overload office coordinators.",
+          "Unscheduled treatment plans and missed recall appointments quietly leak recurring practice revenue.",
+          "Multi-location practices lack simple daily exception visibility without digging through reports."
+        ],
+        benefits: [
+          "Organizes intake follow-ups, recall lists, and referral coordination into one clean admin approval queue.",
+          "Reduces manual chart-prep & schedule-gap friction while protecting patient privacy rules.",
+          "Helps capture unbooked treatment plans politely and consistently."
+        ],
+        proofWedge: "Test 1 non-PHI operational scheduling or administrative checklist workflow in a bounded 21-day check."
+      },
+      consumer: {
+        buyer: "Owner, Multi-Unit Operator, or Regional Manager",
+        pains: [
+          "Inbound bookings, quote inquiries, and customer follow-ups slip during peak hours when teams are hands-on.",
+          "Daily reconciliation across POS, memberships, and vendor invoices takes manual owner/manager cleanup.",
+          "Multi-site operators spend weekends pulling consistent KPI snapshots across locations."
+        ],
+        benefits: [
+          "Keeps inbound inquiries, quotes, and repeat-visit follow-ups moving cleanly for manager approval.",
+          "Turns scattered store exports into one clear weekly owner scorecard.",
+          "Frees owner/manager hours cleanly without forcing a whole new point-of-sale switch."
+        ],
+        proofWedge: "Run 1 anonymized weekly export or 10 sample customer inquiries cleanly in 48 hours."
+      },
+      tech: {
+        buyer: "Founder, Operations Lead, or Client Delivery Manager",
+        pains: [
+          "Client tickets, billing reconciliations, and weekly reporting updates pile up across Slack, email, and PM tools.",
+          "Scoping new work and onboarding client assets consumes senior technical capacity.",
+          "Unbilled scope creep and stale renewal check-ins slip quietly between quarters."
+        ],
+        benefits: [
+          "Reconciles usage/license seats and unbilled scope items before monthly billing closes.",
+          "Drafts clean weekly client status digests and onboarding checklists from live project notes.",
+          "Integrates directly over your existing stack with lightweight, auditable scripts."
+        ],
+        proofWedge: "Audit 1 anonymized billing/ticket export or onboarding checklist inside 48 hours."
+      },
+      public: {
+        buyer: "Executive Director, Operations Director, or Program Lead",
+        pains: [
+          "Grant reporting, compliance documentation, and donor/stakeholder updates consume scarce team hours.",
+          "Program data sits fragmented across spreadsheets, PDFs, and email attachments.",
+          "Lean administrative teams have no budget for enterprise consultants."
+        ],
+        benefits: [
+          "Compiles program logs and grant metrics into clean reporting drafts for director approval.",
+          "Standardizes intake forms and compliance tracking without expensive software contracts.",
+          "Preserves full staff control and transparent audit trails."
+        ],
+        proofWedge: "Test 3 anonymized program/grant reports into a clean consolidated draft summary."
+      }
+    };
+
+    function getPitchProfile(ind) {
+      if (!ind) return null;
+      const curated = AGENTIC_PITCH_LIBRARY[ind.name];
+      if (curated) {
+        return { ...curated, curated: true };
+      }
+      const catDef = CATEGORY_PITCH_DEFAULTS[ind.cat] || CATEGORY_PITCH_DEFAULTS.industrial;
+      const buyer = (ind.top13 && ind.top13.buyer) || catDef.buyer;
+      const workflowsLine = (ind.top13 && ind.top13.workflows) || (ind.extra && ind.extra.note) || "";
+      const pains = [...catDef.pains];
+      if (ind.extra && ind.extra.note && !pains[0].includes(ind.extra.note.slice(0, 20))) {
+        pains[0] = `${ind.name}: ${ind.extra.note}`;
+      } else if (workflowsLine) {
+        pains[0] = `Teams in ${ind.name.toLowerCase()} lose hours weekly manually coordinating ${workflowsLine.toLowerCase()} across email and spreadsheets.`;
+      }
+      const quadHint = ind.quad === "buying"
+        ? "Focus on immediate ROI workflows tied to billing speed, quote capture, or margin visibility."
+        : ind.quad === "rich"
+        ? "Anchor on compliance accuracy and executive time saved; expect multi-step sign-off."
+        : ind.quad === "ready"
+        ? "Keep scope tight and fast (fixed 21-day sprint or reusable template) to match nimble budgets."
+        : "Only pursue via warm owner referrals with a clear manual admin bottleneck.";
+      const benefits = [...catDef.benefits];
+      benefits[2] = quadHint;
+      return {
+        date: "2026-12-07",
+        buyer,
+        pains,
+        benefits,
+        proofWedge: catDef.proofWedge,
+        curated: false
+      };
+    }
+
+    function buildAgenticPitch(ind, channel) {
+      const p = getPitchProfile(ind);
+      if (!p) return "";
+      if (p.curated && p[channel]) return p[channel];
+
+      const cleanInd = ind.name;
+      const pain1 = p.pains[0];
+      const ben1 = p.benefits[0];
+      const wedge = p.proofWedge;
+      const wfHint = (ind.top13 && ind.top13.workflows)
+        ? ind.top13.workflows
+        : (ind.quad === "ready" || ind.cat === "home" || ind.cat === "industrial"
+          ? "work-order billing, open quote follow-up, and manual ticket cleanup"
+          : "document assembly, recurring follow-up, and back-office reconciliation");
+
+      if (channel === "dm") {
+        return [
+          `Hi [First Name] — quick question for ${cleanInd} ops at [Company]: is ${wfHint} still mostly manual copy-paste between email, PDFs, and spreadsheets?`,
+          ``,
+          `We build small approval-queue helpers right over your existing software so ${ben1.charAt(0).toLowerCase() + ben1.slice(1)}`,
+          ``,
+          `Happy to run a free sample test first (${wedge.charAt(0).toLowerCase() + wedge.slice(1)}) if you want to kick the tires.`
+        ].join("\n");
+      }
+
+      if (channel === "call") {
+        return [
+          `"Hey [First Name], quick 30-second check — working with operators in ${cleanInd}, the biggest quiet time sink we see right now is ${wfHint}.`,
+          ``,
+          `${pain1}`,
+          ``,
+          `We build lightweight 21-day approval workflows on top of what your office already uses—no rip-and-replace, and your team approves every final output.`,
+          ``,
+          `Would you be open to a 20-minute workflow walk where we run one quick sample (${wedge}) so you can see fit first?"`
+        ].join("\n");
+      }
+
+      return [
+        `Subject: Quick check on ${wfHint} at [Company]`,
+        ``,
+        `Hi [First Name],`,
+        ``,
+        `${pain1}`,
+        ``,
+        `We build focused 21-day operational workflows that plug cleanly into the tools your team already uses—${ben1.charAt(0).toLowerCase() + ben1.slice(1)} Your coordinators keep full final sign-off, with zero messy software migration.`,
+        ``,
+        `${wedge} Open to seeing how a quick side-by-side sample looks this week?`,
+        ``,
+        `Best,`,
+        `[Your Name]`
+      ].join("\n");
+    }
+
+    function getSavedPitches(indName, channel) {
+      const all = overrides.pitches && Array.isArray(overrides.pitches[indName]) ? overrides.pitches[indName] : [];
+      return all.filter(v => v.channel === channel);
+    }
+
+    function getAllSavedCountForIndustry(indName) {
+      const all = overrides.pitches && Array.isArray(overrides.pitches[indName]) ? overrides.pitches[indName] : [];
+      return all.length;
+    }
+
+    function getFilteredPitchIndustries() {
+      const q = (state.pitchSearch || "").trim().toLowerCase();
+      return INDUSTRIES.filter(ind => {
+        if (state.pitchFilter === "pinned" && !state.pinned.includes(ind.name)) return false;
+        if (state.pitchFilter === "curated" && !AGENTIC_PITCH_LIBRARY[ind.name]) return false;
+        if (state.pitchFilter === "pebridge" && !PE_BRIDGE_SET.has(ind.name)) return false;
+        if (state.pitchFilter === "waste" && !WASTE_SET.has(ind.name)) return false;
+        if (state.pitchFilter === "saved" && getAllSavedCountForIndustry(ind.name) === 0) return false;
+        if (q) {
+          const catLbl = (CATEGORIES[ind.cat] && CATEGORIES[ind.cat].label || "").toLowerCase();
+          const wf = ind.top13 ? `${ind.top13.workflows} ${ind.top13.buyer}`.toLowerCase() : "";
+          if (!ind.name.toLowerCase().includes(q) && !catLbl.includes(q) && !wf.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const aPin = state.pinned.includes(a.name) ? 0 : 1;
+        const bPin = state.pinned.includes(b.name) ? 0 : 1;
+        if (aPin !== bPin) return aPin - bPin;
+        const aCur = AGENTIC_PITCH_LIBRARY[a.name] ? 0 : 1;
+        const bCur = AGENTIC_PITCH_LIBRARY[b.name] ? 0 : 1;
+        if (aCur !== bCur) return aCur - bCur;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function updatePitchStatusBar() {
+      const ind = INDUSTRIES.find(i => i.name === state.pitchIndustry) || INDUSTRIES[0];
+      const ta = document.getElementById("pitchTextarea");
+      const text = ta ? ta.value : "";
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      const savedList = getSavedPitches(ind.name, state.pitchChannel);
+      const chLabel = state.pitchChannel === "email" ? "Cold Email" : state.pitchChannel === "dm" ? "Warm Intro / DM" : "60s Call Opener";
+      const syncEl = document.getElementById("pitchSyncInfo");
+      if (syncEl) {
+        syncEl.textContent = `${ind.name} · ${chLabel} · ${words} words (${chars} chars) · ${savedList.length} saved version(s) here`;
+      }
+      const provBadge = document.getElementById("pitchProvenanceBadge");
+      const updateBtn = document.getElementById("pitchUpdateSavedBtn");
+      const delBtn = document.getElementById("pitchDeleteSavedBtn");
+      const activeSaved = savedList.find(v => v.id === state.pitchVersionId);
+      if (provBadge) {
+        if (state.pitchDirty) {
+          provBadge.className = "px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--warning)] bg-[var(--background)] text-[var(--warning)]";
+          provBadge.textContent = "✎ Unsaved Draft";
+        } else if (activeSaved) {
+          provBadge.className = "px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--success)] bg-[var(--background)] text-[var(--success)]";
+          provBadge.textContent = `★ Saved: ${activeSaved.name}`;
+        } else {
+          const prof = getPitchProfile(ind);
+          provBadge.className = "px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--accent)] bg-[var(--background)] text-[var(--accent)]";
+          provBadge.textContent = prof && prof.curated ? `✦ Agentic Curated (${prof.date})` : `✦ Agentic Dynamic (${prof ? prof.date : "2026-12-07"})`;
+        }
+      }
+      if (updateBtn) updateBtn.classList.toggle("hidden", !(activeSaved && state.pitchDirty));
+      if (delBtn) delBtn.classList.toggle("hidden", !activeSaved);
+    }
+
+    function renderPitchStudio() {
+      const list = getFilteredPitchIndustries();
+      let ind = INDUSTRIES.find(i => i.name === state.pitchIndustry) || list[0] || INDUSTRIES[0];
+      if (ind) state.pitchIndustry = ind.name;
+
+      document.querySelectorAll(".pitch-filter-btn").forEach(btn => {
+        const active = btn.dataset.pitchFilter === state.pitchFilter;
+        btn.className = active
+          ? "pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+          : "pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]";
+      });
+
+      const listEl = document.getElementById("pitchIndustryList");
+      const countEl = document.getElementById("pitchFilterCount");
+      const curIdx = list.findIndex(i => i.name === state.pitchIndustry);
+      if (countEl) {
+        countEl.textContent = list.length ? `${curIdx >= 0 ? curIdx + 1 : 0} / ${list.length}` : "0 / 0";
+      }
+
+      if (listEl) {
+        if (!list.length) {
+          listEl.innerHTML = `<p class="text-[11px] text-[var(--muted-foreground)] p-2">No industries match this filter. Try clearing search or picking All (140).</p>`;
+        } else {
+          listEl.innerHTML = list.map(item => {
+            const selected = item.name === state.pitchIndustry;
+            const cat = CATEGORIES[item.cat] || { colorVar: "--accent" };
+            const isCur = !!AGENTIC_PITCH_LIBRARY[item.name];
+            const savedCount = getAllSavedCountForIndustry(item.name);
+            const qShort = item.quad === "buying" ? "Buy" : item.quad === "rich" ? "Rich" : item.quad === "ready" ? "Ready" : "Low";
+            return `
+              <button type="button" data-pitch-ind="${escapeHtml(item.name)}" class="pitch-ind-btn w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left text-xs transition-colors ${selected ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" : "hover:bg-[var(--secondary)] text-[var(--foreground)]"}">
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:var(${cat.colorVar})"></span>
+                  <span class="truncate">${escapeHtml(item.name)}</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0 text-[10px] ${selected ? "opacity-90" : "text-[var(--muted-foreground)]"}">
+                  ${isCur ? `<span title="Curated Agentic Pitch">✦</span>` : ""}
+                  ${savedCount ? `<span class="px-1 rounded bg-[var(--secondary)] text-[var(--foreground)]">★${savedCount}</span>` : ""}
+                  <span class="font-mono">${qShort}</span>
+                </span>
+              </button>
+            `;
+          }).join("");
+        }
+      }
+
+      if (!ind) return;
+      const prof = getPitchProfile(ind);
+      const intelBox = document.getElementById("pitchIntelBox");
+      if (intelBox && prof) {
+        intelBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Pain Points &amp; Benefits: ${escapeHtml(ind.name)}</span>
+            <span class="text-[10px] font-mono ${prof.curated ? "text-[var(--accent)]" : "text-[var(--muted-foreground)]"}">${prof.curated ? "✦ Curated" : "⚡ Dynamic"}</span>
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Target Buyer:</strong> ${escapeHtml(prof.buyer)}</p>
+          <div>
+            <span class="text-[11px] font-semibold text-[var(--foreground)] block">Likely Pain Points:</span>
+            <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-[var(--muted-foreground)]">
+              ${prof.pains.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <span class="text-[11px] font-semibold text-[var(--foreground)] block">Clear Benefits:</span>
+            <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-[var(--muted-foreground)]">
+              ${prof.benefits.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
+            </ul>
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]"><strong class="text-[var(--success)]">Free Proof Wedge:</strong> ${escapeHtml(prof.proofWedge)}</p>
+        `;
+      }
+
+      const hdrTitle = document.getElementById("pitchHeaderTitle");
+      if (hdrTitle) hdrTitle.textContent = `${ind.name}`;
+
+      document.querySelectorAll("input[name='pitchChannel']").forEach(r => {
+        r.checked = r.value === state.pitchChannel;
+      });
+
+      const savedList = getSavedPitches(ind.name, state.pitchChannel);
+      const selEl = document.getElementById("pitchVersionSelect");
+      const savedBadge = document.getElementById("pitchSavedCountBadge");
+      if (savedBadge) savedBadge.textContent = `${savedList.length} saved (${getAllSavedCountForIndustry(ind.name)} total)`;
+
+      if (state.pitchVersionId !== "__agentic__" && !savedList.some(v => v.id === state.pitchVersionId)) {
+        state.pitchVersionId = "__agentic__";
+      }
+
+      if (selEl) {
+        let optHtml = `<option value="__agentic__">✦ Default / Agentic Updated (${escapeHtml(prof ? prof.date : "2026-12-07")})</option>`;
+        if (savedList.length) {
+          optHtml += `<optgroup label="Saved Custom Versions (${savedList.length})">` +
+            savedList.map(v => `<option value="${escapeHtml(v.id)}">★ ${escapeHtml(v.name)} (${escapeHtml(v.updatedAt || "")})</option>`).join("") +
+            `</optgroup>`;
+        }
+        selEl.innerHTML = optHtml;
+        selEl.value = state.pitchVersionId;
+      }
+
+      const ta = document.getElementById("pitchTextarea");
+      if (ta && !state.pitchDirty) {
+        const activeSaved = savedList.find(v => v.id === state.pitchVersionId);
+        ta.value = activeSaved ? activeSaved.body : buildAgenticPitch(ind, state.pitchChannel);
+      }
+      const copySt = document.getElementById("pitchCopyStatus");
+      if (copySt) copySt.textContent = "";
+      updatePitchStatusBar();
+    }
+
+    function initPitchStudio() {
+      const searchEl = document.getElementById("pitchIndustrySearch");
+      const listEl = document.getElementById("pitchIndustryList");
+      const prevBtn = document.getElementById("pitchPrevBtn");
+      const nextBtn = document.getElementById("pitchNextBtn");
+      const selEl = document.getElementById("pitchVersionSelect");
+      const ta = document.getElementById("pitchTextarea");
+      const saveToggleBtn = document.getElementById("pitchSaveToggleBtn");
+      const saveForm = document.getElementById("pitchSaveForm");
+      const nameInput = document.getElementById("pitchVersionNameInput");
+      const cancelSaveBtn = document.getElementById("pitchCancelSaveBtn");
+      const resetBtn = document.getElementById("pitchResetBtn");
+      const updateSavedBtn = document.getElementById("pitchUpdateSavedBtn");
+      const deleteSavedBtn = document.getElementById("pitchDeleteSavedBtn");
+      const copyBtn = document.getElementById("pitchCopyBtn");
+      const copyStatus = document.getElementById("pitchCopyStatus");
+
+      if (searchEl) {
+        searchEl.addEventListener("input", e => {
+          state.pitchSearch = e.target.value;
+          const list = getFilteredPitchIndustries();
+          if (list.length && !list.some(i => i.name === state.pitchIndustry)) {
+            state.pitchIndustry = list[0].name;
+            state.pitchVersionId = "__agentic__";
+            state.pitchDirty = false;
+          }
+          renderPitchStudio();
+        });
+      }
+
+      document.querySelectorAll(".pitch-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.pitchFilter = btn.dataset.pitchFilter;
+          const list = getFilteredPitchIndustries();
+          if (list.length && !list.some(i => i.name === state.pitchIndustry)) {
+            state.pitchIndustry = list[0].name;
+            state.pitchVersionId = "__agentic__";
+            state.pitchDirty = false;
+          }
+          renderPitchStudio();
+        });
+      });
+
+      if (listEl) {
+        listEl.addEventListener("click", e => {
+          const btn = e.target.closest(".pitch-ind-btn");
+          if (!btn) return;
+          state.pitchIndustry = btn.dataset.pitchInd;
+          state.pitchVersionId = "__agentic__";
+          state.pitchDirty = false;
+          if (saveForm) saveForm.classList.add("hidden");
+          renderPitchStudio();
+        });
+      }
+
+      function stepPitchIndustry(delta) {
+        const list = getFilteredPitchIndustries();
+        if (!list.length) return;
+        const idx = list.findIndex(i => i.name === state.pitchIndustry);
+        const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+        state.pitchIndustry = list[nextIdx].name;
+        state.pitchVersionId = "__agentic__";
+        state.pitchDirty = false;
+        if (saveForm) saveForm.classList.add("hidden");
+        renderPitchStudio();
+        const activeBtn = listEl && listEl.querySelector(`[data-pitch-ind="${CSS.escape(state.pitchIndustry)}"]`);
+        if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+      }
+      if (prevBtn) prevBtn.addEventListener("click", () => stepPitchIndustry(-1));
+      if (nextBtn) nextBtn.addEventListener("click", () => stepPitchIndustry(1));
+
+      document.querySelectorAll("input[name='pitchChannel']").forEach(r => {
+        r.addEventListener("change", e => {
+          state.pitchChannel = e.target.value;
+          state.pitchVersionId = "__agentic__";
+          state.pitchDirty = false;
+          renderPitchStudio();
+        });
+      });
+
+      if (selEl) {
+        selEl.addEventListener("change", e => {
+          state.pitchVersionId = e.target.value;
+          state.pitchDirty = false;
+          renderPitchStudio();
+        });
+      }
+
+      if (ta) {
+        ta.addEventListener("input", () => {
+          state.pitchDirty = true;
+          updatePitchStatusBar();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.pitchVersionId = "__agentic__";
+          state.pitchDirty = false;
+          renderPitchStudio();
+          if (copyStatus) copyStatus.textContent = "Reset to Agentic Default ✓";
+        });
+      }
+
+      if (saveToggleBtn && saveForm && nameInput) {
+        saveToggleBtn.addEventListener("click", () => {
+          saveForm.classList.toggle("hidden");
+          if (!saveForm.classList.contains("hidden")) {
+            const savedCount = getSavedPitches(state.pitchIndustry, state.pitchChannel).length;
+            nameInput.value = `v${savedCount + 1} — Custom Angle`;
+            nameInput.focus();
+            nameInput.select();
+          }
+        });
+      }
+
+      if (cancelSaveBtn && saveForm) {
+        cancelSaveBtn.addEventListener("click", () => saveForm.classList.add("hidden"));
+      }
+
+      if (saveForm) {
+        saveForm.addEventListener("submit", e => {
+          e.preventDefault();
+          const label = (nameInput && nameInput.value ? nameInput.value : "").trim();
+          if (!label || !ta) return;
+          if (!overrides.pitches || typeof overrides.pitches !== "object") overrides.pitches = {};
+          if (!Array.isArray(overrides.pitches[state.pitchIndustry])) overrides.pitches[state.pitchIndustry] = [];
+          const newId = "pv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const today = new Date().toISOString().slice(0, 10);
+          overrides.pitches[state.pitchIndustry].push({
+            id: newId,
+            name: label,
+            channel: state.pitchChannel,
+            body: ta.value,
+            updatedAt: today
+          });
+          saveOverrides();
+          state.pitchVersionId = newId;
+          state.pitchDirty = false;
+          saveForm.classList.add("hidden");
+          renderPitchStudio();
+          if (copyStatus) copyStatus.textContent = `Saved "${label}" ✓`;
+        });
+      }
+
+      if (updateSavedBtn) {
+        updateSavedBtn.addEventListener("click", () => {
+          const arr = overrides.pitches && overrides.pitches[state.pitchIndustry];
+          if (!Array.isArray(arr) || !ta) return;
+          const item = arr.find(v => v.id === state.pitchVersionId && v.channel === state.pitchChannel);
+          if (!item) return;
+          item.body = ta.value;
+          item.updatedAt = new Date().toISOString().slice(0, 10);
+          saveOverrides();
+          state.pitchDirty = false;
+          renderPitchStudio();
+          if (copyStatus) copyStatus.textContent = `Updated "${item.name}" ✓`;
+        });
+      }
+
+      if (deleteSavedBtn) {
+        deleteSavedBtn.addEventListener("click", () => {
+          const arr = overrides.pitches && overrides.pitches[state.pitchIndustry];
+          if (!Array.isArray(arr)) return;
+          const idx = arr.findIndex(v => v.id === state.pitchVersionId && v.channel === state.pitchChannel);
+          if (idx < 0) return;
+          const removedName = arr[idx].name;
+          arr.splice(idx, 1);
+          if (!arr.length) delete overrides.pitches[state.pitchIndustry];
+          saveOverrides();
+          state.pitchVersionId = "__agentic__";
+          state.pitchDirty = false;
+          renderPitchStudio();
+          if (copyStatus) copyStatus.textContent = `Deleted "${removedName}"`;
+        });
+      }
+
+      if (copyBtn && ta) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(ta.value);
+            if (copyStatus) copyStatus.textContent = "Copied Pitch ✓";
+          } catch {
+            ta.select();
+            document.execCommand("copy");
+            if (copyStatus) copyStatus.textContent = "Copied Pitch ✓";
+          }
+        });
+      }
+    }
+
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
@@ -3176,15 +4508,17 @@
           agenticRecommendations: AGENTIC_ADJUSTMENTS,
           humanOverrides: movedEntries,
           customAdded: overrides.custom,
-          customLinks: overrides.links || []
+          customLinks: overrides.links || [],
+          savedPitches: overrides.pitches || {}
         };
         const text = JSON.stringify(payload, null, 2);
         try {
           await navigator.clipboard.writeText(text);
         } catch {}
         const linkCount = (overrides.links || []).length;
-        livingStatus.textContent = movedEntries.length || overrides.custom.length || linkCount
-          ? `Copied ✓ (${movedEntries.length} human edit(s), ${overrides.custom.length} added, ${linkCount} links)`
+        const pitchCount = Object.values(overrides.pitches || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+        livingStatus.textContent = movedEntries.length || overrides.custom.length || linkCount || pitchCount
+          ? `Copied ✓ (${movedEntries.length} human edit(s), ${overrides.custom.length} added, ${linkCount} links, ${pitchCount} saved pitch(es))`
           : "Copied ✓ (includes Agentic recs baseline)";
       });
 
@@ -3210,11 +4544,12 @@
       document.getElementById("resetAllMovesBtn").addEventListener("click", () => {
         const count = Object.keys(overrides.moved).length + overrides.custom.length + (overrides.links ? overrides.links.length : 0);
         if (!count) {
-          livingStatus.textContent = "No human edits to revert (already at Agentic Recs / Original Defaults).";
+          livingStatus.textContent = "No human chart edits to revert (saved pitches stay intact).";
           return;
         }
-        if (!confirm(`Revert ${count} human change(s) back to Agentic Recommendations & Original Defaults?`)) return;
-        overrides = { moved: {}, custom: [], links: [], history: [] };
+        if (!confirm(`Revert ${count} human chart/link change(s) back to Agentic Recommendations & Original Defaults? (Saved cold pitches will be preserved.)`)) return;
+        const keptPitches = overrides.pitches || {};
+        overrides = { moved: {}, custom: [], links: [], history: [], pitches: keptPitches };
         saveOverrides();
         rebuildIndustries();
         if (!INDUSTRIES.some(i => i.name === state.selectedName)) {
@@ -3222,7 +4557,7 @@
         }
         renderMatrix();
         renderInspector();
-        livingStatus.textContent = "Reverted all human edits to Agentic Recs / Defaults.";
+        livingStatus.textContent = "Reverted human chart edits to Agentic Recs / Defaults (saved pitches preserved).";
       });
 
       rebuildIndustries();
@@ -3231,12 +4566,14 @@
       renderGates();
       renderCapacity();
       init3DWeb();
+      initPitchStudio();
       renderMatrix();
       renderInspector();
       if (location.hash === "#3d" || new URLSearchParams(location.search).get("view") === "3d") {
         state.chartView = "3d";
       }
-      switchTab("matrix");
+      const openPitchesTab = location.hash === "#pitches" || new URLSearchParams(location.search).get("tab") === "pitches";
+      switchTab(openPitchesTab ? "pitches" : "matrix");
       switchChartView(state.chartView);
     }
 
