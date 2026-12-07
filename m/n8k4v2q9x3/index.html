@@ -33,6 +33,7 @@
       --chart-4: #d97706;
       --chart-5: #ec4899;
       --chart-6: #a855f7;
+      --text-scale: 1;
     }
     :root.light {
       --background: #f5f3ee;
@@ -61,12 +62,15 @@
       --chart-6: #7c3aed;
     }
     * { box-sizing: border-box; }
+    html { font-size: calc(16px * var(--text-scale, 1)); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale, 1));
       background: var(--background);
       color: var(--foreground);
     }
+    .text-\[11px\] { font-size: calc(11px * var(--text-scale, 1)) !important; }
+    .text-\[10px\] { font-size: calc(10px * var(--text-scale, 1)) !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     svg text { user-select: none; }
@@ -110,6 +114,11 @@
 
         <!-- Top Controls -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Text size">
+            <button id="textDecBtn" type="button" title="Decrease text size" aria-label="Decrease text size" class="px-2 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] font-medium disabled:opacity-40">A−</button>
+            <button id="textResetBtn" type="button" title="Reset text size to 100%" class="px-2 py-1 rounded-md font-mono tabular-nums text-[var(--foreground)] hover:bg-[var(--secondary)]">100%</button>
+            <button id="textIncBtn" type="button" title="Increase text size" aria-label="Increase text size" class="px-2 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] font-medium disabled:opacity-40">A+</button>
+          </div>
           <button id="themeToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90">
             Light Mode
           </button>
@@ -2960,6 +2969,30 @@
       });
       document.getElementById("badgeShortlist").addEventListener("click", () => switchTab("shortlist"));
       document.getElementById("badgeReadiness").addEventListener("click", () => switchTab("reality"));
+
+      let currentTextScale = 1;
+      try {
+        const savedScale = parseFloat(localStorage.getItem("explorer_text_scale") || "1");
+        if (!Number.isNaN(savedScale)) currentTextScale = Math.max(0.8, Math.min(1.5, Math.round(savedScale * 100) / 100));
+      } catch {}
+
+      function applyTextScale(next) {
+        currentTextScale = Math.max(0.8, Math.min(1.5, Math.round(next * 100) / 100));
+        document.documentElement.style.setProperty("--text-scale", String(currentTextScale));
+        const rst = document.getElementById("textResetBtn");
+        const dec = document.getElementById("textDecBtn");
+        const inc = document.getElementById("textIncBtn");
+        if (rst) rst.textContent = `${Math.round(currentTextScale * 100)}%`;
+        if (dec) dec.disabled = currentTextScale <= 0.801;
+        if (inc) inc.disabled = currentTextScale >= 1.499;
+        try { localStorage.setItem("explorer_text_scale", String(currentTextScale)); } catch {}
+        if (state.chartView === "3d") resize3DCanvas();
+      }
+
+      document.getElementById("textDecBtn").addEventListener("click", () => applyTextScale(currentTextScale - 0.1));
+      document.getElementById("textIncBtn").addEventListener("click", () => applyTextScale(currentTextScale + 0.1));
+      document.getElementById("textResetBtn").addEventListener("click", () => applyTextScale(1));
+      applyTextScale(currentTextScale);
 
       const themeBtn = document.getElementById("themeToggleBtn");
       themeBtn.addEventListener("click", () => {
