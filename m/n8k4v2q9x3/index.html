@@ -70,6 +70,15 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     svg text { user-select: none; }
+    .matrix-viewport {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .matrix-viewport.is-panning { cursor: grabbing; }
+    .matrix-viewport svg { display: block; width: 100%; height: auto; }
+    .industry-node:hover .node-hover-halo { opacity: 0.45; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -189,10 +198,15 @@
                 <span>◌ Shifted</span>
               </span>
             </div>
-            <span>Click any dot to inspect · Pin shortlist candidates</span>
+            <span>Pinch / scroll to zoom · Drag to pan · Click dot to inspect</span>
           </div>
-          <div class="w-full overflow-x-auto">
-            <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto min-w-[560px] rounded-lg border border-[var(--card-border)] bg-[var(--background)]" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
+          <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+            <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
+            <div id="zoomHud" class="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
+              <button id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
+              <button id="zoomResetBtn" type="button" title="Reset view (Full 2×2)" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">1.0×</button>
+              <button id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">+</button>
+            </div>
           </div>
           <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
             <span>Hover or tap a dot to preview coordinates and quadrant.</span>
@@ -1190,13 +1204,174 @@
       if (tabId === "telegram") renderTelegramMessage();
     }
 
-    const ZOOM_BOUNDS = {
-      full:   { xMin: 0,  xMax: 100, yMin: 0,  yMax: 100 },
-      buying: { xMin: 48, xMax: 100, yMin: 48, yMax: 100 },
-      rich:   { xMin: 0,  xMax: 52,  yMin: 48, yMax: 100 },
-      ready:  { xMin: 48, xMax: 100, yMin: 0,  yMax: 52  },
-      broke:  { xMin: 0,  xMax: 52,  yMin: 0,  yMax: 52  }
+    const CHART_W = 960, CHART_H = 640;
+    const PAD = { l: 48, r: 28, t: 32, b: 36 };
+    const PW = CHART_W - PAD.l - PAD.r;
+    const PH = CHART_H - PAD.t - PAD.b;
+    const MIN_SCALE = 1, MAX_SCALE = 6.5;
+
+    const ZOOM_PRESETS = {
+      full:   { cx: 50, cy: 50, scale: 1 },
+      buying: { cx: 74, cy: 74, scale: 1.92 },
+      rich:   { cx: 26, cy: 74, scale: 1.92 },
+      ready:  { cx: 74, cy: 26, scale: 1.92 },
+      broke:  { cx: 26, cy: 26, scale: 1.92 }
     };
+
+    let cam = { cx: 50, cy: 50, scale: 1 };
+    let targetCam = { cx: 50, cy: 50, scale: 1 };
+    let inertia = { vx: 0, vy: 0 };
+    let isInteracting = false;
+    let suppressClickUntil = 0;
+    let camRafId = null;
+    let lastCamTs = 0;
+    let matrixScene = null;
+
+    function clampCamera(c) {
+      const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, c.scale));
+      if (scale <= 1.001) {
+        return { cx: 50, cy: 50, scale: 1 };
+      }
+      const half = 50 / scale;
+      const minC = Math.min(50, half - 4);
+      const maxC = Math.max(50, 104 - half);
+      return {
+        cx: Math.max(minC, Math.min(maxC, c.cx)),
+        cy: Math.max(minC, Math.min(maxC, c.cy)),
+        scale
+      };
+    }
+
+    function camBounds(c) {
+      const half = 50 / c.scale;
+      return {
+        xMin: c.cx - half,
+        xMax: c.cx + half,
+        yMin: c.cy - half,
+        yMax: c.cy + half
+      };
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const svg = document.getElementById("matrixSvg");
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { px: CHART_W / 2, py: CHART_H / 2 };
+      return {
+        px: ((clientX - rect.left) / rect.width) * CHART_W,
+        py: ((clientY - rect.top) / rect.height) * CHART_H
+      };
+    }
+
+    function svgToData(px, py, c) {
+      const b = camBounds(c);
+      const u = (px - PAD.l) / PW;
+      const v = 1 - (py - PAD.t) / PH;
+      return {
+        x: b.xMin + u * (b.xMax - b.xMin),
+        y: b.yMin + v * (b.yMax - b.yMin)
+      };
+    }
+
+    function zoomTowardSvgPoint(nextScale, px, py, direct) {
+      const clampedScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+      const base = direct ? targetCam : targetCam;
+      const dataPt = svgToData(px, py, base);
+      const u = (px - PAD.l) / PW;
+      const v = 1 - (py - PAD.t) / PH;
+      const newSpan = 100 / clampedScale;
+      const next = clampCamera({
+        cx: dataPt.x - (u - 0.5) * newSpan,
+        cy: dataPt.y - (v - 0.5) * newSpan,
+        scale: clampedScale
+      });
+      targetCam = next;
+      state.zoom = next.scale <= 1.01 ? "full" : "custom";
+      if (direct) {
+        cam = { ...next };
+        applyCameraToScene();
+      } else {
+        startCameraLoop();
+      }
+      updateZoomButtonUI();
+    }
+
+    function animateToPreset(key) {
+      const p = ZOOM_PRESETS[key] || ZOOM_PRESETS.full;
+      state.zoom = key;
+      inertia.vx = 0;
+      inertia.vy = 0;
+      targetCam = clampCamera({ ...p });
+      updateZoomButtonUI();
+      startCameraLoop();
+    }
+
+    function zoomByFactor(factor) {
+      inertia.vx = 0;
+      inertia.vy = 0;
+      const cxPx = PAD.l + PW / 2;
+      const cyPx = PAD.t + PH / 2;
+      zoomTowardSvgPoint(targetCam.scale * factor, cxPx, cyPx, false);
+    }
+
+    function startCameraLoop() {
+      if (camRafId !== null) return;
+      lastCamTs = performance.now();
+      const step = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastCamTs) / 1000));
+        lastCamTs = now;
+
+        if (!isInteracting && (Math.abs(inertia.vx) > 0.05 || Math.abs(inertia.vy) > 0.05)) {
+          const prevCx = targetCam.cx;
+          const prevCy = targetCam.cy;
+          targetCam = clampCamera({
+            cx: targetCam.cx + inertia.vx * dt,
+            cy: targetCam.cy + inertia.vy * dt,
+            scale: targetCam.scale
+          });
+          if (Math.abs(targetCam.cx - prevCx) < 0.0001) inertia.vx = 0;
+          if (Math.abs(targetCam.cy - prevCy) < 0.0001) inertia.vy = 0;
+          const decay = Math.exp(-7.5 * dt);
+          inertia.vx *= decay;
+          inertia.vy *= decay;
+          if (Math.abs(inertia.vx) < 0.05) inertia.vx = 0;
+          if (Math.abs(inertia.vy) < 0.05) inertia.vy = 0;
+        }
+
+        const alpha = isInteracting ? 1 : (1 - Math.exp(-18 * dt));
+        cam.cx += (targetCam.cx - cam.cx) * alpha;
+        cam.cy += (targetCam.cy - cam.cy) * alpha;
+        cam.scale += (targetCam.scale - cam.scale) * alpha;
+
+        applyCameraToScene();
+
+        const settled = !isInteracting
+          && Math.abs(inertia.vx) < 0.05 && Math.abs(inertia.vy) < 0.05
+          && Math.abs(targetCam.cx - cam.cx) < 0.005
+          && Math.abs(targetCam.cy - cam.cy) < 0.005
+          && Math.abs(targetCam.scale - cam.scale) < 0.001;
+
+        if (settled) {
+          cam = { ...targetCam };
+          applyCameraToScene();
+          camRafId = null;
+          updateZoomButtonUI();
+          return;
+        }
+        camRafId = requestAnimationFrame(step);
+      };
+      camRafId = requestAnimationFrame(step);
+    }
+
+    function updateZoomButtonUI() {
+      const resetHud = document.getElementById("zoomResetBtn");
+      if (resetHud) resetHud.textContent = `${cam.scale.toFixed(1)}×`;
+      document.querySelectorAll(".zoom-btn").forEach(btn => {
+        const active = btn.dataset.zoom === state.zoom || (state.zoom === "custom" && false);
+        btn.className = active
+          ? "zoom-btn px-2.5 py-1 rounded-md text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"
+          : "zoom-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      });
+    }
 
     const KEY_LABELS_FULL = new Set([
       "Private equity", "Banks", "Insurance carriers", "Wealth management",
@@ -1228,77 +1403,46 @@
 
     function renderMatrix() {
       const svg = document.getElementById("matrixSvg");
-      const W = 960, H = 640;
-      const pad = { l: 48, r: 28, t: 32, b: 36 };
-      const pw = W - pad.l - pad.r;
-      const ph = H - pad.t - pad.b;
-      const b = ZOOM_BOUNDS[state.zoom];
-
-      const sx = x => pad.l + ((x - b.xMin) / (b.xMax - b.xMin)) * pw;
-      const sy = y => pad.t + (1 - (y - b.yMin) / (b.yMax - b.yMin)) * ph;
-
-      const x50 = sx(50);
-      const y50 = sy(50);
-
       const matches = getFilteredIndustries();
       const matchSet = new Set(matches.map(m => m.name));
       document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of ${INDUSTRIES.length} industries`;
 
-      let html = "";
-      const bnX = Math.max(pad.l, Math.min(W - pad.r, x50));
-      const bnY = pad.t;
-      const bnW = Math.max(0, (W - pad.r) - bnX);
-      const bnH = Math.max(0, Math.min(H - pad.b, y50) - bnY);
-      if (bnW > 0 && bnH > 0) {
-        html += `<rect x="${bnX}" y="${bnY}" width="${bnW}" height="${bnH}" fill="var(--success)" fill-opacity="0.06" />`;
-      }
+      const coarseVals = [25, 75];
+      const fineVals = [10, 20, 30, 40, 60, 70, 80, 90];
 
-      [25, 75].forEach(v => {
-        if (v > b.xMin && v < b.xMax) {
-          html += `<line x1="${sx(v)}" y1="${pad.t}" x2="${sx(v)}" y2="${H - pad.b}" stroke="var(--card-border)" stroke-dasharray="3 4" />`;
-        }
-        if (v > b.yMin && v < b.yMax) {
-          html += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="var(--card-border)" stroke-dasharray="3 4" />`;
-        }
+      let html = `
+        <defs>
+          <clipPath id="plotClip">
+            <rect x="${PAD.l}" y="${PAD.t}" width="${PW}" height="${PH}" />
+          </clipPath>
+          <marker id="peArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+          </marker>
+        </defs>
+        <g clip-path="url(#plotClip)">
+          <rect id="bnRect" x="0" y="0" width="0" height="0" fill="var(--success)" fill-opacity="0.06" />
+          <g id="gridGroup">
+      `;
+
+      coarseVals.forEach(v => {
+        html += `<line class="grid-v" data-kind="coarse" data-val="${v}" x1="0" y1="${PAD.t}" x2="0" y2="${CHART_H - PAD.b}" stroke="var(--card-border)" stroke-dasharray="3 4" />`;
+        html += `<line class="grid-h" data-kind="coarse" data-val="${v}" x1="${PAD.l}" y1="0" x2="${CHART_W - PAD.r}" y2="0" stroke="var(--card-border)" stroke-dasharray="3 4" />`;
+      });
+      fineVals.forEach(v => {
+        html += `<line class="grid-v" data-kind="fine" data-val="${v}" x1="0" y1="${PAD.t}" x2="0" y2="${CHART_H - PAD.b}" stroke="var(--card-border)" stroke-dasharray="2 4" opacity="0" />`;
+        html += `<line class="grid-h" data-kind="fine" data-val="${v}" x1="${PAD.l}" y1="0" x2="${CHART_W - PAD.r}" y2="0" stroke="var(--card-border)" stroke-dasharray="2 4" opacity="0" />`;
       });
 
-      if (50 >= b.xMin && 50 <= b.xMax) {
-        html += `<line x1="${x50}" y1="${pad.t}" x2="${x50}" y2="${H - pad.b}" stroke="var(--border)" stroke-width="1.5" />`;
-      }
-      if (50 >= b.yMin && 50 <= b.yMax) {
-        html += `<line x1="${pad.l}" y1="${y50}" x2="${W - pad.r}" y2="${y50}" stroke="var(--border)" stroke-width="1.5" />`;
-      }
-
-      if (state.zoom === "full" || state.zoom === "rich") {
-        html += `<text x="${pad.l + 8}" y="${pad.t + 16}" fill="var(--muted-foreground)" font-size="12" font-weight="600">Rich but slow</text>`;
-      }
-      if (state.zoom === "full" || state.zoom === "buying") {
-        html += `<text x="${W - pad.r - 8}" y="${pad.t + 16}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Buying now</text>`;
-      }
-      if (state.zoom === "full" || state.zoom === "broke") {
-        html += `<text x="${pad.l + 8}" y="${H - pad.b - 8}" fill="var(--muted-foreground)" font-size="12" font-weight="600">Broke &amp; behind</text>`;
-      }
-      if (state.zoom === "full" || state.zoom === "ready") {
-        html += `<text x="${W - pad.r - 8}" y="${H - pad.b - 8}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-weight="600">Ready but broke</text>`;
-      }
-
-      html += `<text x="${pad.l}" y="${H - 10}" fill="var(--muted-foreground)" font-size="12">← Not ready</text>`;
-      html += `<text x="${W - pad.r}" y="${H - 10}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">Ready to buy →</text>`;
-      html += `<text x="${W / 2}" y="18" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">↑ Big budget</text>`;
-      html += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">↓ Small budget</text>`;
-
-      if (state.lens === "pebridge" && (state.zoom === "full" || state.zoom === "buying")) {
-        const x1 = sx(58), y1 = sy(60);
-        const x2 = sx(82), y2 = sy(90);
-        const cx = (x1 + x2) / 2 - 42;
-        const cy = (y1 + y2) / 2 - 32;
-        html += `<defs><marker id="peArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" /></marker></defs>`;
-        html += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2 - 8} ${y2 + 6}" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#peArrow)" />`;
-        html += `<text x="${cx - 6}" y="${cy - 8}" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">1–2 shop proofs → PE roll-ups ($166K Yr-1)</text>`;
-      }
-
-      const showAllLabels = state.zoom !== "full" || matches.length <= 28;
-      const placedLabels = [];
+      html += `
+          </g>
+          <line id="axisX50" x1="0" y1="${PAD.t}" x2="0" y2="${CHART_H - PAD.b}" stroke="var(--border)" stroke-width="1.5" />
+          <line id="axisY50" x1="${PAD.l}" y1="0" x2="${CHART_W - PAD.r}" y2="0" stroke="var(--border)" stroke-width="1.5" />
+          <g id="peBridgeGroup" style="display:${state.lens === "pebridge" ? "" : "none"}">
+            <path id="peBridgePath" d="" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#peArrow)" />
+            <text id="peBridgeText" x="0" y="0" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">1–2 shop proofs → PE roll-ups ($166K Yr-1)</text>
+          </g>
+          <g id="trailsGroup">
+      `;
 
       const sorted = [...INDUSTRIES].sort((a, z) => {
         const aScore = (a.name === state.selectedName ? 4 : 0) + (state.pinned.includes(a.name) ? 2 : 0) + (matchSet.has(a.name) ? 1 : 0);
@@ -1307,91 +1451,111 @@
       });
 
       sorted.forEach(ind => {
-        if (ind.x < b.xMin || ind.x > b.xMax || ind.y < b.yMin || ind.y > b.yMax) return;
-        const cx = sx(ind.x);
-        const cy = sy(ind.y);
+        const isMatch = matchSet.has(ind.name);
+        const isShifted = ind.x !== ind.baseX || ind.y !== ind.baseY;
+        if (isShifted && isMatch) {
+          const safeName = ind.name.replace(/"/g, "&quot;");
+          html += `<line class="shift-line" data-name="${safeName}" x1="0" y1="0" x2="0" y2="0" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7" />`;
+          html += `<circle class="shift-ghost" data-name="${safeName}" cx="0" cy="0" r="3.5" fill="none" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7" />`;
+        }
+      });
+
+      html += `</g><g id="nodesGroup">`;
+
+      sorted.forEach(ind => {
         const isMatch = matchSet.has(ind.name);
         const isSelected = ind.name === state.selectedName;
         const isPinned = state.pinned.includes(ind.name);
         const color = `var(${CATEGORIES[ind.cat].colorVar})`;
-
         const r = isSelected ? 7.5 : isPinned ? 6.5 : isMatch ? 5.2 : 3.5;
         const opacity = isMatch ? 1 : 0.16;
         const isResearched = ind.source === "researched" || ind.source === "custom";
-        const isShifted = ind.x !== ind.baseX || ind.y !== ind.baseY;
+        const safeName = ind.name.replace(/"/g, "&quot;");
+        const rankPrefix = (ind.top13 && (state.lens === "top13" || state.lens === "wideopen" || isSelected || isPinned))
+          ? `#${ind.top13.rank} ` : "";
+        const labelTxt = `${rankPrefix}${ind.name}`;
 
-        if (isShifted && isMatch) {
-          const bx = sx(ind.baseX);
-          const by = sy(ind.baseY);
-          html += `<line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7" />`;
-          html += `<circle cx="${bx}" cy="${by}" r="3.5" fill="none" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7" />`;
-        }
-
-        html += `<g class="industry-node cursor-pointer" data-name="${ind.name.replace(/"/g, "&quot;")}" opacity="${opacity}">`;
+        html += `<g class="industry-node cursor-pointer" data-name="${safeName}" opacity="${opacity}" transform="translate(0,0)">`;
+        html += `<circle class="node-hover-halo" cx="0" cy="0" r="11" fill="${color}" opacity="0" pointer-events="none" />`;
         if (isSelected) {
-          html += `<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="var(--primary)" stroke-width="2" />`;
+          html += `<circle cx="0" cy="0" r="12" fill="none" stroke="var(--primary)" stroke-width="2" />`;
         } else if (isPinned) {
-          html += `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 2" />`;
+          html += `<circle cx="0" cy="0" r="10" fill="none" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 2" />`;
         } else if (ind.top13 && state.lens === "top13") {
-          html += `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="var(--foreground)" stroke-width="1.2" stroke-opacity="0.7" />`;
+          html += `<circle cx="0" cy="0" r="9" fill="none" stroke="var(--foreground)" stroke-width="1.2" stroke-opacity="0.7" />`;
         }
 
         if (isResearched) {
           const d = r * 1.28;
-          html += `<polygon points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
+          html += `<polygon class="node-shape" points="0,${-d} ${d},0 0,${d} ${-d},0" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
         } else {
-          html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
+          html += `<circle class="node-shape" cx="0" cy="0" r="${r}" fill="${color}" stroke="var(--background)" stroke-width="1.2" />`;
         }
-
-        const wantLabel = isMatch && (
-          isSelected || isPinned || showAllLabels ||
-          (state.lens === "all" && KEY_LABELS_FULL.has(ind.name))
-        );
-
-        if (wantLabel) {
-          const rankPrefix = (ind.top13 && (state.lens === "top13" || state.lens === "wideopen" || isSelected || isPinned))
-            ? `#${ind.top13.rank} ` : "";
-          const labelTxt = `${rankPrefix}${ind.name}`;
-          const approxW = labelTxt.length * 6.7;
-          const anchorRight = (cx + 12 + approxW) > (W - pad.r);
-          const lx = anchorRight ? cx - 9 : cx + 9;
-          const ly = cy + 4;
-          const box = {
-            x1: anchorRight ? lx - approxW : lx,
-            x2: anchorRight ? lx : lx + approxW,
-            y1: ly - 11,
-            y2: ly + 3
-          };
-
-          const overlaps = placedLabels.some(p =>
-            !(box.x2 < p.x1 || box.x1 > p.x2 || box.y2 < p.y1 || box.y1 > p.y2)
-          );
-
-          if (isSelected || isPinned || !overlaps) {
-            placedLabels.push(box);
-            html += `<text x="${lx}" y="${ly}" text-anchor="${anchorRight ? "end" : "start"}" fill="var(--foreground)" font-size="12" font-weight="${isSelected || isPinned ? "600" : "400"}">${escapeXml(labelTxt)}</text>`;
-          }
-        }
+        html += `<text class="node-label" x="9" y="4" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="${isSelected || isPinned ? "600" : "400"}" style="display:none">${escapeXml(labelTxt)}</text>`;
         html += `</g>`;
       });
 
+      html += `
+          </g>
+        </g>
+        <g pointer-events="none">
+          <text id="quadRich" x="${PAD.l + 8}" y="${PAD.t + 16}" fill="var(--muted-foreground)" font-size="12" font-weight="600">Rich but slow</text>
+          <text id="quadBuying" x="${CHART_W - PAD.r - 8}" y="${PAD.t + 16}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Buying now</text>
+          <text id="quadBroke" x="${PAD.l + 8}" y="${CHART_H - PAD.b - 8}" fill="var(--muted-foreground)" font-size="12" font-weight="600">Broke &amp; behind</text>
+          <text id="quadReady" x="${CHART_W - PAD.r - 8}" y="${CHART_H - PAD.b - 8}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-weight="600">Ready but broke</text>
+          <text x="${PAD.l}" y="${CHART_H - 10}" fill="var(--muted-foreground)" font-size="12">← Not ready</text>
+          <text x="${CHART_W - PAD.r}" y="${CHART_H - 10}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">Ready to buy →</text>
+          <text x="${CHART_W / 2}" y="18" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">↑ Big budget</text>
+          <text x="${CHART_W / 2}" y="${CHART_H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">↓ Small budget</text>
+        </g>
+      `;
+
       svg.innerHTML = html;
 
-      svg.querySelectorAll(".industry-node").forEach(node => {
-        node.addEventListener("click", () => {
-          state.selectedName = node.dataset.name;
-          renderMatrix();
-          renderInspector();
-        });
-        node.addEventListener("mouseenter", () => {
-          const ind = INDUSTRIES.find(i => i.name === node.dataset.name);
-          if (!ind) return;
-          const qLabel = quadLabel(ind.quad);
-          const rankText = ind.top13 ? ` · Top 13 #${ind.top13.rank} (${ind.top13.read})` : "";
-          document.getElementById("hoverTooltip").innerHTML =
-            `<span class="text-[var(--foreground)] font-medium">${escapeHtml(ind.name)} · ${qLabel}${escapeHtml(rankText)}</span><span class="font-mono tabular-nums">Readiness ${ind.x} · Budget ${ind.y}</span>`;
-        });
+      const byName = new Map(sorted.map(i => [i.name, i]));
+      const nodeEls = Array.from(svg.querySelectorAll("#nodesGroup > .industry-node")).map(el => {
+        const ind = byName.get(el.dataset.name);
+        const labelEl = el.querySelector(".node-label");
+        const txt = labelEl ? labelEl.textContent : ind.name;
+        return {
+          el,
+          labelEl,
+          ind,
+          isMatch: matchSet.has(ind.name),
+          isSelected: ind.name === state.selectedName,
+          isPinned: state.pinned.includes(ind.name),
+          approxW: txt.length * 6.7,
+          lastRight: null,
+          lastShown: false
+        };
       });
+
+      const trails = Array.from(svg.querySelectorAll("#trailsGroup > .shift-line")).map(lineEl => {
+        const name = lineEl.dataset.name;
+        const ind = byName.get(name);
+        const ghostEl = svg.querySelector(`#trailsGroup > .shift-ghost[data-name="${CSS.escape(name)}"]`);
+        return { ind, lineEl, ghostEl };
+      });
+
+      matrixScene = {
+        matchCount: matches.length,
+        bnRect: svg.getElementById("bnRect"),
+        axisX50: svg.getElementById("axisX50"),
+        axisY50: svg.getElementById("axisY50"),
+        gridV: Array.from(svg.querySelectorAll("#gridGroup > .grid-v")).map(el => ({ el, kind: el.dataset.kind, val: +el.dataset.val })),
+        gridH: Array.from(svg.querySelectorAll("#gridGroup > .grid-h")).map(el => ({ el, kind: el.dataset.kind, val: +el.dataset.val })),
+        peBridgeGroup: svg.getElementById("peBridgeGroup"),
+        peBridgePath: svg.getElementById("peBridgePath"),
+        peBridgeText: svg.getElementById("peBridgeText"),
+        quadRich: svg.getElementById("quadRich"),
+        quadBuying: svg.getElementById("quadBuying"),
+        quadBroke: svg.getElementById("quadBroke"),
+        quadReady: svg.getElementById("quadReady"),
+        trails,
+        nodes: nodeEls
+      };
+
+      applyCameraToScene();
 
       document.querySelectorAll(".lens-btn").forEach(btn => {
         const active = btn.dataset.lens === state.lens;
@@ -1399,18 +1563,141 @@
           ? "lens-btn px-2.5 py-1 rounded-full text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"
           : "lens-btn px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
       });
-      document.querySelectorAll(".zoom-btn").forEach(btn => {
-        const active = btn.dataset.zoom === state.zoom;
-        btn.className = active
-          ? "zoom-btn px-2.5 py-1 rounded-md text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"
-          : "zoom-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
-      });
+      updateZoomButtonUI();
       document.querySelectorAll(".cat-btn").forEach(btn => {
         const active = btn.dataset.cat === state.cat;
         btn.className = active
           ? "cat-btn px-2 py-0.5 rounded-md text-xs border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium inline-flex items-center gap-1.5"
           : "cat-btn px-2 py-0.5 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] inline-flex items-center gap-1.5";
       });
+    }
+
+    function applyCameraToScene() {
+      if (!matrixScene) return;
+      const b = camBounds(cam);
+      const sx = x => PAD.l + ((x - b.xMin) / (b.xMax - b.xMin)) * PW;
+      const sy = y => PAD.t + (1 - (y - b.yMin) / (b.yMax - b.yMin)) * PH;
+
+      const x50 = sx(50);
+      const y50 = sy(50);
+
+      const bnX = Math.max(PAD.l, Math.min(CHART_W - PAD.r, x50));
+      const bnY = PAD.t;
+      const bnW = Math.max(0, (CHART_W - PAD.r) - bnX);
+      const bnH = Math.max(0, Math.min(CHART_H - PAD.b, y50) - bnY);
+      matrixScene.bnRect.setAttribute("x", bnX.toFixed(1));
+      matrixScene.bnRect.setAttribute("y", bnY.toFixed(1));
+      matrixScene.bnRect.setAttribute("width", bnW.toFixed(1));
+      matrixScene.bnRect.setAttribute("height", bnH.toFixed(1));
+
+      matrixScene.axisX50.setAttribute("x1", x50.toFixed(1));
+      matrixScene.axisX50.setAttribute("x2", x50.toFixed(1));
+      matrixScene.axisY50.setAttribute("y1", y50.toFixed(1));
+      matrixScene.axisY50.setAttribute("y2", y50.toFixed(1));
+
+      const fineOpacity = Math.max(0, Math.min(0.65, (cam.scale - 1.4) * 0.65)).toFixed(2);
+      matrixScene.gridV.forEach(g => {
+        const px = sx(g.val);
+        g.el.setAttribute("x1", px.toFixed(1));
+        g.el.setAttribute("x2", px.toFixed(1));
+        if (g.kind === "fine") g.el.setAttribute("opacity", fineOpacity);
+      });
+      matrixScene.gridH.forEach(g => {
+        const py = sy(g.val);
+        g.el.setAttribute("y1", py.toFixed(1));
+        g.el.setAttribute("y2", py.toFixed(1));
+        if (g.kind === "fine") g.el.setAttribute("opacity", fineOpacity);
+      });
+
+      const showRich   = b.xMin < 50 && b.yMax > 50;
+      const showBuying = b.xMax > 50 && b.yMax > 50;
+      const showBroke  = b.xMin < 50 && b.yMin < 50;
+      const showReady  = b.xMax > 50 && b.yMin < 50;
+      matrixScene.quadRich.style.display   = showRich ? "" : "none";
+      matrixScene.quadBuying.style.display = showBuying ? "" : "none";
+      matrixScene.quadBroke.style.display  = showBroke ? "" : "none";
+      matrixScene.quadReady.style.display  = showReady ? "" : "none";
+
+      if (state.lens === "pebridge") {
+        const x1 = sx(58), y1 = sy(60);
+        const x2 = sx(82), y2 = sy(90);
+        const cx = (x1 + x2) / 2 - 42;
+        const cy = (y1 + y2) / 2 - 32;
+        matrixScene.peBridgePath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${(x2 - 8).toFixed(1)} ${(y2 + 6).toFixed(1)}`);
+        matrixScene.peBridgeText.setAttribute("x", (cx - 6).toFixed(1));
+        matrixScene.peBridgeText.setAttribute("y", (cy - 8).toFixed(1));
+      }
+
+      matrixScene.trails.forEach(t => {
+        const bx = sx(t.ind.baseX), by = sy(t.ind.baseY);
+        const cx = sx(t.ind.x), cy = sy(t.ind.y);
+        t.lineEl.setAttribute("x1", bx.toFixed(1));
+        t.lineEl.setAttribute("y1", by.toFixed(1));
+        t.lineEl.setAttribute("x2", cx.toFixed(1));
+        t.lineEl.setAttribute("y2", cy.toFixed(1));
+        if (t.ghostEl) {
+          t.ghostEl.setAttribute("cx", bx.toFixed(1));
+          t.ghostEl.setAttribute("cy", by.toFixed(1));
+        }
+      });
+
+      const showAllLabels = cam.scale >= 1.45 || matrixScene.matchCount <= 28;
+      const placedLabels = [];
+
+      // Highest-priority nodes are last in array; iterate reverse for label placement priority
+      const labelOrder = [];
+      for (let i = matrixScene.nodes.length - 1; i >= 0; i--) {
+        const node = matrixScene.nodes[i];
+        const ind = node.ind;
+        const inView = ind.x >= b.xMin - 4 && ind.x <= b.xMax + 4 && ind.y >= b.yMin - 4 && ind.y <= b.yMax + 4;
+        if (!inView) {
+          if (node.el.style.display !== "none") node.el.style.display = "none";
+          continue;
+        }
+        const px = sx(ind.x);
+        const py = sy(ind.y);
+        if (node.el.style.display !== "") node.el.style.display = "";
+        node.el.setAttribute("transform", `translate(${px.toFixed(2)}, ${py.toFixed(2)})`);
+        labelOrder.push({ node, px, py });
+      }
+
+      labelOrder.forEach(({ node, px, py }) => {
+        const wantLabel = node.isMatch && (
+          node.isSelected || node.isPinned || showAllLabels ||
+          (state.lens === "all" && KEY_LABELS_FULL.has(node.ind.name))
+        );
+        let showNow = false;
+        if (wantLabel) {
+          const anchorRight = (px + 12 + node.approxW) > (CHART_W - PAD.r);
+          const lx = anchorRight ? px - 9 : px + 9;
+          const ly = py + 4;
+          const box = {
+            x1: anchorRight ? lx - node.approxW : lx,
+            x2: anchorRight ? lx : lx + node.approxW,
+            y1: ly - 11,
+            y2: ly + 3
+          };
+          const overlaps = placedLabels.some(p =>
+            !(box.x2 < p.x1 || box.x1 > p.x2 || box.y2 < p.y1 || box.y1 > p.y2)
+          );
+          if (node.isSelected || node.isPinned || !overlaps) {
+            placedLabels.push(box);
+            showNow = true;
+            if (node.lastRight !== anchorRight) {
+              node.labelEl.setAttribute("x", anchorRight ? "-9" : "9");
+              node.labelEl.setAttribute("text-anchor", anchorRight ? "end" : "start");
+              node.lastRight = anchorRight;
+            }
+          }
+        }
+        if (node.lastShown !== showNow) {
+          node.labelEl.style.display = showNow ? "" : "none";
+          node.lastShown = showNow;
+        }
+      });
+
+      const resetHud = document.getElementById("zoomResetBtn");
+      if (resetHud) resetHud.textContent = `${cam.scale.toFixed(1)}×`;
     }
 
     function quadLabel(q) {
@@ -2056,10 +2343,13 @@
       });
       document.querySelectorAll(".zoom-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.zoom = btn.dataset.zoom;
-          renderMatrix();
+          animateToPreset(btn.dataset.zoom);
         });
       });
+      document.getElementById("zoomInBtn").addEventListener("click", () => zoomByFactor(1.45));
+      document.getElementById("zoomOutBtn").addEventListener("click", () => zoomByFactor(1 / 1.45));
+      document.getElementById("zoomResetBtn").addEventListener("click", () => animateToPreset("full"));
+      setupMatrixInteractions();
       document.querySelectorAll(".cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.cat = btn.dataset.cat;
@@ -2214,6 +2504,213 @@
       renderMatrix();
       renderInspector();
       switchTab("matrix");
+    }
+
+    function setupMatrixInteractions() {
+      const vp = document.getElementById("matrixViewport");
+      const svg = document.getElementById("matrixSvg");
+      const activePointers = new Map();
+      let panOrigin = null;
+      let pinchOrigin = null;
+      let lastMoveTs = 0;
+      let lastHoverName = null;
+
+      svg.addEventListener("click", e => {
+        if (performance.now() < suppressClickUntil) return;
+        const node = e.target.closest(".industry-node");
+        if (!node) return;
+        state.selectedName = node.dataset.name;
+        renderMatrix();
+        renderInspector();
+      });
+
+      svg.addEventListener("dblclick", e => {
+        const pt = clientToSvg(e.clientX, e.clientY);
+        inertia.vx = 0;
+        inertia.vy = 0;
+        if (targetCam.scale >= 3.2) {
+          animateToPreset("full");
+        } else {
+          zoomTowardSvgPoint(Math.min(MAX_SCALE, Math.max(2.2, targetCam.scale * 1.9)), pt.px, pt.py, false);
+        }
+      });
+
+      svg.addEventListener("pointermove", e => {
+        if (isInteracting || activePointers.size > 0) return;
+        const node = e.target.closest(".industry-node");
+        const name = node ? node.dataset.name : null;
+        if (name === lastHoverName) return;
+        lastHoverName = name;
+        if (!name) return;
+        const ind = INDUSTRIES.find(i => i.name === name);
+        if (!ind) return;
+        const qLabel = quadLabel(ind.quad);
+        const rankText = ind.top13 ? ` · Top 13 #${ind.top13.rank} (${ind.top13.read})` : "";
+        document.getElementById("hoverTooltip").innerHTML =
+          `<span class="text-[var(--foreground)] font-medium">${escapeHtml(ind.name)} · ${qLabel}${escapeHtml(rankText)}</span><span class="font-mono tabular-nums">Readiness ${ind.x} · Budget ${ind.y}</span>`;
+      });
+
+      vp.addEventListener("pointerdown", e => {
+        if (e.target.closest("#zoomHud")) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { vp.setPointerCapture(e.pointerId); } catch {}
+        inertia.vx = 0;
+        inertia.vy = 0;
+        lastMoveTs = performance.now();
+
+        if (activePointers.size === 1) {
+          panOrigin = {
+            x: e.clientX,
+            y: e.clientY,
+            cam: { ...cam },
+            dragged: false
+          };
+          pinchOrigin = null;
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const mx = (pts[0].x + pts[1].x) / 2;
+          const my = (pts[0].y + pts[1].y) / 2;
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          isInteracting = true;
+          vp.classList.add("is-panning");
+          suppressClickUntil = performance.now() + 260;
+          panOrigin = null;
+          pinchOrigin = {
+            dist,
+            mx,
+            my,
+            cam: { ...cam }
+          };
+        }
+      });
+
+      vp.addEventListener("pointermove", e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const now = performance.now();
+        const dt = Math.max(0.004, Math.min(0.05, (now - lastMoveTs) / 1000));
+        lastMoveTs = now;
+
+        if (activePointers.size === 2 && pinchOrigin) {
+          const pts = Array.from(activePointers.values());
+          const mx = (pts[0].x + pts[1].x) / 2;
+          const my = (pts[0].y + pts[1].y) / 2;
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinchOrigin.cam.scale * (dist / pinchOrigin.dist)));
+
+          const prevSvg = clientToSvg(pinchOrigin.mx, pinchOrigin.my);
+          const curSvg = clientToSvg(mx, my);
+          const worldPt = svgToData(prevSvg.px, prevSvg.py, pinchOrigin.cam);
+          const u = (curSvg.px - PAD.l) / PW;
+          const v = 1 - (curSvg.py - PAD.t) / PH;
+          const newSpan = 100 / newScale;
+
+          const next = clampCamera({
+            cx: worldPt.x - (u - 0.5) * newSpan,
+            cy: worldPt.y - (v - 0.5) * newSpan,
+            scale: newScale
+          });
+          targetCam = next;
+          cam = { ...next };
+          state.zoom = next.scale <= 1.01 ? "full" : "custom";
+          applyCameraToScene();
+          updateZoomButtonUI();
+          suppressClickUntil = now + 260;
+          return;
+        }
+
+        if (activePointers.size === 1 && panOrigin) {
+          const dxPx = e.clientX - panOrigin.x;
+          const dyPx = e.clientY - panOrigin.y;
+          if (!panOrigin.dragged && Math.hypot(dxPx, dyPx) < 4) return;
+
+          panOrigin.dragged = true;
+          isInteracting = true;
+          vp.classList.add("is-panning");
+          suppressClickUntil = now + 220;
+
+          const rect = svg.getBoundingClientRect();
+          const scaleRatioX = CHART_W / (rect.width || CHART_W);
+          const scaleRatioY = CHART_H / (rect.height || CHART_H);
+          const span = 100 / panOrigin.cam.scale;
+          const dxData = -((dxPx * scaleRatioX) / PW) * span;
+          const dyData = ((dyPx * scaleRatioY) / PH) * span;
+
+          const prevCx = cam.cx;
+          const prevCy = cam.cy;
+          const next = clampCamera({
+            cx: panOrigin.cam.cx + dxData,
+            cy: panOrigin.cam.cy + dyData,
+            scale: panOrigin.cam.scale
+          });
+          const instVx = (next.cx - prevCx) / dt;
+          const instVy = (next.cy - prevCy) / dt;
+          inertia.vx = inertia.vx * 0.45 + instVx * 0.55;
+          inertia.vy = inertia.vy * 0.45 + instVy * 0.55;
+
+          targetCam = next;
+          cam = { ...next };
+          applyCameraToScene();
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 1) {
+          const rem = Array.from(activePointers.values())[0];
+          panOrigin = { x: rem.x, y: rem.y, cam: { ...cam }, dragged: true };
+          pinchOrigin = null;
+        } else if (activePointers.size === 0) {
+          const hadDrag = (panOrigin && panOrigin.dragged) || !!pinchOrigin;
+          isInteracting = false;
+          vp.classList.remove("is-panning");
+          panOrigin = null;
+          pinchOrigin = null;
+          if (hadDrag && (Math.abs(inertia.vx) > 0.25 || Math.abs(inertia.vy) > 0.25)) {
+            startCameraLoop();
+          } else {
+            inertia.vx = 0;
+            inertia.vy = 0;
+          }
+        }
+      }
+
+      vp.addEventListener("pointerup", endPointer);
+      vp.addEventListener("pointercancel", endPointer);
+
+      vp.addEventListener("wheel", e => {
+        const isPinch = e.ctrlKey;
+        const isWheelZoom = !isPinch && (e.deltaMode !== 0 || (Math.abs(e.deltaX) === 0 && Math.abs(e.deltaY) >= 48));
+        if (isPinch || isWheelZoom) {
+          e.preventDefault();
+          inertia.vx = 0;
+          inertia.vy = 0;
+          const pt = clientToSvg(e.clientX, e.clientY);
+          const k = isPinch ? 0.012 : 0.0022;
+          const factor = Math.exp(-e.deltaY * k);
+          zoomTowardSvgPoint(targetCam.scale * factor, pt.px, pt.py, false);
+          return;
+        }
+        if (targetCam.scale > 1.02) {
+          e.preventDefault();
+          inertia.vx = 0;
+          inertia.vy = 0;
+          const rect = svg.getBoundingClientRect();
+          const scaleRatioX = CHART_W / (rect.width || CHART_W);
+          const scaleRatioY = CHART_H / (rect.height || CHART_H);
+          const span = 100 / targetCam.scale;
+          targetCam = clampCamera({
+            cx: targetCam.cx + ((e.deltaX * scaleRatioX) / PW) * span,
+            cy: targetCam.cy - ((e.deltaY * scaleRatioY) / PH) * span,
+            scale: targetCam.scale
+          });
+          startCameraLoop();
+        }
+      }, { passive: false });
+
+      vp.addEventListener("gesturestart", e => e.preventDefault());
+      vp.addEventListener("gesturechange", e => e.preventDefault());
     }
 
     init();
