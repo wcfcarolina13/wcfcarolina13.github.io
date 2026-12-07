@@ -81,7 +81,7 @@
       cursor: grab;
     }
     .matrix-viewport.is-panning { cursor: grabbing; }
-    .matrix-viewport svg { display: block; width: 100%; height: auto; }
+    #matrixSvg { display: block; width: 100%; height: auto; }
     .industry-node:hover .node-hover-halo { opacity: 0.45; }
     .graph3d-viewport {
       touch-action: none;
@@ -90,6 +90,37 @@
       cursor: grab;
     }
     .graph3d-viewport.is-grabbing { cursor: grabbing; }
+    .chart-pinch-hint {
+      transition: opacity 280ms ease, transform 280ms ease;
+    }
+    .chart-pinch-hint.is-dismissed {
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+    }
+    @keyframes pinchFingerTL {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-5px, -5px); }
+    }
+    @keyframes pinchFingerBR {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(5px, 5px); }
+    }
+    @keyframes pinchRingPulse {
+      0%, 100% { transform: scale(0.84); opacity: 0.35; }
+      50% { transform: scale(1.18); opacity: 0.85; }
+    }
+    .pinch-anim-tl { transform-box: fill-box; transform-origin: center; animation: pinchFingerTL 2.1s ease-in-out infinite; }
+    .pinch-anim-br { transform-box: fill-box; transform-origin: center; animation: pinchFingerBR 2.1s ease-in-out infinite; }
+    .pinch-anim-ring { transform-box: fill-box; transform-origin: center; animation: pinchRingPulse 2.1s ease-in-out infinite; }
+    .chart-pinch-hint.is-dismissed .pinch-anim-tl,
+    .chart-pinch-hint.is-dismissed .pinch-anim-br,
+    .chart-pinch-hint.is-dismissed .pinch-anim-ring {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pinch-anim-tl, .pinch-anim-br, .pinch-anim-ring { animation: none; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -232,6 +263,27 @@
             </div>
             <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
               <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
+              <div id="matrixPinchHint" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 chart-pinch-hint" aria-live="polite">
+                <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md shadow-xl">
+                  <svg class="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <circle class="pinch-anim-ring" cx="18" cy="18" r="9" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3" />
+                    <g class="pinch-anim-tl">
+                      <line x1="15" y1="15" x2="9" y2="9" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" />
+                      <polyline points="13,9 9,9 9,13" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="9" cy="9" r="3" fill="var(--primary)" stroke="var(--foreground)" stroke-width="1.2" />
+                    </g>
+                    <g class="pinch-anim-br">
+                      <line x1="21" y1="21" x2="27" y2="27" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" />
+                      <polyline points="23,27 27,27 27,23" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="27" cy="27" r="3" fill="var(--primary)" stroke="var(--foreground)" stroke-width="1.2" />
+                    </g>
+                  </svg>
+                  <div class="text-left leading-tight">
+                    <div class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">Pinch to zoom</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Scroll or pinch · Drag to pan</div>
+                  </div>
+                </div>
+              </div>
               <div id="zoomHud" class="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
                 <button id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
                 <button id="zoomResetBtn" type="button" title="Reset view (Full 2×2)" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">1.0×</button>
@@ -266,6 +318,27 @@
               <canvas id="graph3dCanvas" class="w-full h-full block"></canvas>
               <div id="graph3dBadge" class="pointer-events-none absolute top-2.5 left-3 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-sm text-[11px] font-mono text-[var(--muted-foreground)]">
                 Obsidian 3D Web · Loading...
+              </div>
+              <div id="graph3dPinchHint" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 chart-pinch-hint" aria-live="polite">
+                <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md shadow-xl">
+                  <svg class="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <circle class="pinch-anim-ring" cx="18" cy="18" r="9" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3" />
+                    <g class="pinch-anim-tl">
+                      <line x1="15" y1="15" x2="9" y2="9" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" />
+                      <polyline points="13,9 9,9 9,13" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="9" cy="9" r="3" fill="var(--primary)" stroke="var(--foreground)" stroke-width="1.2" />
+                    </g>
+                    <g class="pinch-anim-br">
+                      <line x1="21" y1="21" x2="27" y2="27" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" />
+                      <polyline points="23,27 27,27 27,23" stroke="var(--foreground)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="27" cy="27" r="3" fill="var(--primary)" stroke="var(--foreground)" stroke-width="1.2" />
+                    </g>
+                  </svg>
+                  <div class="text-left leading-tight">
+                    <div class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">Pinch to zoom</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Drag to orbit · Scroll or pinch to zoom</div>
+                  </div>
+                </div>
               </div>
               <div id="zoom3dHud" class="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
                 <button id="zoom3dOutBtn" type="button" title="Zoom out 3D" aria-label="Zoom out 3D" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
@@ -4360,14 +4433,17 @@ Best,
         start3DLoop();
       });
       document.getElementById("zoom3dInBtn").addEventListener("click", () => {
+        dismissChartHints();
         cam3dTarget.dist = Math.max(220, cam3dTarget.dist * 0.78);
         start3DLoop();
       });
       document.getElementById("zoom3dOutBtn").addEventListener("click", () => {
+        dismissChartHints();
         cam3dTarget.dist = Math.min(1350, cam3dTarget.dist * 1.28);
         start3DLoop();
       });
       document.getElementById("zoom3dResetBtn").addEventListener("click", () => {
+        dismissChartHints();
         cam3dTarget = { yaw: 0.45, pitch: 0.24, dist: 450, panX: 0, panY: 0 };
         vel3d = { yaw: 0, pitch: 0 };
         start3DLoop();
@@ -4381,12 +4457,13 @@ Best,
       });
       document.querySelectorAll(".zoom-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+          dismissChartHints();
           animateToPreset(btn.dataset.zoom);
         });
       });
-      document.getElementById("zoomInBtn").addEventListener("click", () => zoomByFactor(1.45));
-      document.getElementById("zoomOutBtn").addEventListener("click", () => zoomByFactor(1 / 1.45));
-      document.getElementById("zoomResetBtn").addEventListener("click", () => animateToPreset("full"));
+      document.getElementById("zoomInBtn").addEventListener("click", () => { dismissChartHints(); zoomByFactor(1.45); });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => { dismissChartHints(); zoomByFactor(1 / 1.45); });
+      document.getElementById("zoomResetBtn").addEventListener("click", () => { dismissChartHints(); animateToPreset("full"); });
       setupMatrixInteractions();
       document.querySelectorAll(".cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -4577,6 +4654,19 @@ Best,
       switchChartView(state.chartView);
     }
 
+    let chartHintDismissed = false;
+    function dismissChartHints() {
+      if (chartHintDismissed) return;
+      chartHintDismissed = true;
+      ["matrixPinchHint", "graph3dPinchHint"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("is-dismissed");
+          el.setAttribute("aria-hidden", "true");
+        }
+      });
+    }
+
     function setupMatrixInteractions() {
       const vp = document.getElementById("matrixViewport");
       const svg = document.getElementById("matrixSvg");
@@ -4587,6 +4677,7 @@ Best,
       let lastHoverName = null;
 
       svg.addEventListener("click", e => {
+        dismissChartHints();
         if (performance.now() < suppressClickUntil) return;
         const node = e.target.closest(".industry-node");
         if (!node) return;
@@ -4596,6 +4687,7 @@ Best,
       });
 
       svg.addEventListener("dblclick", e => {
+        dismissChartHints();
         const pt = clientToSvg(e.clientX, e.clientY);
         inertia.vx = 0;
         inertia.vy = 0;
@@ -4622,6 +4714,7 @@ Best,
       });
 
       vp.addEventListener("pointerdown", e => {
+        dismissChartHints();
         if (e.target.closest("#zoomHud")) return;
         if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4751,6 +4844,7 @@ Best,
       vp.addEventListener("pointercancel", endPointer);
 
       vp.addEventListener("wheel", e => {
+        dismissChartHints();
         const isPinch = e.ctrlKey;
         const isWheelZoom = !isPinch && (e.deltaMode !== 0 || (Math.abs(e.deltaX) === 0 && Math.abs(e.deltaY) >= 48));
         if (isPinch || isWheelZoom) {
@@ -4780,8 +4874,9 @@ Best,
         }
       }, { passive: false });
 
-      vp.addEventListener("gesturestart", e => e.preventDefault());
-      vp.addEventListener("gesturechange", e => e.preventDefault());
+      vp.addEventListener("touchstart", () => dismissChartHints(), { passive: true });
+      vp.addEventListener("gesturestart", e => { dismissChartHints(); e.preventDefault(); });
+      vp.addEventListener("gesturechange", e => { dismissChartHints(); e.preventDefault(); });
     }
 
     // 3D OBSIDIAN KNOWLEDGE WEB ENGINE
@@ -5305,6 +5400,7 @@ Best,
       let lastTs = performance.now();
 
       vp.addEventListener("pointerdown", e => {
+        dismissChartHints();
         if (e.target.closest("#zoom3dHud")) return;
         ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { vp.setPointerCapture(e.pointerId); } catch {}
@@ -5441,13 +5537,15 @@ Best,
       vp.addEventListener("pointercancel", release3D);
       vp.addEventListener("contextmenu", e => e.preventDefault());
       vp.addEventListener("wheel", e => {
+        dismissChartHints();
         e.preventDefault();
         const factor = Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.002));
         cam3dTarget.dist = Math.max(220, Math.min(1350, cam3dTarget.dist * factor));
         start3DLoop();
       }, { passive: false });
-      vp.addEventListener("gesturestart", e => e.preventDefault());
-      vp.addEventListener("gesturechange", e => e.preventDefault());
+      vp.addEventListener("touchstart", () => dismissChartHints(), { passive: true });
+      vp.addEventListener("gesturestart", e => { dismissChartHints(); e.preventDefault(); });
+      vp.addEventListener("gesturechange", e => { dismissChartHints(); e.preventDefault(); });
       window.addEventListener("resize", () => {
         if (state.chartView === "3d") resize3DCanvas();
       });
