@@ -243,9 +243,16 @@
                 </span>
               </div>
               <div class="flex items-center gap-2">
-                <button id="toggle2DLinksBtn" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium text-[var(--foreground)] hover:bg-[var(--secondary)]">Links: On</button>
+                <button id="toggle2DLinksBtn" type="button" class="px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Connections: Off</button>
                 <span>Click dot to inspect · Pinch / scroll to zoom · Drag to pan</span>
               </div>
+            </div>
+            <div id="links2DLegend" class="hidden flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-[11px] text-[var(--muted-foreground)]">
+              <div class="flex flex-wrap items-center gap-3">
+                <span><strong class="text-[var(--foreground)]">Solid ──▶</strong> Outbound (from selected)</span>
+                <span><strong class="text-[var(--foreground)]">Dashed ┄┄▶</strong> Inbound (into selected)</span>
+              </div>
+              <span>Hover any connected dot or sidebar pill to isolate &amp; read direction</span>
             </div>
             <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
               <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
@@ -1411,11 +1418,11 @@
     }
 
     const LINK_TYPES = {
-      pe_rollup: { label: "PE Roll-Up",               short: "PE",        color: "#fbbf24" },
-      capital:   { label: "Capital & Network",       short: "Capital",   color: "#60a5fa" },
-      subsector: { label: "Subsector & Value Chain", short: "Subsector", color: "#34d399" },
-      workflow:  { label: "Workflow Reuse",          short: "Workflow",  color: "#a855f7" },
-      referral:  { label: "Warm Referral Path",      short: "Referral",  color: "#ea580c" }
+      pe_rollup: { label: "PE Roll-Up",               short: "PE",        verb: "acquires / rolls up",   color: "#fbbf24" },
+      capital:   { label: "Capital & Network",       short: "Capital",   verb: "capital / deal flow to", color: "#60a5fa" },
+      subsector: { label: "Subsector & Value Chain", short: "Subsector", verb: "subsector / value chain", color: "#34d399" },
+      workflow:  { label: "Workflow Reuse",          short: "Workflow",  verb: "reusable workflow to",   color: "#a855f7" },
+      referral:  { label: "Warm Referral Path",      short: "Referral",  verb: "refers deals to",        color: "#ea580c" }
     };
 
     const INDUSTRY_LINKS = [
@@ -1630,10 +1637,16 @@
     }
 
     function getConnectedLinks(name) {
-      return getAllLinks().filter(l => l.a === name || l.b === name).map(l => ({
-        ...l,
-        other: l.a === name ? l.b : l.a
-      }));
+      return getAllLinks().filter(l => l.a === name || l.b === name).map(l => {
+        const dir = l.a === name ? "out" : "in";
+        return {
+          ...l,
+          dir,
+          fromName: l.a,
+          toName: l.b,
+          other: dir === "out" ? l.b : l.a
+        };
+      });
     }
 
     let overrides = loadOverrides();
@@ -1751,7 +1764,8 @@
       layout3d: "force",
       edgeFilter3d: "all",
       autoRotate3d: true,
-      show2DLinks: true,
+      show2DLinks: false,
+      hoveredLinkOther: null,
       lightMode: false,
       lens: "pebridge",
       zoom: "full",
@@ -2109,6 +2123,11 @@
           <marker id="peArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
           </marker>
+          ${Object.entries(LINK_TYPES).map(([k, lt]) => `
+            <marker id="linkArrow-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="${lt.color}" />
+            </marker>
+          `).join("")}
         </defs>
         <g clip-path="url(#plotClip)">
           <rect id="bnRect" x="0" y="0" width="0" height="0" fill="var(--success)" fill-opacity="0.06" />
@@ -2128,7 +2147,7 @@
           </g>
           <line id="axisX50" x1="0" y1="${PAD.t}" x2="0" y2="${CHART_H - PAD.b}" stroke="var(--border)" stroke-width="1.5" />
           <line id="axisY50" x1="${PAD.l}" y1="0" x2="${CHART_W - PAD.r}" y2="0" stroke="var(--border)" stroke-width="1.5" />
-          <g id="peBridgeGroup" style="display:${state.lens === "pebridge" ? "" : "none"}">
+          <g id="peBridgeGroup" style="display:${state.lens === "pebridge" && !state.show2DLinks ? "" : "none"}">
             <path id="peBridgePath" d="" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#peArrow)" />
             <text id="peBridgeText" x="0" y="0" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">1–2 shop proofs → PE roll-ups ($166K Yr-1)</text>
           </g>
@@ -2212,17 +2231,24 @@
       const byName = new Map(sorted.map(i => [i.name, i]));
       const links2DGroup = svg.getElementById("links2DGroup");
       const activeSelInd = byName.get(state.selectedName);
-      const selLinks = (state.show2DLinks && activeSelInd) ? getConnectedLinks(state.selectedName).filter(l => byName.has(l.other)) : [];
+      const selLinks = (state.show2DLinks && activeSelInd)
+        ? getConnectedLinks(state.selectedName).filter(l => byName.has(l.other) && matchSet.has(l.other))
+        : [];
       if (links2DGroup) {
         links2DGroup.innerHTML = selLinks.map(l => {
           const lt = LINK_TYPES[l.type] || LINK_TYPES.subsector;
-          return `<path class="link-2d-arc" data-other="${l.other.replace(/"/g, "&quot;")}" d="" fill="none" stroke="${lt.color}" stroke-width="1.6" stroke-opacity="0.55" stroke-dasharray="4 3" pointer-events="none" />`;
+          const dashAttr = l.dir === "in" ? ` stroke-dasharray="4 3"` : "";
+          const baseOp = l.dir === "out" ? "0.42" : "0.45";
+          return `<path class="link-2d-arc" data-from="${l.fromName.replace(/"/g, "&quot;")}" data-to="${l.toName.replace(/"/g, "&quot;")}" data-other="${l.other.replace(/"/g, "&quot;")}" data-dir="${l.dir}" data-type="${l.type}" d="" fill="none" stroke="${lt.color}" stroke-width="1.3" stroke-opacity="${baseOp}"${dashAttr} marker-end="url(#linkArrow-${l.type})" pointer-events="none" />`;
         }).join("");
       }
       const links2D = links2DGroup ? Array.from(links2DGroup.querySelectorAll(".link-2d-arc")).map(el => ({
         el,
-        from: activeSelInd,
-        to: byName.get(el.dataset.other)
+        from: byName.get(el.dataset.from),
+        to: byName.get(el.dataset.to),
+        other: el.dataset.other,
+        dir: el.dataset.dir,
+        type: el.dataset.type
       })).filter(item => item.from && item.to) : [];
 
       const nodeEls = Array.from(svg.querySelectorAll("#nodesGroup > .industry-node")).map(el => {
@@ -2287,12 +2313,48 @@
       });
       const showToggle2DBtn = document.getElementById("toggle2DLinksBtn");
       if (showToggle2DBtn) {
-        showToggle2DBtn.textContent = `Links: ${state.show2DLinks ? "On" : "Off"}`;
+        showToggle2DBtn.textContent = state.show2DLinks ? `Connections: On (${selLinks.length})` : "Connections: Off";
+        showToggle2DBtn.className = state.show2DLinks
+          ? "px-2.5 py-0.5 rounded-md border border-[var(--accent)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)] hover:opacity-90"
+          : "px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      }
+      const linksLegend = document.getElementById("links2DLegend");
+      if (linksLegend) {
+        linksLegend.classList.toggle("hidden", !state.show2DLinks);
       }
       if (state.chartView === "3d") {
         sync3DGraph(false);
       }
       syncSidebarUI();
+    }
+
+    function spotlight2DLink(otherName) {
+      state.hoveredLinkOther = otherName || null;
+      const arcs = document.querySelectorAll("#links2DGroup > .link-2d-arc");
+      if (!arcs.length) return;
+      let matchInfo = null;
+      const hasMatch = otherName && Array.from(arcs).some(el => el.dataset.other === otherName);
+      arcs.forEach(el => {
+        const isHit = hasMatch && el.dataset.other === otherName;
+        const baseOp = el.dataset.dir === "out" ? "0.42" : "0.45";
+        if (hasMatch) {
+          el.setAttribute("stroke-width", isHit ? "2.4" : "1.1");
+          el.setAttribute("stroke-opacity", isHit ? "0.96" : "0.10");
+          if (isHit && !matchInfo) {
+            const lt = LINK_TYPES[el.dataset.type] || LINK_TYPES.subsector;
+            matchInfo = `${el.dataset.from} → ${lt.verb} → ${el.dataset.to}`;
+          }
+        } else {
+          el.setAttribute("stroke-width", "1.3");
+          el.setAttribute("stroke-opacity", baseOp);
+        }
+      });
+      if (matchInfo) {
+        const tt = document.getElementById("hoverTooltip");
+        if (tt) {
+          tt.innerHTML = `<span class="text-[var(--foreground)] font-medium">${escapeHtml(matchInfo)}</span><span class="font-mono text-[11px]">Click to switch</span>`;
+        }
+      }
     }
 
     function applyCameraToScene() {
@@ -2370,13 +2432,26 @@
 
       if (matrixScene.links2D && matrixScene.links2D.length) {
         matrixScene.links2D.forEach(item => {
-          const x1 = sx(item.from.x), y1 = sy(item.from.y);
-          const x2 = sx(item.to.x), y2 = sy(item.to.y);
-          const mx = (x1 + x2) / 2;
-          const my = (y1 + y2) / 2;
-          const dx = x2 - x1, dy = y2 - y1;
-          const ctrlX = mx - dy * 0.14;
-          const ctrlY = my + dx * 0.14;
+          const fx = sx(item.from.x), fy = sy(item.from.y);
+          const tx = sx(item.to.x),   ty = sy(item.to.y);
+          const dx = tx - fx, dy = ty - fy;
+          const chord = Math.hypot(dx, dy);
+          if (chord < 16) {
+            item.el.setAttribute("d", `M ${fx.toFixed(1)} ${fy.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+            return;
+          }
+          const mx = (fx + tx) / 2, my = (fy + ty) / 2;
+          const bend = Math.min(36, chord * 0.14);
+          const ctrlX = mx - (dy / chord) * bend;
+          const ctrlY = my + (dx / chord) * bend;
+          const sdx = ctrlX - fx, sdy = ctrlY - fy;
+          const slen = Math.hypot(sdx, sdy) || 1;
+          const x1 = fx + (sdx / slen) * 8;
+          const y1 = fy + (sdy / slen) * 8;
+          const edx = tx - ctrlX, edy = ty - ctrlY;
+          const elen = Math.hypot(edx, edy) || 1;
+          const x2 = tx - (edx / elen) * 11;
+          const y2 = ty - (edy / elen) * 11;
           item.el.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
         });
       }
@@ -2553,7 +2628,7 @@
         `;
       }
 
-      const connLinks = getConnectedLinks(ind.name);
+      const connLinks = getConnectedLinks(ind.name).sort((a, b) => (a.dir === b.dir ? a.other.localeCompare(b.other) : a.dir === "out" ? -1 : 1));
       const otherOptions = INDUSTRIES
         .filter(i => i.name !== ind.name)
         .map(i => i.name)
@@ -2563,16 +2638,21 @@
         <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-[var(--foreground)]">Connected Industries (${connLinks.length})</span>
-            <span class="text-[11px] text-[var(--muted-foreground)]">Click pill to jump</span>
+            <button id="inspectorToggleLinksBtn" type="button" class="px-2 py-0.5 rounded-md border text-[11px] font-medium transition-colors ${state.show2DLinks ? "border-[var(--accent)] bg-[var(--secondary)] text-[var(--foreground)]" : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+              ${state.show2DLinks ? "Hide on Chart" : "Show on Chart"}
+            </button>
           </div>
           ${connLinks.length ? `
             <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5">
               ${connLinks.map(l => {
                 const lt = LINK_TYPES[l.type] || LINK_TYPES.subsector;
+                const dirArrow = l.dir === "out" ? "→" : "←";
+                const tip = `${l.fromName} → ${lt.verb} → ${l.toName}`;
                 return `
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px]">
                     <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${lt.color}" title="${escapeHtml(lt.label)}"></span>
-                    <button type="button" class="conn-jump-btn text-[var(--foreground)] hover:underline text-left" data-target="${escapeHtml(l.other)}" title="${escapeHtml(lt.label)}: ${escapeHtml(l.other)}">${escapeHtml(l.other)}</button>
+                    <span class="font-mono text-[10px]" style="color:${lt.color}" title="${l.dir === "out" ? "Outbound" : "Inbound"}">${dirArrow}</span>
+                    <button type="button" class="conn-jump-btn text-[var(--foreground)] hover:underline text-left" data-target="${escapeHtml(l.other)}" title="${escapeHtml(tip)}">${escapeHtml(l.other)}</button>
                     <span class="text-[10px] text-[var(--muted-foreground)]">(${escapeHtml(lt.short)})</span>
                     ${l.custom ? `<button type="button" class="conn-del-btn text-[var(--error)] hover:opacity-80 ml-0.5" data-raw-idx="${l.rawIdx}" title="Remove custom link">×</button>` : ""}
                   </span>
@@ -2850,7 +2930,22 @@
         });
       }
 
+      const inspLinksBtn = document.getElementById("inspectorToggleLinksBtn");
+      if (inspLinksBtn) {
+        inspLinksBtn.addEventListener("click", () => {
+          state.show2DLinks = !state.show2DLinks;
+          renderMatrix();
+          renderInspector();
+        });
+      }
+
       panel.querySelectorAll(".conn-jump-btn").forEach(btn => {
+        btn.addEventListener("mouseenter", () => {
+          if (state.show2DLinks) spotlight2DLink(btn.dataset.target);
+        });
+        btn.addEventListener("mouseleave", () => {
+          if (state.show2DLinks) spotlight2DLink(null);
+        });
         btn.addEventListener("click", () => {
           const target = btn.dataset.target;
           if (!target) return;
@@ -4850,13 +4945,19 @@ Best,
         const name = node ? node.dataset.name : null;
         if (name === lastHoverName) return;
         lastHoverName = name;
-        if (!name) return;
+        if (!name) {
+          if (state.show2DLinks) spotlight2DLink(null);
+          return;
+        }
+        if (state.show2DLinks) spotlight2DLink(name);
         const ind = INDUSTRIES.find(i => i.name === name);
         if (!ind) return;
         const qLabel = quadLabel(ind.quad);
         const rankText = ind.top13 ? ` · Top 13 #${ind.top13.rank} (${ind.top13.read})` : "";
-        document.getElementById("hoverTooltip").innerHTML =
-          `<span class="text-[var(--foreground)] font-medium">${escapeHtml(ind.name)} · ${qLabel}${escapeHtml(rankText)}</span><span class="font-mono tabular-nums">Readiness ${ind.x} · Budget ${ind.y}</span>`;
+        if (!state.hoveredLinkOther || name === state.selectedName) {
+          document.getElementById("hoverTooltip").innerHTML =
+            `<span class="text-[var(--foreground)] font-medium">${escapeHtml(ind.name)} · ${qLabel}${escapeHtml(rankText)}</span><span class="font-mono tabular-nums">Readiness ${ind.x} · Budget ${ind.y}</span>`;
+        }
       });
 
       vp.addEventListener("pointerdown", e => {
