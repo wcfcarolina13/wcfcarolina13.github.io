@@ -2124,7 +2124,7 @@
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
           </marker>
           ${Object.entries(LINK_TYPES).map(([k, lt]) => `
-            <marker id="linkArrow-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <marker id="linkArrow-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
               <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="${lt.color}" />
             </marker>
           `).join("")}
@@ -2155,9 +2155,21 @@
           <g id="trailsGroup">
       `;
 
+      const preByName = new Map(INDUSTRIES.map(i => [i.name, i]));
+      const activeSelPre = preByName.get(state.selectedName);
+      const selLinks = (state.show2DLinks && activeSelPre)
+        ? getConnectedLinks(state.selectedName).filter(l => preByName.has(l.other) && matchSet.has(l.other))
+        : [];
+      const connNeighborColor = new Map();
+      selLinks.forEach(l => {
+        if (!connNeighborColor.has(l.other)) {
+          connNeighborColor.set(l.other, (LINK_TYPES[l.type] || LINK_TYPES.subsector).color);
+        }
+      });
+
       const sorted = [...INDUSTRIES].sort((a, z) => {
-        const aScore = (a.name === state.selectedName ? 4 : 0) + (state.pinned.includes(a.name) ? 2 : 0) + (matchSet.has(a.name) ? 1 : 0);
-        const zScore = (z.name === state.selectedName ? 4 : 0) + (state.pinned.includes(z.name) ? 2 : 0) + (matchSet.has(z.name) ? 1 : 0);
+        const aScore = (a.name === state.selectedName ? 8 : 0) + (connNeighborColor.has(a.name) ? 4 : 0) + (state.pinned.includes(a.name) ? 2 : 0) + (matchSet.has(a.name) ? 1 : 0);
+        const zScore = (z.name === state.selectedName ? 8 : 0) + (connNeighborColor.has(z.name) ? 4 : 0) + (state.pinned.includes(z.name) ? 2 : 0) + (matchSet.has(z.name) ? 1 : 0);
         return aScore - zScore;
       });
 
@@ -2181,9 +2193,10 @@
         const isMatch = matchSet.has(ind.name);
         const isSelected = ind.name === state.selectedName;
         const isPinned = state.pinned.includes(ind.name);
+        const connColor = connNeighborColor.get(ind.name) || null;
         const color = `var(${CATEGORIES[ind.cat].colorVar})`;
         const r = isSelected ? 7.5 : isPinned ? 6.5 : isMatch ? 5.2 : 3.5;
-        const opacity = isMatch ? 1 : 0.16;
+        const opacity = (isMatch || isSelected || connColor) ? 1 : 0.16;
         const isResearched = ind.source === "researched" || ind.source === "custom";
         const safeName = ind.name.replace(/"/g, "&quot;");
         const rankPrefix = (ind.top13 && (state.lens === "top13" || state.lens === "wideopen" || isSelected || isPinned))
@@ -2195,6 +2208,8 @@
         html += `<circle class="node-hover-halo" cx="0" cy="0" r="11" fill="${color}" opacity="0" pointer-events="none" />`;
         if (isSelected) {
           html += `<circle cx="0" cy="0" r="12" fill="none" stroke="var(--primary)" stroke-width="2" />`;
+        } else if (connColor) {
+          html += `<circle cx="0" cy="0" r="9.5" fill="none" stroke="${connColor}" stroke-width="1.4" stroke-opacity="0.78" />`;
         } else if (isPinned) {
           html += `<circle cx="0" cy="0" r="10" fill="none" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 2" />`;
         } else if (ind.top13 && state.lens === "top13") {
@@ -2228,12 +2243,8 @@
 
       svg.innerHTML = html;
 
-      const byName = new Map(sorted.map(i => [i.name, i]));
+      const byName = preByName;
       const links2DGroup = svg.getElementById("links2DGroup");
-      const activeSelInd = byName.get(state.selectedName);
-      const selLinks = (state.show2DLinks && activeSelInd)
-        ? getConnectedLinks(state.selectedName).filter(l => byName.has(l.other) && matchSet.has(l.other))
-        : [];
       if (links2DGroup) {
         links2DGroup.innerHTML = selLinks.map(l => {
           const lt = LINK_TYPES[l.type] || LINK_TYPES.subsector;
@@ -2261,6 +2272,7 @@
           ind,
           isMatch: matchSet.has(ind.name),
           isSelected: ind.name === state.selectedName,
+          isConn: connNeighborColor.has(ind.name),
           isPinned: state.pinned.includes(ind.name),
           approxW: txt.length * 6.7,
           lastRight: null,
@@ -2279,6 +2291,7 @@
       matrixScene = {
         matchCount: matches.length,
         byName,
+        connSet: new Set(connNeighborColor.keys()),
         bnRect: svg.getElementById("bnRect"),
         axisX50: svg.getElementById("axisX50"),
         axisY50: svg.getElementById("axisY50"),
@@ -2431,27 +2444,42 @@
       });
 
       if (matrixScene.links2D && matrixScene.links2D.length) {
+        const inPlotMargin = ind => ind.x >= b.xMin - 6 && ind.x <= b.xMax + 6 && ind.y >= b.yMin - 6 && ind.y <= b.yMax + 6;
+        const nodeRimPad = ind => {
+          if (ind.name === state.selectedName) return 13.5;
+          if (matrixScene.connSet && matrixScene.connSet.has(ind.name)) return 11;
+          if (state.pinned.includes(ind.name)) return 11.5;
+          if (ind.source === "researched" || ind.source === "custom") return 8.5;
+          return 7;
+        };
         matrixScene.links2D.forEach(item => {
+          if (!inPlotMargin(item.from) && !inPlotMargin(item.to)) {
+            item.el.style.display = "none";
+            return;
+          }
           const fx = sx(item.from.x), fy = sy(item.from.y);
           const tx = sx(item.to.x),   ty = sy(item.to.y);
           const dx = tx - fx, dy = ty - fy;
           const chord = Math.hypot(dx, dy);
-          if (chord < 16) {
-            item.el.setAttribute("d", `M ${fx.toFixed(1)} ${fy.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+          const startPad = nodeRimPad(item.from);
+          const endPad = nodeRimPad(item.to);
+          if (!Number.isFinite(chord) || chord <= startPad + endPad + 3) {
+            item.el.style.display = "none";
             return;
           }
+          item.el.style.display = "";
           const mx = (fx + tx) / 2, my = (fy + ty) / 2;
           const bend = Math.min(36, chord * 0.14);
           const ctrlX = mx - (dy / chord) * bend;
           const ctrlY = my + (dx / chord) * bend;
           const sdx = ctrlX - fx, sdy = ctrlY - fy;
           const slen = Math.hypot(sdx, sdy) || 1;
-          const x1 = fx + (sdx / slen) * 8;
-          const y1 = fy + (sdy / slen) * 8;
+          const x1 = fx + (sdx / slen) * startPad;
+          const y1 = fy + (sdy / slen) * startPad;
           const edx = tx - ctrlX, edy = ty - ctrlY;
           const elen = Math.hypot(edx, edy) || 1;
-          const x2 = tx - (edx / elen) * 11;
-          const y2 = ty - (edy / elen) * 11;
+          const x2 = tx - (edx / elen) * endPad;
+          const y2 = ty - (edy / elen) * endPad;
           item.el.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
         });
       }
@@ -2477,8 +2505,8 @@
       }
 
       labelOrder.forEach(({ node, px, py }) => {
-        const wantLabel = node.isMatch && (
-          node.isSelected || node.isPinned || showAllLabels ||
+        const wantLabel = (node.isMatch || node.isSelected || node.isConn) && (
+          node.isSelected || node.isConn || node.isPinned || showAllLabels ||
           (state.lens === "all" && KEY_LABELS_FULL.has(node.ind.name))
         );
         let showNow = false;
