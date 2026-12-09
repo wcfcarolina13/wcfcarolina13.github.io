@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <meta name="googlebot" content="noindex,nofollow" />
   <title>Scope &amp; Niche Explorer · Blue-Collar → PE Roll-Ups</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23A84A1B'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='%23F6F4EF'%3Eb%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -86,6 +87,27 @@
     #explorerSidebar {
       transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
     }
+    /* Resizable sidebar: width saved in localStorage (explorer_sidebar_width); default scales with text size */
+    @media (min-width: 640px) {
+      #explorerSidebar { width: var(--sidebar-w, min(calc(430px * var(--text-scale, 1)), 92vw)); }
+    }
+    #sidebarResizeHandle {
+      position: absolute; top: 0; bottom: 0; left: -5px; width: 10px; z-index: 5;
+      cursor: col-resize; touch-action: none; display: none;
+    }
+    @media (min-width: 640px) { #sidebarResizeHandle { display: block; } }
+    #sidebarResizeHandle::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px;
+      background: transparent; transition: background 120ms ease;
+    }
+    #sidebarResizeHandle:hover::after, #sidebarResizeHandle:focus-visible::after,
+    body.is-resizing-sidebar #sidebarResizeHandle::after { background: var(--primary); }
+    #sidebarResizeHandle:focus-visible { outline: none; }
+    body.is-resizing-sidebar { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+    body.is-resizing-sidebar #explorerSidebar { transition: none; }
+    #sidebarScroll { overflow-x: hidden; }
+    #sidebarScroll > * , #inspectorPanel > * { min-width: 0; max-width: 100%; }
+    #sidebarScroll { overflow-wrap: anywhere; }
     #explorerSidebar.is-closed {
       transform: translateX(105%);
       opacity: 0;
@@ -349,8 +371,9 @@
 
       <!-- Collapsible Right Sidebar Drawer -->
       <div id="sidebarBackdrop" class="lg:hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px] hidden" aria-hidden="true"></div>
-      <aside id="explorerSidebar" class="fixed top-0 right-0 bottom-0 z-40 w-full sm:w-[430px] max-w-[92vw] bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col is-closed" aria-label="Explorer Inspector &amp; Filters Sidebar">
-        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
+      <aside id="explorerSidebar" class="fixed top-0 right-0 bottom-0 z-40 w-full max-w-[92vw] bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col is-closed" aria-label="Explorer Inspector &amp; Filters Sidebar">
+        <div id="sidebarResizeHandle" role="separator" aria-orientation="vertical" aria-controls="explorerSidebar" aria-label="Resize sidebar" tabindex="0" title="Drag to resize · Arrow keys adjust · Double-click or Enter resets"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
           <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
             <button id="sidebarTabInspectBtn" data-sidebar-tab="inspect" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Inspect Industry</button>
             <button id="sidebarTabToolsBtn" data-sidebar-tab="tools" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Filters &amp; Tools</button>
@@ -358,7 +381,7 @@
           <button id="closeSidebarBtn" type="button" title="Close sidebar (Esc)" aria-label="Close sidebar" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center text-base leading-none">×</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="sidebarScroll" class="flex-1 overflow-y-auto p-4 space-y-4">
           <div id="sidebarPaneInspect">
             <div id="inspectorPanel" class="space-y-3 min-w-0">
               <!-- Populated dynamically -->
@@ -2561,15 +2584,15 @@
                            : "var(--error)";
 
       let html = `
-        <div class="flex items-start justify-between gap-2">
-          <div>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-[12rem] flex-1">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:var(${cat.colorVar})"></span>
               <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(cat.label)}</span>
             </div>
             <h2 class="text-lg font-semibold text-[var(--foreground)] mt-0.5">${escapeHtml(ind.name)}</h2>
           </div>
-          <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button id="openPitchFromInspectorBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]" title="Open Cold Pitch Studio for this industry">
               Cold Pitch →
             </button>
@@ -4721,6 +4744,68 @@ Best,
         if (state.sidebarOpen && state.sidebarTab === "inspect") closeSidebar();
         else { renderInspector(); openSidebar("inspect"); }
       });
+      // Resizable sidebar (drag the left edge; arrows/Home/End on keyboard; double-click or Enter resets)
+      (function initSidebarResize() {
+        const sb = document.getElementById("explorerSidebar");
+        const handle = document.getElementById("sidebarResizeHandle");
+        if (!sb || !handle) return;
+        const KEY = "explorer_sidebar_width";
+        const MIN = 340;
+        const maxW = () => Math.max(MIN, Math.min(1100, Math.floor(window.innerWidth * 0.92)));
+        let saved = null;
+        try { const v = parseInt(localStorage.getItem(KEY) || "", 10); if (v > 0) saved = v; } catch {}
+        const clamp = (w) => Math.max(MIN, Math.min(maxW(), Math.round(w)));
+        function apply(w, persist) {
+          if (w == null) {
+            sb.style.removeProperty("--sidebar-w");
+            if (persist) { try { localStorage.removeItem(KEY); } catch {} saved = null; }
+          } else {
+            w = clamp(w);
+            sb.style.setProperty("--sidebar-w", w + "px");
+            if (persist) { try { localStorage.setItem(KEY, String(w)); } catch {} saved = w; }
+          }
+          handle.setAttribute("aria-valuemin", String(MIN));
+          handle.setAttribute("aria-valuemax", String(maxW()));
+          handle.setAttribute("aria-valuenow", String(Math.round(sb.getBoundingClientRect().width) || MIN));
+        }
+        apply(saved, false);
+        let startX = 0, startW = 0, dragging = false;
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          dragging = true; startX = e.clientX; startW = sb.getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          document.body.classList.add("is-resizing-sidebar");
+          e.preventDefault();
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          apply(startW + (startX - e.clientX), false);
+        });
+        const end = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { handle.releasePointerCapture(e.pointerId); } catch {}
+          document.body.classList.remove("is-resizing-sidebar");
+          apply(sb.getBoundingClientRect().width, true);
+        };
+        handle.addEventListener("pointerup", end);
+        handle.addEventListener("pointercancel", end);
+        handle.addEventListener("dblclick", () => apply(null, true));
+        handle.addEventListener("keydown", (e) => {
+          const cur = sb.getBoundingClientRect().width;
+          const step = e.shiftKey ? 80 : 20;
+          let next = null;
+          if (e.key === "ArrowLeft") next = cur + step;
+          else if (e.key === "ArrowRight") next = cur - step;
+          else if (e.key === "Home") next = MIN;
+          else if (e.key === "End") next = maxW();
+          else if (e.key === "Enter") { e.preventDefault(); apply(null, true); return; }
+          else return;
+          e.preventDefault();
+          apply(next, true);
+        });
+        window.addEventListener("resize", () => { if (saved != null) apply(saved, false); else apply(null, false); });
+      })();
       document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
       document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
       document.getElementById("sidebarTabInspectBtn").addEventListener("click", () => { renderInspector(); openSidebar("inspect"); });
