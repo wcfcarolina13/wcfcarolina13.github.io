@@ -32,7 +32,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:28p
 nav a{font-size:15px;color:var(--stone);text-decoration:none;margin-left:24px}
 nav a:hover{color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:56px;align-items:center;padding:56px 0 72px}
-.eyebrow{font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--stone);margin-bottom:20px}
 h1{font-size:clamp(36px,5.4vw,58px);line-height:1.06;font-weight:600;letter-spacing:-.035em;margin-bottom:24px}
 .lede{font-size:19px;color:var(--stone);max-width:560px;margin-bottom:32px}
 .hero img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
@@ -45,27 +44,32 @@ h2{font-size:clamp(26px,3.2vw,34px);line-height:1.15;font-weight:600;letter-spac
 .sub{color:var(--stone);max-width:620px;margin-bottom:40px}
 .results{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .card{background:var(--card);border:1px solid var(--mist);border-radius:12px;padding:28px}
-.num{font:600 40px/1 var(--sans);letter-spacing:-.03em;color:var(--accent);margin-bottom:6px}
 .label{font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--stone);margin-bottom:16px}
 .card p{font-size:16px}
 .card h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .step{font:500 13px/1 var(--mono);color:var(--accent);margin-bottom:14px}
-.mini{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--stone);margin:40px 0 14px}
-.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.tags li{font-size:14px;padding:6px 12px;border:1px solid var(--mist);border-radius:999px;background:var(--card)}
-.tools{font:400 14px/1.8 var(--mono);color:var(--stone)}
-.timeline{display:grid;gap:0}
-.row{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--mist)}
-.row:last-child{border-bottom:0}
-.when{font:400 14px/1.6 var(--mono);color:var(--stone)}
-.row h3{font-size:17px;font-weight:600}
-.row p{color:var(--stone);font-size:16px}
 .quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 blockquote{font-size:17px}
 .who{display:flex;gap:12px;align-items:center;margin-top:20px;font-size:14px;color:var(--stone)}
 .who img{width:40px;height:40px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
 .who b{display:block;color:var(--ink);font-weight:600}
+.video-slot{margin-top:36px;max-width:560px;aspect-ratio:16/9;border:1px dashed var(--stone);border-radius:12px;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;padding:16px}
+.video-slot .play{width:44px;height:44px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center}
+.video-slot .play::after{content:"";border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent var(--stone);margin-left:3px}
+.video-slot span{font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--stone)}
+.badge{display:inline-block;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);border:1px solid var(--mist);background:var(--card);border-radius:6px;padding:6px 10px;margin-bottom:24px;overflow-wrap:anywhere}
+.checks{list-style:none;display:grid;gap:14px;max-width:720px}
+.checks li{padding-left:22px;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.offers{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.price{font:600 28px/1.1 var(--sans);letter-spacing:-.02em;color:var(--accent);margin-bottom:6px}
+.card ul{list-style:none;display:grid;gap:12px;font-size:16px}
+.card ul li{padding-left:18px;position:relative}
+.card ul li::before{content:"\2013";position:absolute;left:0;color:var(--stone)}
+.bio{max-width:720px;margin-bottom:40px}
+.cta .links{margin-top:24px;font-size:16px;color:var(--stone)}
+.cta .links a{color:var(--stone)}
 .cta{text-align:left}
 .cta h2{font-size:clamp(30px,4vw,44px);max-width:640px}
 footer{padding:32px 0 48px;border-top:1px solid var(--mist);font-size:16px;color:var(--stone);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
@@ -78,8 +82,7 @@ footer a{color:var(--stone)}
   .hero{grid-template-columns:1fr;gap:32px;padding:24px 0 56px}
   .hero picture{order:-1}
   .hero img{width:160px}
-  .results,.services,.quotes{grid-template-columns:1fr}
-  .row{grid-template-columns:1fr;gap:4px}
+  .results,.services,.quotes,.offers{grid-template-columns:1fr}
   nav a{margin-left:16px}
   .wrap{padding:0 16px}
   section{padding:56px 0}
@@ -95,95 +98,94 @@ footer a{color:var(--stone)}
 
 <div class="hero">
   <div>
-    <p class="eyebrow">AI Automation &amp; Workflows</p>
-    <h1>AI automations you can trust.</h1>
-    <p class="lede">AI agents and workflows that take busywork off your team. I build them with checks so errors are easy to catch, and hand everything over documented. You own all of it.</p>
+    <h1>AI Workflows With Written Rules and Human Sign-Off</h1>
+    <p class="lede">AI tools fail teams when one confident mistake sends everyone back to checking PDFs by hand. I set up AI pre-check workflows that run against your own checklist, flag missing items and mismatches with citations, and hold every action for your team's sign-off.</p>
+    <p class="lede">You work with me directly. I'm one person, with no hand-offs.</p>
     <div class="btns">
-      <a class="btn primary" href="https://www.upwork.com/freelancers/~01092345b9fd738b19">Hire me on Upwork</a>
-      <a class="btn" href="https://www.linkedin.com/in/stonebradley/">Message me on LinkedIn</a>
+      <a class="btn primary" href="https://cal.com/bradley-stone-8zvc5z/30min">Book a Discovery Call</a>
+      <a class="btn" href="#free-test">Try the Free 3-File Test</a>
     </div>
+    <!-- Video placeholder: swap for the 75-second walkthrough embed once it exists. -->
+    <div class="video-slot" aria-hidden="true"><div class="play"></div><span>75-second walkthrough</span></div>
   </div>
   <picture><source srcset="assets/headshot.webp" type="image/webp"><img src="assets/headshot.jpg" alt="Bradley Stone"></picture>
 </div>
 
-<section id="work">
-  <h2>Results from my last role</h2>
-  <p class="sub">At The Grid, a Web3 data company, I automated most of my own job as lead researcher and became the team's main non-technical AI operator.</p>
-  <div class="results">
-    <div class="card">
-      <div class="num">130+ hours</div>
-      <div class="label">Estimated, one overnight run</div>
-      <p>A self-improving agent system I designed automated a senior data researcher's workflow end to end.</p>
+<section id="sample">
+  <h2>What a Finished Check Looks Like</h2>
+  <p class="badge">#SYN-042 &middot; Illustrative sample &middot; Synthetic data only</p>
+  <ul class="checks">
+    <li>Reads incoming merchant packets, invoices, or job sheets against your written checklist before a reviewer opens them</li>
+    <li>Flags missing documents, conflicting totals, and rule mismatches with each rule cited</li>
+    <li>Drafts the follow-up message and holds it for your team to review and approve</li>
+  </ul>
+</section>
+
+<section id="start">
+  <h2>Zero-Risk Ways to Start</h2>
+  <div class="offers">
+    <div class="card" id="free-test">
+      <div class="price">$0</div>
+      <div class="label">No system access</div>
+      <h3>Free 3-File Live Test</h3>
+      <p>Send 3 old redacted files (merchant packets, invoices, or job sheets) plus your checklist. I'll run them free and walk you through the flagged output in 15 minutes on your own rules before you spend a dollar. Pre-agreement test prep is capped at roughly one hour, and I never ask for live customer PII or production logins upfront.</p>
     </div>
     <div class="card">
-      <div class="num">Huge upgrades</div>
-      <div class="label">The company's AI search tool, in one evening</div>
-      <p>I built the company's first Claude research assistant in one evening. It replaced the existing AI search tool and grew into a company plugin.</p>
-    </div>
-    <div class="card">
-      <div class="num">Reusable tools</div>
-      <div class="label">From a tool built for one client</div>
-      <p>I turned a research tool built for one client into a reusable audit skill that engineering released as a company plugin.</p>
-    </div>
-    <div class="card">
-      <div class="num">11% cut</div>
-      <div class="label">From the agent's instructions</div>
-      <p>I led the design of the company's AI research agent and stripped out 11% of its instructions: wasted context that was confusing the agent.</p>
+      <div class="price">from $1,500</div>
+      <div class="label">Scoped to your team</div>
+      <h3>Total Audit</h3>
+      <p>You get a map of how your team's core work runs today, real runs timed, rule conflicts written down, a ranked plan and a fixed price for the first build. If you start the build within 60 days, the full audit fee comes off the build price.</p>
     </div>
   </div>
 </section>
 
 <section id="services">
-  <h2>What I do</h2>
-  <p class="sub">I work with the tools and systems you already run.</p>
+  <h2>How a Build Works</h2>
+  <p class="sub">Works with the tools your team already runs (spreadsheets, CRMs, docs, email, and APIs) with no rip-and-replace.</p>
   <div class="services">
-    <div class="card"><div class="step">01</div><h3>Process audit</h3><p>I map your current workflow, cut the low-value steps, and find the tasks most worth automating.</p></div>
-    <div class="card"><div class="step">02</div><h3>AI workflows with checks</h3><p>I build the workflow with validation steps, so the output is more reliable and errors are easy to catch.</p></div>
-    <div class="card"><div class="step">03</div><h3>Documentation at handoff</h3><p>You get clear written documentation, so your team can run, maintain and hand off the work without me.</p></div>
-  </div>
-  <h3 class="mini">Skills</h3>
-  <ul class="tags"><li>AI Implementation</li><li>AI Automation</li><li>Automated Workflow</li><li>Business Process Automation</li><li>AI Consulting</li><li>Prompt Engineering</li><li>Claude</li><li>Claude Code</li><li>ChatGPT</li><li>Gemini</li><li>OpenAI Codex</li><li>Claude API</li><li>Claude Skills</li><li>AI App Development</li><li>OpenAI API</li><li>AI Agent Development</li><li>API Integration</li><li>Automation</li><li>Model Context Protocol (MCP)</li><li>Agentic Workflows</li></ul>
-  <h3 class="mini">Tools</h3>
-  <p class="tools">Claude Code &middot; Claude API &middot; Gemini &middot; Gemini API &middot; OpenAI &middot; Codex &middot; MCP &middot; Notion &middot; Obsidian &middot; Linear &middot; Slack &middot; GitHub &middot; Google Workspace &middot; Granola &middot; Markdown docs and runbooks &middot; Slite &middot; ElevenLabs &middot; Antigravity &middot; Astra &middot; Fable &middot; Opus &middot; GEO &middot; JSON &middot; Canva &middot; Grok</p>
-</section>
-
-<section>
-  <h2>Background</h2>
-  <p class="sub">Before AI I spent years in research and technical writing for fintech and blockchain companies.</p>
-  <div class="timeline">
-    <div class="row"><div class="when">2024 to 2026</div><div><h3>Lead Researcher, The Grid</h3><p>Data operations for a dataset of 3,000+ fintech and Web3 companies. Restructured the research guidelines into the single source of truth that became the company standard, and built the data quality framework.</p></div></div>
-    <div class="row"><div class="when">2024</div><div><h3>Research Lead, QualitaX</h3><p>Named author of two technical reports on tokenized securities standards, ERC-3643 and ERC-1400.</p></div></div>
-    <div class="row"><div class="when">2022 to 2023</div><div><h3>Research Lead, Enterprise Ethereum Alliance</h3><p>Ran the interviews and wrote the <a href="https://entethalliance.org/eea-ethereum-business-readiness-report-2023/">2023 Business Readiness Report</a>.</p></div></div>
-    <div class="row"><div class="when">2021 to 2023</div><div><h3>Communications &amp; Content, Kava Labs</h3><p>Announcements, developer guides, newsletters and partner launches for a layer-1 blockchain.</p></div></div>
+    <div class="card"><div class="step">01</div><h3>Audit and rulebook</h3><p>I map how the work happens today, time three real runs, and write down what a correct output looks like so people and AI follow the same rules.</p></div>
+    <div class="card"><div class="step">02</div><h3>Build with checks</h3><p>Every run stays inside your own accounts, uses dry-runs before applying changes, flags uncertain items instead of guessing, and keeps a person on final sign-off.</p></div>
+    <div class="card"><div class="step">03</div><h3>Documented handoff</h3><p>You get plain runbooks, a kill switch, and a manual fallback so your team runs the workflow on its own. Optional fixed-price live walkthroughs or check-ins are available if your team wants them.</p></div>
   </div>
 </section>
 
-<section>
-  <h2>What people I've worked with say</h2>
+<section id="work">
+  <h2>Track Record</h2>
+  <div class="results">
+    <div class="card">
+      <div class="label">Fintech and Web3 data research</div>
+      <h3>The Grid</h3>
+      <ul>
+        <li>Applied more than 2,700 sourced data changes in one overnight run (roughly three weeks of hand entry, estimated)</li>
+        <li>Restructured the research guidelines into one rulebook that researchers and our AI tools both worked from</li>
+        <li>Built the team's first AI research assistant in January 2025</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>My Own One-Person Operations</h3>
+      <ul>
+        <li>Saves about 5 hours a week on reading, filing, and morning briefs (gross, estimated from four weeks of activity logs)</li>
+        <li>Completed one-off runs across 1,806 archived chats, 1,028 funding entries screened down to 36 targets, and 660 files organized with reversible change logs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="background">
+  <h2>Background and Endorsements</h2>
+  <p class="bio">I've worked on AI research workflows since 2024 and built my first team AI assistant in January 2025. Before that, I led technical research and documentation for the Enterprise Ethereum Alliance (<a href="https://entethalliance.org/eea-ethereum-business-readiness-report-2023/">2023 Business Readiness Report</a>), QualitaX (ERC-3643 and ERC-1400 security token standards), and Kava Labs.</p>
   <div class="quotes">
     <div class="card">
       <blockquote>"He's a powerhouse when it comes to data, and was a huge contributor to our data throughput as an organisation ... In his last months he built an agent workflow that finds data problems, proposes fixes with their sources attached and checks that each one landed."</blockquote>
       <div class="who"><img src="assets/av-hatcher.jpg" alt=""><span><b>Jordan Hatcher</b>CLO/COO and Co-Founder, The Grid</span></div>
     </div>
     <div class="card">
-      <blockquote>"He turned messy data problems into clear specs and tickets, tested what engineering shipped against real cases, and kept at it until it worked. Reliable, curious, and easy to work with remotely."</blockquote>
-      <div class="who"><img src="assets/av-knegtel.jpg" alt=""><span><b>Jonathan Knegtel</b>CEO and Co-Founder, The Grid</span></div>
-    </div>
-    <div class="card">
-      <blockquote>"Bradley has an incredible capacity to learn new material, synthesize large amounts of information and present it all in clear and easy to understand terms. He is also able to work with multiple stakeholders and manage large projects."</blockquote>
-      <div class="who"><img src="assets/av-lyons.jpg" alt=""><span><b>Tom Lyons</b>Director of Communications and Content, Enterprise Ethereum Alliance</span></div>
-    </div>
-    <div class="card">
-      <blockquote>"His drive to make things happen and pivot quickly when necessary is critical in the Web3 and crypto industries, and it was instrumental in helping us achieve goals in tight timeframes."</blockquote>
+      <blockquote>"He added immediate value to the team and jumped directly into the complex challenge of telling Kava's story as it was being redefined. He is an excellent writer with a deep knowledge of the Web3 landscape and blockchain technology."</blockquote>
       <div class="who"><img src="assets/av-willis.jpg" alt=""><span><b>Tristan Willis</b>Interim Marketing Director, Kava Labs</span></div>
     </div>
     <div class="card">
-      <blockquote>"Bradley is an all-around pleasure to work with. He's never afraid to ask questions and furthermore, never shies away from trying things outside his immediate comfort zone."</blockquote>
+      <blockquote>"Bradley is an all around pleasure to work with. He's never afraid to ask questions and furthermore, never shies away from trying things outside his immediate comfort zone."</blockquote>
       <div class="who"><img src="assets/av-rubino.jpg" alt=""><span><b>Gina Rubino</b>Director of Marketing, Kava Labs</span></div>
-    </div>
-    <div class="card">
-      <blockquote>"Bradley helped me achieve viewership and readership on various platforms such as Medium, Quora, LinkedIn, and Instagram. He truly helped me understand how I can expand my brand and reach."</blockquote>
-      <div class="who"><img src="assets/av-gharte.jpg" alt=""><span><b>Amol Gharte</b>Owner, Alpha Trades LLC</span></div>
     </div>
     <div class="card">
       <blockquote>"Bradley's unique gift of seeing the big picture and interpolating the necessary components for success has been a breath of fresh air."</blockquote>
@@ -193,12 +195,12 @@ footer a{color:var(--stone)}
 </section>
 
 <section id="contact" class="cta">
-  <h2>Tell me which process eats the most hours.</h2>
-  <p class="sub">Start with a fixed-price audit, or send me a message about the work you'd like off your team's plate.</p>
+  <h2>Start Here</h2>
+  <p class="sub">Have a weekly document-checking or data-cleanup queue? Send 3 old redacted files or book 30 minutes to walk through how it runs today.</p>
   <div class="btns">
-    <a class="btn primary" href="https://www.upwork.com/freelancers/~01092345b9fd738b19">Hire me on Upwork</a>
-    <a class="btn" href="https://www.linkedin.com/in/stonebradley/">Message me on LinkedIn</a>
+    <a class="btn primary" href="https://cal.com/bradley-stone-8zvc5z/30min">Book a Discovery Call</a>
   </div>
+  <p class="links"><a href="https://linkedin.com/in/stonebradley">Message me on LinkedIn</a> &middot; <a href="https://www.upwork.com/freelancers/~01092345b9fd738b19">Hire me on Upwork</a></p>
 </section>
 
 <footer>
