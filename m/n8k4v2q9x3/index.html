@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <meta name="googlebot" content="noindex,nofollow" />
   <title>Scope &amp; Niche Explorer · Blue-Collar → PE Roll-Ups</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23A84A1B'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='%23F6F4EF'%3Eb%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='.22' stop-color='%23E9D5FF'/%3E%3Cstop offset='.55' stop-color='%238B5CF6'/%3E%3Cstop offset='1' stop-color='%231E3A8A' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='%230B1026'/%3E%3Cpath d='M16 16c0-4 4-6.5 7.5-5 3.6 1.6 3.4 7-.5 9.4' fill='none' stroke='%2360A5FA' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 16c0 4-4 6.5-7.5 5-3.6-1.6-3.4-7 .5-9.4' fill='none' stroke='%23A78BFA' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='7' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23FFFFFF'/%3E%3Ccircle cx='6' cy='6.5' r='1.2' fill='%23FFFFFF'/%3E%3Ccircle cx='26.5' cy='5.5' r='.9' fill='%23BFDBFE'/%3E%3Ccircle cx='25.5' cy='26' r='1.1' fill='%23FFFFFF'/%3E%3Ccircle cx='5.5' cy='25' r='.8' fill='%23DDD6FE'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -109,6 +109,8 @@
     #sidebarScroll { overflow-x: hidden; }
     #sidebarScroll > * , #inspectorPanel > * { min-width: 0; max-width: 100%; }
     #sidebarScroll { overflow-wrap: anywhere; }
+    /* The page runs up to 1920px wide; running text keeps a readable measure. */
+    #app p, #app li { max-width: 92ch; }
     #explorerSidebar.is-closed {
       transform: translateX(105%);
       opacity: 0;
@@ -160,7 +162,7 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+  <div id="app" class="max-w-[1920px] mx-auto px-3 sm:px-6 2xl:px-10 py-4 space-y-4">
 
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
@@ -2198,6 +2200,7 @@
           <line id="axisY50" x1="${PAD.l}" y1="0" x2="${CHART_W - PAD.r}" y2="0" stroke="var(--border)" stroke-width="1.5" />
           <g id="peBridgeGroup" style="display:${state.lens === "pebridge" && !state.show2DLinks ? "" : "none"}">
             <path id="peBridgePath" d="" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#peArrow)" />
+            <rect id="peBridgePill" x="0" y="0" width="0" height="0" rx="10" fill="var(--card)" fill-opacity="0.94" stroke="var(--warning)" stroke-opacity="0.55" stroke-width="1" />
             <text id="peBridgeText" x="0" y="0" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="600">1–2 shop proofs → PE roll-ups ($166K Yr-1)</text>
           </g>
           <g id="links2DGroup"></g>
@@ -2349,6 +2352,8 @@
         peBridgeGroup: svg.getElementById("peBridgeGroup"),
         peBridgePath: svg.getElementById("peBridgePath"),
         peBridgeText: svg.getElementById("peBridgeText"),
+        peBridgePill: svg.getElementById("peBridgePill"),
+        peTextW: 0,
         quadRich: svg.getElementById("quadRich"),
         quadBuying: svg.getElementById("quadBuying"),
         quadBroke: svg.getElementById("quadBroke"),
@@ -2465,6 +2470,7 @@
       matrixScene.quadBroke.style.display  = showBroke ? "" : "none";
       matrixScene.quadReady.style.display  = showReady ? "" : "none";
 
+      let peCurve = null;
       if (state.lens === "pebridge") {
         const hvacInd = matrixScene.byName ? matrixScene.byName.get("HVAC") : null;
         const peInd = matrixScene.byName ? matrixScene.byName.get("Private equity") : null;
@@ -2473,8 +2479,9 @@
         const cx = (x1 + x2) / 2 - 42;
         const cy = (y1 + y2) / 2 - 32;
         matrixScene.peBridgePath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${(x2 - 8).toFixed(1)} ${(y2 + 6).toFixed(1)}`);
-        matrixScene.peBridgeText.setAttribute("x", (cx - 6).toFixed(1));
-        matrixScene.peBridgeText.setAttribute("y", (cy - 8).toFixed(1));
+        if (matrixScene.peBridgeGroup && matrixScene.peBridgeGroup.style.display !== "none") {
+          peCurve = { x1, y1, cx, cy, x2: x2 - 8, y2: y2 + 6 };
+        }
       }
 
       matrixScene.trails.forEach(t => {
@@ -2553,22 +2560,30 @@
         labelOrder.push({ node, px, py });
       }
 
+      const labelWanted = node => (node.isMatch || node.isSelected || node.isConn) && (
+        node.isSelected || node.isConn || node.isPinned || showAllLabels ||
+        (state.lens === "all" && KEY_LABELS_FULL.has(node.ind.name))
+      );
+      const labelBox = (node, px, py) => {
+        const anchorRight = (px + 12 + node.approxW) > (CHART_W - PAD.r);
+        const lx = anchorRight ? px - 9 : px + 9;
+        const ly = py + 4;
+        return {
+          anchorRight,
+          x1: anchorRight ? lx - node.approxW : lx,
+          x2: anchorRight ? lx : lx + node.approxW,
+          y1: ly - 11,
+          y2: ly + 3
+        };
+      };
+      placePeBridgeCaption(peCurve, labelOrder, labelWanted, labelBox, placedLabels);
+
       labelOrder.forEach(({ node, px, py }) => {
-        const wantLabel = (node.isMatch || node.isSelected || node.isConn) && (
-          node.isSelected || node.isConn || node.isPinned || showAllLabels ||
-          (state.lens === "all" && KEY_LABELS_FULL.has(node.ind.name))
-        );
+        const wantLabel = labelWanted(node);
         let showNow = false;
         if (wantLabel) {
-          const anchorRight = (px + 12 + node.approxW) > (CHART_W - PAD.r);
-          const lx = anchorRight ? px - 9 : px + 9;
-          const ly = py + 4;
-          const box = {
-            x1: anchorRight ? lx - node.approxW : lx,
-            x2: anchorRight ? lx : lx + node.approxW,
-            y1: ly - 11,
-            y2: ly + 3
-          };
+          const box = labelBox(node, px, py);
+          const anchorRight = box.anchorRight;
           const overlaps = placedLabels.some(p =>
             !(box.x2 < p.x1 || box.x1 > p.x2 || box.y2 < p.y1 || box.y1 > p.y2)
           );
@@ -2590,6 +2605,57 @@
 
       const resetHud = document.getElementById("zoomResetBtn");
       if (resetHud) resetHud.textContent = `${cam.scale.toFixed(1)}×`;
+    }
+
+    // The "shop proofs -> PE roll-ups" caption sits in a pill on the bridge arrow. It tries points along
+    // the curve (and just above/below it) and takes the spot that clears dot labels, dots and the plot
+    // edge, then reserves that box so ordinary labels yield to it. Selected/pinned labels are weighted
+    // hardest to avoid, since they always draw.
+    function placePeBridgeCaption(curve, labelOrder, labelWanted, labelBox, placedLabels) {
+      const text = matrixScene.peBridgeText, pill = matrixScene.peBridgePill;
+      if (!text || !pill) return;
+      const hide = () => { text.style.display = "none"; pill.style.display = "none"; };
+      if (!curve) { hide(); return; }
+      text.style.display = ""; pill.style.display = "";
+      if (!matrixScene.peTextW) {
+        const measured = text.getComputedTextLength();
+        if (measured > 0) matrixScene.peTextW = measured;
+      }
+      const tw = matrixScene.peTextW || text.textContent.length * 6.9;
+      const w = tw + 20, h = 20;
+      const others = [];
+      labelOrder.forEach(({ node, px, py }) => {
+        others.push({ x1: px - 7, x2: px + 7, y1: py - 7, y2: py + 7, cost: 6 });
+        if (labelWanted(node)) {
+          const lb = labelBox(node, px, py);
+          others.push({ x1: lb.x1, x2: lb.x2, y1: lb.y1, y2: lb.y2, cost: (node.isSelected || node.isPinned) ? 400 : 60 });
+        }
+      });
+      const hit = (a, o) => !(a.x2 < o.x1 || a.x1 > o.x2 || a.y2 < o.y1 || a.y1 > o.y2);
+      const qb = (s, p0, p1, p2) => (1 - s) * (1 - s) * p0 + 2 * (1 - s) * s * p1 + s * s * p2;
+      const left = PAD.l + 2, right = CHART_W - PAD.r - 2, top = PAD.t + 2, bottom = CHART_H - PAD.b - 2;
+      let best = null;
+      [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].forEach(s => {
+        const ax = qb(s, curve.x1, curve.cx, curve.x2), ay = qb(s, curve.y1, curve.cy, curve.y2);
+        [0, -16, 16, -30, 30, -46, 46].forEach(dy => {
+          [0, -0.3, 0.3].forEach(fx => {
+            const mx = ax + fx * w, my = ay + dy;
+            const box = { x1: mx - w / 2 - 2, x2: mx + w / 2 + 2, y1: my - h / 2 - 2, y2: my + h / 2 + 2 }; // 2px gap
+            let score = Math.abs(s - 0.5) * 6 + Math.abs(dy) * 0.12 + Math.abs(fx) * 8;
+            if (box.x1 < left || box.x2 > right || box.y1 < top || box.y2 > bottom) score += 5000;
+            others.forEach(o => { if (hit(box, o)) score += o.cost; });
+            if (!best || score < best.score) best = { score, mx, my, box };
+          });
+        });
+      });
+      if (!best || best.score >= 5000) { hide(); return; }
+      text.setAttribute("x", best.mx.toFixed(1));
+      text.setAttribute("y", (best.my + 4).toFixed(1));
+      pill.setAttribute("x", (best.box.x1 + 2).toFixed(1));
+      pill.setAttribute("y", (best.box.y1 + 2).toFixed(1));
+      pill.setAttribute("width", w.toFixed(1));
+      pill.setAttribute("height", h);
+      placedLabels.push({ x1: best.box.x1, x2: best.box.x2, y1: best.box.y1, y2: best.box.y2 });
     }
 
     function quadLabel(q) {
