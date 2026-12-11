@@ -82,7 +82,8 @@
       cursor: grab;
     }
     .matrix-viewport.is-panning { cursor: grabbing; }
-    #matrixSvg { display: block; width: 100%; height: auto; max-height: min(660px, 70vh); }
+    /* Height is set in JS by sizeMatrixSvg() so the plot fills the panel width instead of letterboxing */
+    #matrixSvg { display: block; width: 100%; height: 560px; }
     .industry-node:hover .node-hover-halo { opacity: 0.45; }
     #explorerSidebar {
       transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
@@ -277,7 +278,7 @@
               <span>Hover any connected dot or sidebar pill to isolate &amp; read direction</span>
             </div>
             <div id="matrixViewport" class="matrix-viewport relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
-              <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full h-auto" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
+              <svg id="matrixSvg" viewBox="0 0 960 640" class="w-full" role="img" aria-label="Expanded Industries Readiness vs Budget Matrix"></svg>
               <div id="matrixPinchHint" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 chart-pinch-hint" aria-live="polite">
                 <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md shadow-xl">
                   <svg class="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -299,7 +300,7 @@
                   </div>
                 </div>
               </div>
-              <div id="zoomHud" class="absolute bottom-12 right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
+              <div id="zoomHud" class="absolute bottom-[4.5rem] right-3 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-xs shadow-sm">
                 <button id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">−</button>
                 <button id="zoomResetBtn" type="button" title="Reset view (Full 2×2)" class="px-2 h-6 rounded-md hover:bg-[var(--secondary)] font-mono tabular-nums text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center">1.0×</button>
                 <button id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in" class="w-6 h-6 rounded-md hover:bg-[var(--secondary)] text-[var(--foreground)] font-semibold flex items-center justify-center">+</button>
@@ -1925,10 +1926,34 @@
       }
     }
 
-    const CHART_W = 960, CHART_H = 640;
+    // Plot size follows its panel (see sizeMatrixSvg). Width = panel width; height = clamp(420px,
+    // 0.75 x width, viewport height - 140px). One viewBox unit = 1 CSS px from 960px wide up; narrower
+    // panels scale uniformly (never below 0.62) so text keeps its proportions and never stretches.
+    let CHART_W = 960, CHART_H = 640;
     const PAD = { l: 48, r: 28, t: 32, b: 36 };
-    const PW = CHART_W - PAD.l - PAD.r;
-    const PH = CHART_H - PAD.t - PAD.b;
+    let PW = CHART_W - PAD.l - PAD.r;
+    let PH = CHART_H - PAD.t - PAD.b;
+    const MATRIX_MIN_H = 420, MATRIX_REF_W = 960, MATRIX_MIN_UNIT = 0.62;
+    let matrixCssSize = { w: 0, h: 0 };
+
+    function sizeMatrixSvg() {
+      const vp = document.getElementById("matrixViewport");
+      const svg = document.getElementById("matrixSvg");
+      if (!vp || !svg) return false;
+      const w = vp.clientWidth;
+      if (!w) return false; // hidden (3D view): keep the last size
+      const h = Math.round(Math.max(MATRIX_MIN_H, Math.min(w * 0.75, window.innerHeight - 140)));
+      if (w === matrixCssSize.w && h === matrixCssSize.h) return false;
+      matrixCssSize = { w, h };
+      const unit = Math.max(MATRIX_MIN_UNIT, Math.min(1, w / MATRIX_REF_W)); // CSS px per viewBox unit
+      CHART_W = Math.round(w / unit);
+      CHART_H = Math.round(h / unit);
+      PW = CHART_W - PAD.l - PAD.r;
+      PH = CHART_H - PAD.t - PAD.b;
+      svg.style.height = `${h}px`;
+      svg.setAttribute("viewBox", `0 0 ${CHART_W} ${CHART_H}`);
+      return true;
+    }
     const MIN_SCALE = 1, MAX_SCALE = 6.5;
 
     const ZOOM_PRESETS = {
@@ -2131,6 +2156,7 @@
 
     function renderMatrix() {
       const svg = document.getElementById("matrixSvg");
+      sizeMatrixSvg();
       const matches = getFilteredIndustries();
       const matchSet = new Set(matches.map(m => m.name));
       document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of ${INDUSTRIES.length} industries`;
@@ -5028,6 +5054,17 @@ Best,
       const vp = document.getElementById("matrixViewport");
       const svg = document.getElementById("matrixSvg");
       const activePointers = new Map();
+
+      let matrixResizeRaf = null;
+      const onMatrixResize = () => {
+        if (matrixResizeRaf !== null) return;
+        matrixResizeRaf = requestAnimationFrame(() => {
+          matrixResizeRaf = null;
+          if (sizeMatrixSvg()) renderMatrix();
+        });
+      };
+      if (typeof ResizeObserver === "function") new ResizeObserver(onMatrixResize).observe(vp);
+      window.addEventListener("resize", onMatrixResize);
       let panOrigin = null;
       let pinchOrigin = null;
       let lastMoveTs = 0;
