@@ -1454,7 +1454,7 @@
     // Buying trigger per niche: a dated public event that says they are buying now, and where to find it.
     // Filled only where it can be stated plainly; blank niches show nothing.
     const BUYING_TRIGGERS = {
-      "Private equity": { trigger: "A company acquired by a private equity firm in the last 30 days.", where: "Google News for \"acquired by\" plus the industry, past month filter. Keep deals with buyer names ending in Partners or Capital." },
+      "Private equity": { trigger: "A company acquired by a private equity firm in the last 30 days.", where: "Check Trades Acquired (tradesacquired.com, a dated table) and the CT Acquisitions home-services roundup, since trade-deal trackers beat Google News searches. Search the whole Southeast because Carolinas deals happen about once every six weeks. Do not filter by the buyer's name." },
       "Accounting firms": { trigger: "An accounting firm announced a private equity investment in the last 30 days.", where: "Accounting Today's private equity coverage, or Google News set to the past month." },
       "M&A advisors & business brokers": { trigger: "Press release in the last 30 days naming the firm as sell-side or exclusive financial advisor on a closed sale.", where: "Business Wire and PR Newswire releases, or Google News filtered to the past month." },
       "Dental practices": { trigger: "A new dental practice that registered an organization NPI number this year. This covers newly opened practices only.", where: "NPPES NPI Registry. Search organization records by practice type and state, then check the enumeration date." },
