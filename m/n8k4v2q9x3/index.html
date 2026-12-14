@@ -159,6 +159,20 @@
     @media (prefers-reduced-motion: reduce) {
       .pinch-anim-tl, .pinch-anim-br, .pinch-anim-ring { animation: none; }
     }
+    /* Leads table: a table from 640px up, stacked cards below so 360px never scrolls sideways. */
+    .leads-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    .leads-table th, .leads-table td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--card-border); overflow-wrap: anywhere; }
+    .leads-table th { font-weight: 600; color: var(--muted-foreground); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .leads-table a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+    @media (max-width: 639px) {
+      .leads-table thead { display: none; }
+      .leads-table, .leads-table tbody, .leads-table tr, .leads-table td { display: block; width: 100%; }
+      .leads-table tr { border: 1px solid var(--card-border); border-radius: 0.6rem; padding: 0.35rem 0.25rem; margin-bottom: 0.6rem; background: var(--background); }
+      .leads-table td { border-bottom: none; padding: 0.2rem 0.5rem; }
+      .leads-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted-foreground); }
+      .leads-table td.lead-company::before { display: none; }
+      .leads-table td.lead-company { font-size: 0.875rem; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -220,6 +234,9 @@
         </button>
         <button data-tab="pitches" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
           5. Cold Pitch Studio
+        </button>
+        <button data-tab="leads" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
+          6. Triggers &amp; Leads
         </button>
       </nav>
     </header>
@@ -964,6 +981,81 @@
       </div>
     </section>
 
+    <!-- TAB 6: TRIGGERS & LEADS -->
+    <section id="tab-leads" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-[var(--foreground)]">Triggers &amp; Leads</h2>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] font-mono">Data as of 13 Dec 2026 · queued industries 14 Dec</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Niches, their buying triggers and the first test lists in one place. Pick a niche to see its leads, with the list's verdict above the table.
+          Company names and public links only. Nobody on these lists has been contacted.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">Niches with leads</h3>
+            <span id="leadsTotal" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="leadsNicheList" class="flex flex-col gap-1.5 text-xs"></div>
+          <label class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
+            <input id="leadsShowEmpty" type="checkbox" class="accent-[var(--primary)]" />
+            Also list niches with no leads yet
+          </label>
+        </div>
+        <div id="leadsDetail" class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">Queued prospect industries (14 Dec)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Next lists to build, in prospecting order. No lists yet; each will be built like the three above (public web only, nothing sent).</p>
+        </div>
+        <ol id="leadsQueued" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></ol>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wide text-[var(--muted-foreground)]">Trigger-based niches · 13 Dec</div>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">The method</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            From <a class="underline text-[var(--link)]" href="https://x.com/draprints/status/2125864887301591345" target="_blank" rel="noopener">a post on X by @draprints</a>
+            listing 13 niches tied to recent public triggers. It ends in a pitch for LinkedIn outreach, so we keep the method and the three items that fit us.
+          </p>
+        </div>
+        <ul class="text-xs text-[var(--foreground)] space-y-1 list-disc pl-4">
+          <li>Pick buyers by a dated public event instead of an industry list.</li>
+          <li>The date shows why they might care right now.</li>
+          <li>The records are open, so we look up the list ourselves.</li>
+          <li>Open the first message on that event.</li>
+        </ul>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <article class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-2 min-w-0">
+            <h4 class="font-semibold text-[var(--foreground)]">#11: Recent private equity buys</h4>
+            <p class="text-[var(--muted-foreground)]">A trade business bought by private equity in the last month, found on trade-deal trackers instead of "acquired by" news searches. The post's buyer-name filter is dropped because it cut real deals. In about six weeks, about a dozen deals showed up in the Southeast, with only one in the Carolinas. New owners want cleaner books and higher revenue before they resell, which fits the roll-up idea. On the 8 Dec call we agreed to hold off until after the first pilot and one paying client, so this stays a watch list for now.</p>
+            <button type="button" data-lead-niche="Private equity" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">See the deals (list 1)</button>
+          </article>
+          <article class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-2 min-w-0">
+            <h4 class="font-semibold text-[var(--foreground)]">#10: Fractional CFOs for referrals</h4>
+            <p class="text-[var(--muted-foreground)]">The post finds part-time CFOs by searching LinkedIn for "fractional" in the title and pitches them as clients. For us they are referral partners, next to the CPA and business-broker referral idea, since they already work with the kind of small business we want to meet.</p>
+            <button type="button" data-lead-niche="Fractional CFOs" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">See the CFO list (list 3)</button>
+          </article>
+          <article class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-2 min-w-0">
+            <h4 class="font-semibold text-[var(--foreground)]">#6: Trade-show exhibitors</h4>
+            <p class="text-[var(--muted-foreground)]">Prospects from conference exhibitor lists. Pick shows 6 to 10 weeks out so we reach exhibitors before the event. It lines up with the partners' conference list, including the Nashville M&amp;A Conference on Mar 10 and the Small Biz Expo in Charlotte on Mar 24. The exhibitor-pick windows sit in the Events lane on tab 3.</p>
+            <button type="button" data-go-tab="shortlist" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">Open the Events lane</button>
+          </article>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--warning)] bg-[var(--background)] text-xs space-y-1">
+          <span class="font-semibold text-[var(--foreground)] block">Open question: Teams, Outlook and Copilot</span>
+          <p class="text-[var(--muted-foreground)]">We are only guessing that these roll-ups, CPA firms and fractional CFOs use Microsoft 365: none showed a public sign of it, and their sites name tools like QuickBooks, Xero and ServiceTitan. So Copilot is something to raise on calls, not what decides who we contact. Is meeting them inside Teams and Outlook still a good way in?</p>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -1462,6 +1554,105 @@
       "Fractional CFOs": { trigger: "Standing search with no dated trigger. Matches people whose current LinkedIn title includes \"fractional\" and CFO.", where: "LinkedIn Sales Navigator, using the current job title filter." }
     };
 
+    // Leads from the Dec 13 signal test lists. Generated from the vault note by a script; company
+    // names and public links only. niche: null = "Not yet mapped" (trade doesn't match one niche cleanly).
+    const LEADS_DATA_DATE = "13 Dec 2026";
+    const LEADS = [
+      {"list": 1, "company": "AIRCOR Services", "trigger": "Acquired by Gallo Mechanical (Citation Capital)", "date": "2026-11-12", "place": "Lexington, SC", "trade": "HVAC / mechanical", "status": "Sponsor-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/aircor-services-acquired-by-gallo-mechanical-2026"}, {"label": "write-up", "url": "https://www.schryverco.com/insights/gallo-aircor-services/"}], "niche": "Commercial HVAC & mechanical"},
+      {"list": 1, "company": "Crowther Heating & Air Conditioning", "trigger": "Acquired by Leap Partners (Concentric Equity Partners)", "date": "2026-11-17", "place": "Kilmarnock, VA", "trade": "HVAC", "status": "Buyer-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/crowther-heating-and-air-conditioning-acquired-by-leap-partners-2026"}, {"label": "PR Newswire", "url": "https://www.prnewswire.com/news-releases/leap-partners-accelerates-virginia-growth-with-second-acquisition-in-two-months-302938611.html"}], "niche": "HVAC"},
+      {"list": 1, "company": "360 Plumbing Service", "trigger": "Acquired by Leap Partners (Concentric Equity Partners)", "date": "2026-11-03", "place": "Richmond area, VA", "trade": "Plumbing", "status": "Buyer-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/360-plumbing-service-in-the-richmond-area-acquired-by-leap-partners-2026"}, {"label": "PR Newswire", "url": "https://www.prnewswire.com/news-releases/leap-partners-expands-to-virginia-302924041.html"}], "niche": "Plumbers"},
+      {"list": 1, "company": "Dulles Plumbing Group", "trigger": "Acquired by Vertical Mechanical Group (Slate Capital Group)", "date": "2026-11-16", "place": "Ashburn, VA", "trade": "Plumbing / HVAC", "status": "Sponsor-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/dulles-plumbing-group-acquired-by-vertical-mechanical-group-vmg-2026"}], "niche": "Plumbers"},
+      {"list": 1, "company": "ChillCo, Inc.", "trigger": "Acquired by GenNx360 Capital Partners (new platform)", "date": "2026-12-07", "place": "Lacombe, LA", "trade": "Industrial refrigeration / chillers", "status": "Buyer-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/chillco-inc-acquired-by-gennx360-capital-partners-2026"}], "niche": null},
+      {"list": 1, "company": "Bel-Mac Roofing and Seashore Construction", "trigger": "Acquired by ACACIA (Renovus)", "date": "2026-10-30", "place": "Northwest Florida", "trade": "Roofing / exteriors", "status": "Sponsor-name match (unconfirmed)", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/bel-mac-roofing-and-seashore-construction-acquired-by-acacia-2026"}], "niche": "Roofers"},
+      {"list": 1, "company": "Boyland Electric", "trigger": "Acquired by Atlas Power Partners (Sherman Street Capital)", "date": "2026-11-02/03", "place": "Laytonsville, MD", "trade": "Electrical / generators", "status": "Buyer-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/boyland-electric-acquired-by-atlas-power-partners-2026"}, {"label": "PR Newswire", "url": "https://www.prnewswire.com/news-releases/boyland-electric-joins-atlas-power-partners-302927008.html"}], "niche": "Electricians"},
+      {"list": 1, "company": "HTC", "trigger": "Acquired by XKIG (Sterling Investment Partners)", "date": "2026-11-09", "place": "Andalusia, AL", "trade": "Tree care / land clearing", "status": "Sponsor-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/htc-acquired-by-xkig-2026"}], "niche": "Tree services"},
+      {"list": 1, "company": "Randall Construction", "trigger": "Acquired by Kelso Industries (Peterson Partners)", "date": "2026-11-03", "place": "Apopka, FL", "trade": "Commercial MEP", "status": "Sponsor-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/randall-construction-acquired-by-kelso-industries-2026"}], "niche": null},
+      {"list": 1, "company": "All U Need Pest Control", "trigger": "Acquired by Golden Gate Capital (recap, new platform)", "date": "2026-11-02", "place": "Fort Myers, FL (12 locations in FL, TX, SC)", "trade": "Pest control", "status": "Buyer-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/all-u-need-pest-control-acquired-by-golden-gate-capital-2026"}], "niche": "Pest control"},
+      {"list": 1, "company": "Choice Pest Management", "trigger": "Acquired by Certus (Imperial Capital)", "date": "2026-11-11", "place": "Fort Pierce, FL", "trade": "Pest / lawn", "status": "Sponsor-name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/choice-pest-management-acquired-by-certus-2026"}], "niche": "Pest control"},
+      {"list": 1, "company": "St. John's Fire Equipment", "trigger": "Acquired by Pye-Barker Fire & Safety (Altas Partners, Leonard Green & Partners)", "date": "2026-11-05", "place": "St. Augustine, FL", "trade": "Fire protection", "status": "Sponsor-name match", "links": [{"label": "CT roundup", "url": "https://ctacquisitions.com/home-services-acquisitions-november-2026/"}, {"label": "PR Newswire", "url": "https://www.prnewswire.com/news-releases/pye-barker-fire--safety-acquires-st-johns-fire-equipment-inc-strengthening-fire-suppression-services-in-florida-302929464.html"}], "niche": "Fire protection & life safety"},
+      {"list": 1, "company": "Bardi Heating, Cooling, Plumbing and Electric", "trigger": "Acquired by Champions Group (Blackstone)", "date": "2026-11-04", "place": "Atlanta, GA", "trade": "HVAC / plumbing / electrical", "status": "No name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/atlantas-bardi-heating-acquired-by-champions-group-2026"}], "niche": "HVAC"},
+      {"list": 1, "company": "Ideal Building Solutions", "trigger": "Acquired by Nations Roof (AEA Investors)", "date": "2026-12-01", "place": "Norcross, GA", "trade": "Commercial roofing", "status": "No name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/ideal-building-solutions-acquired-by-nations-roof-2026"}], "niche": "Commercial roofing"},
+      {"list": 1, "company": "Michael's Tree & Loader Service", "trigger": "Acquired by Astria Elevate (new platform)", "date": "2026-11-19", "place": "Memphis, TN", "trade": "Tree care", "status": "No name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/michaels-tree-and-loader-service-llc-acquired-by-astria-elevate-2026"}], "niche": "Tree services"},
+      {"list": 1, "company": "Nashville Sheet Metal", "trigger": "Acquired by Heritage Holding", "date": "2026-11-10", "place": "Nashville, TN", "trade": "HVAC ductwork", "status": "No name match", "links": [{"label": "deal page", "url": "https://tradesacquired.com/deals/nashville-sheet-metal-acquired-by-heritage-holding-2026"}], "niche": null},
+      {"list": 2, "company": "Everhart, Grant & Associates, PA", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia (also an SC office)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://everhartgrant.com"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Middleswarth Bowers, PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://www.mbcpafirm.com/meet_our_team.php"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "McCannon Rogers Driscoll & Assoc., LLP", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia", "trade": "CPA firm", "status": "Site and size checked", "links": [{"label": "site", "url": "https://www.mrdacpa.com/meet_our_team1.php"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Butler & Stowe", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia", "trade": "CPA firm", "status": "No own site found", "links": [], "niche": "Accounting firms"},
+      {"list": 2, "company": "Collis & Associates CPAs, P.C.", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia", "trade": "CPA firm", "status": "No own site found", "links": [{"label": "directory", "url": "https://cpadirectory.com/accounting-firms/north-carolina/gastonia-nc/collis-and-associates-cpas-p-c/124497"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Arrowood & Associates, P.A.", "trigger": "No dated trigger (directory search)", "date": "", "place": "Gastonia", "trade": "CPA firm", "status": "No own site found", "links": [{"label": "directory", "url": "https://cpadirectory.com/accounting-firms/north-carolina/gastonia-nc/arrowood-and-associates-p-a/124302"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Parsons CPA, PLLC (Parsons Advisors)", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://www.parsonscpa.com/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "WMT, PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte", "trade": "CPA firm", "status": "Site and size checked", "links": [{"label": "site", "url": "https://www.wmtpllc.com/meet_our_team.php"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Miller, McNeish & Breedlove, PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (28209)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://mmbcpa.com"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "CPA & CFO-services firm", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte / Waxhaw", "trade": "CPA firm", "status": "Site and size checked", "links": [{"label": "site", "url": "https://elcpa.com"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Scharf Pera & Co., PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte", "trade": "CPA firm", "status": "Site and size checked", "links": [{"label": "site", "url": "https://scharfpera.com/about-us/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "LB&J Certified Public Accountants, PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (Monroe Rd)", "trade": "CPA firm", "status": "Site and size checked", "links": [{"label": "site", "url": "https://www.lbjcpa.com/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Fisher, P.A.", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (East Blvd)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://www.fisheraccountants.com/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Solo CPA practice", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (Fairview Rd)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [], "niche": "Accounting firms"},
+      {"list": 2, "company": "SMB CPA", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (Pineville-Matthews Rd)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://www.smbbusinessadvisors.com/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Woman-owned CPA practice", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte (Monroe Rd)", "trade": "CPA firm", "status": "Site checked, size not confirmed", "links": [{"label": "site", "url": "https://bjmycpa.com/"}], "niche": "Accounting firms"},
+      {"list": 2, "company": "Brumley Robinson & Associates CPAs, PLLC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Huntersville", "trade": "CPA firm", "status": "No own site found", "links": [], "niche": "Accounting firms"},
+      {"list": 2, "company": "Patton & Plemmons CPAs, PC", "trigger": "No dated trigger (directory search)", "date": "", "place": "Charlotte", "trade": "CPA firm", "status": "No own site found", "links": [], "niche": "Accounting firms"},
+      {"list": 3, "company": "Vessel Advisors", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte, Carolinas", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://vesseladvisors.com/locations/charlotte.html"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Jones Advisory Group", "trigger": "No dated trigger (web search)", "date": "", "place": "Mooresville / Charlotte, NC", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://jonesadvisorygroup.com/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Certum Solutions", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte / Monroe + national", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://www.certumsolutions.com/services/fractional-cfo-services"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Exceptional Accounting Firm LLC", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://exceptionalaccountingfirm.com/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "FocusCFO, Upstate SC and Charlotte Metro teams", "trigger": "No dated trigger (web search)", "date": "", "place": "Greenville SC / Charlotte", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://www.focuscfo.com/fractional-cfo-team/upstate-south-carolina"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Delta Accounting", "trigger": "No dated trigger (web search)", "date": "", "place": "Greenville / Upstate SC", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://deltaaccountingsc.com/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Spara CPA", "trigger": "No dated trigger (web search)", "date": "", "place": "Greenville SC", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://spara.cpa/fractional-cfo-greenville-sc"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Saad Financial Services", "trigger": "No dated trigger (web search)", "date": "", "place": "Charleston SC", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://www.saadfinance.com/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Beacon Accounting", "trigger": "No dated trigger (web search)", "date": "", "place": "Greenville SC", "trade": "Fractional CFO", "status": "Site checked", "links": [{"label": "site", "url": "https://beaconaccountings.com/fractional-cfo/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "NFG (Net Funds Gained)", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte (city page)", "trade": "Fractional CFO", "status": "Not verified", "links": [{"label": "site", "url": "https://netfundsgained.com/fractional-cfo-charlotte-nc/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Home-services CFO practice", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte", "trade": "Fractional CFO", "status": "Not verified", "links": [], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Pivotl", "trigger": "No dated trigger (web search)", "date": "", "place": "Elon, NC (city page)", "trade": "Fractional CFO", "status": "Not verified", "links": [{"label": "site", "url": "https://pivotl.com/fractional-cfo/hvac/elon-nc"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "CPA Zenith", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte (city page)", "trade": "Fractional CFO", "status": "Not verified", "links": [{"label": "site", "url": "https://www.cpazenith.com/fractional-cfo-charlotte-nc"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "The Accountant Plus", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte (city page)", "trade": "Fractional CFO", "status": "Not verified", "links": [{"label": "site", "url": "https://www.theaccountantplus.com/"}], "niche": "Fractional CFOs"},
+      {"list": 3, "company": "Fractional Financial", "trigger": "No dated trigger (web search)", "date": "", "place": "Charlotte (city page)", "trade": "Fractional CFO", "status": "Not verified", "links": [], "niche": "Fractional CFOs"}
+    ];
+    const LEAD_LISTS = {
+      1: {
+        title: "List 1 · Trade businesses bought by private equity (Oct 29 to Dec 13)",
+        trigger: "A trade business bought by private equity in the last 30 to 45 days.",
+        verdict: [
+          "Easy to find through trade-deal trackers (Trades Acquired, CT Acquisitions); news searches for \"acquired by\" missed most deals.",
+          "16 deals in six weeks across the Southeast, Virginia and Maryland, only one in the Carolinas. Widen to the whole Southeast or 90 days, or Carolinas volume is about one deal a month.",
+          "The buyer-name filter (names ending in Partners or Capital) is dropped: it cut Blackstone- and AEA-backed platforms and let in a listed paving company. The status column shows how each deal fared under it, for reference only.",
+          "Aim at the platform's finance or IT lead, not the acquired owner: after an add-on, the platform usually decides on IT.",
+          "No acquired company showed a strong public Microsoft 365 sign."
+        ]
+      },
+      2: {
+        title: "List 2 · Small CPA firms, Charlotte and Gastonia",
+        trigger: "No dated trigger: a directory search for small local firms.",
+        verdict: [
+          "Easy to find; size is rarely shown. Staff of 2 to 20 confirmed for 5 of 18 firms, and 13 have a working site of their own.",
+          "No public Microsoft 365 sign on any of the 13 sites, so it can't be a filter. Treat CPA firms as a referral channel and ask about their tools in conversation.",
+          "Add \"CPA firm just acquired\" as a dated trigger: consolidation is happening locally."
+        ]
+      },
+      3: {
+        title: "List 3 · Fractional CFOs serving trades and small firms in the Carolinas",
+        trigger: "No dated trigger: a web search of firms' own sites (no LinkedIn).",
+        verdict: [
+          "About 9 of 15 check out as local practices; city SEO pages and template sites mean each one needs a look. 4 to 6 focus on trades or construction.",
+          "No public Microsoft 365 sign on any page checked; they name QuickBooks, Xero and ServiceTitan.",
+          "Keep them as referral partners for the finance-ops pitch."
+        ]
+      }
+    };
+    const LEAD_STATUS_NOTE = {
+      1: "Status = whether the buyer's or the sponsor's name matched the old Partners/Capital filter. The filter is dropped; this is for reference.",
+      2: "Status = what the research could check from the firm's own site.",
+      3: "Status = \"Site checked\" if the firm's own site shows a local practice; \"Not verified\" for city pages and sites that couldn't be confirmed."
+    };
+    // Prospecting order, 14 Dec. Picks 1 to 4 are queued; no lists built yet.
+    const QUEUED_INDUSTRIES = [
+      { rank: 1, label: "Plumbing and HVAC", naics: "238220", niches: ["HVAC", "Plumbers"], why: "Next trade package after waste. PE roll-ups are active here (the one Carolinas deal on list 1 was HVAC) and trade-deal trackers make buyers easy to find." },
+      { rank: 2, label: "Solid waste collection", naics: "562111", niches: ["Waste hauling & roll-off dumpsters"], why: "Rises once the waste pilot has a result. Roll-up activity is high, but no waste deal turned up in the list 1 window." },
+      { rank: 3, label: "Electrical contractors", naics: "238210", niches: ["Electricians"], why: "On the trade list, and peer agencies have closed deals in commercial electric." },
+      { rank: 4, label: "Roofing contractors", naics: "238160", niches: ["Roofers", "Commercial roofing"], why: "Same lists as electrical. Lower because search results are crowded with storm-chaser and lead-gen sites, so real firms are slower to vet." }
+    ];
+    const LEADS_UNMAPPED = "__unmapped__";
+
     // Niches that mostly work in Microsoft 365 (highlight only; changes no score or rank)
     const M365_SET = new Set(["Private equity", "Accounting firms", "Fractional CFOs", "Insurance agencies", "Wealth management", "Law firms"]);
     const M365_NOTE = "Highlights niches that mostly run daily work on Microsoft 365, without changing scores or ranks. It is an open question whether Copilot work is a way in.";
@@ -1837,6 +2028,7 @@
 
     const state = {
       activeTab: "matrix",
+      leadsNiche: "Accounting firms",
       chartView: "2d",
       layout3d: "force",
       edgeFilter3d: "all",
@@ -1928,6 +2120,132 @@
       }
     }
 
+    function leadsForNiche(name) {
+      if (name === LEADS_UNMAPPED) return LEADS.filter(l => !l.niche);
+      return LEADS.filter(l => l.niche === name);
+    }
+    function queuedFor(name) {
+      return QUEUED_INDUSTRIES.find(q => q.niches.includes(name)) || null;
+    }
+    function leadNicheButton(name, label, count, note) {
+      const active = state.leadsNiche === name;
+      const cls = active
+        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+        : "bg-[var(--background)] text-[var(--foreground)] border-[var(--card-border)] hover:bg-[var(--secondary)]";
+      return `<button type="button" data-lead-niche="${escapeHtml(name)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-left ${cls}">
+        <span class="min-w-0 break-words">${escapeHtml(label)}${note ? ` <span class="opacity-70">· ${escapeHtml(note)}</span>` : ""}</span>
+        <span class="shrink-0 font-mono tabular-nums">${count}</span>
+      </button>`;
+    }
+    function renderLeadsTab() {
+      const listEl = document.getElementById("leadsNicheList");
+      const detailEl = document.getElementById("leadsDetail");
+      if (!listEl || !detailEl) return;
+      const counts = new Map();
+      LEADS.forEach(l => { if (l.niche) counts.set(l.niche, (counts.get(l.niche) || 0) + 1); });
+      const unmapped = leadsForNiche(LEADS_UNMAPPED).length;
+      document.getElementById("leadsTotal").textContent = `${LEADS.length} leads`;
+      const showEmpty = document.getElementById("leadsShowEmpty").checked;
+      const withLeads = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      let html = withLeads.map(([n, c]) => leadNicheButton(n, n, c, queuedFor(n) ? "queued next" : "")).join("");
+      html += leadNicheButton(LEADS_UNMAPPED, "Not yet mapped", unmapped, "");
+      const pe = LEADS.filter(l => l.list === 1).length;
+      html += `<div class="pt-2 mt-1 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)]">Trigger source (leads counted under their own trade above)</div>`;
+      html += leadNicheButton("Private equity", "Private equity", pe, "list 1 deals");
+      const queuedEmpty = QUEUED_INDUSTRIES.flatMap(q => q.niches).filter(n => !counts.has(n));
+      if (queuedEmpty.length) {
+        html += `<div class="pt-2 mt-1 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)]">Queued, no list yet</div>`;
+        html += queuedEmpty.map(n => leadNicheButton(n, n, 0, "queued")).join("");
+      }
+      if (showEmpty) {
+        const shown = new Set([...counts.keys(), ...queuedEmpty, "Private equity"]);
+        const rest = INDUSTRIES.map(i => i.name).filter(n => !shown.has(n)).sort((a, b) => a.localeCompare(b));
+        html += `<div class="pt-2 mt-1 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)]">No leads yet (${rest.length})</div>`;
+        html += rest.map(n => leadNicheButton(n, n, 0, "")).join("");
+      }
+      listEl.innerHTML = html;
+      detailEl.innerHTML = renderLeadsDetail(state.leadsNiche);
+      const q = document.getElementById("leadsQueued");
+      if (q && !q.dataset.ready) {
+        q.innerHTML = QUEUED_INDUSTRIES.map(x => `
+          <li class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-1 min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-2"><span class="font-mono text-[var(--muted-foreground)]">${x.rank}.</span><span class="font-semibold text-[var(--foreground)]">${escapeHtml(x.label)}</span><span class="font-mono text-[11px] text-[var(--muted-foreground)]">NAICS ${escapeHtml(x.naics)}</span></div>
+            <p class="text-[var(--muted-foreground)]">${escapeHtml(x.why)}</p>
+            <div class="flex flex-wrap gap-1.5">${x.niches.map(n => `<button type="button" data-lead-niche="${escapeHtml(n)}" class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[11px] text-[var(--foreground)] hover:bg-[var(--secondary)]">${escapeHtml(n)}</button>`).join("")}</div>
+          </li>`).join("");
+        q.dataset.ready = "1";
+      }
+    }
+    function renderLeadsDetail(name) {
+      const isPE = name === "Private equity";
+      const rows = isPE ? LEADS.filter(l => l.list === 1) : leadsForNiche(name);
+      const label = name === LEADS_UNMAPPED ? "Not yet mapped" : name;
+      const trig = BUYING_TRIGGERS[name];
+      const queued = queuedFor(name);
+      const lists = [...new Set(rows.map(r => r.list))].sort();
+      let html = `<div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="text-base font-semibold text-[var(--foreground)] break-words min-w-0">${escapeHtml(label)}</h3>
+        <span class="font-mono tabular-nums text-xs text-[var(--muted-foreground)]">${rows.length} lead${rows.length === 1 ? "" : "s"} · data ${escapeHtml(LEADS_DATA_DATE)}</span>
+      </div>`;
+      if (name === LEADS_UNMAPPED) {
+        html += `<p class="text-xs text-[var(--muted-foreground)]">Deals whose trade doesn't match one explorer niche cleanly. They stay here rather than being forced into a niche; no new niches were added for them.</p>`;
+      }
+      if (isPE) {
+        html += `<p class="text-xs text-[var(--muted-foreground)]">Private equity is where this trigger comes from, not where these leads are counted: each deal sits under its own trade niche in the niche list.</p>`;
+      }
+      if (trig) {
+        html += `<div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-1">
+          <span class="font-semibold text-[var(--foreground)] block">Buying trigger</span>
+          <p class="text-[var(--foreground)]">${escapeHtml(trig.trigger)}</p>
+          <p class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Where:</strong> ${escapeHtml(trig.where)}</p>
+        </div>`;
+      }
+      if (queued) {
+        html += `<div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-1">
+          <span class="font-semibold text-[var(--foreground)] block">Queued prospect industry #${queued.rank}: ${escapeHtml(queued.label)} (NAICS ${escapeHtml(queued.naics)})</span>
+          <p class="text-[var(--muted-foreground)]">${escapeHtml(queued.why)} No list built yet.</p>
+        </div>`;
+      }
+      lists.forEach(n => {
+        const info = LEAD_LISTS[n];
+        html += `<div class="p-3 rounded-lg border border-[var(--accent)] bg-[var(--background)] text-xs space-y-1.5">
+          <span class="font-semibold text-[var(--foreground)] block">Verdict · ${escapeHtml(info.title)}</span>
+          <p class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Trigger used:</strong> ${escapeHtml(info.trigger)}</p>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">${info.verdict.map(v => `<li>${escapeHtml(v)}</li>`).join("")}</ul>
+        </div>`;
+      });
+      if (!rows.length) {
+        html += `<p class="text-xs text-[var(--muted-foreground)]">No leads in this niche yet.</p>`;
+        return html;
+      }
+      const showNiche = isPE || name === LEADS_UNMAPPED;
+      html += `<table class="leads-table text-xs">
+        <thead><tr><th>Company</th><th>Trigger</th><th>Date</th><th>Place</th><th>Status</th><th>Source</th></tr></thead>
+        <tbody>${rows.map(r => {
+          const src = r.links.length
+            ? r.links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`).join(" · ")
+            : `<span class="text-[var(--muted-foreground)]">no public link</span>`;
+          const sub = showNiche ? (r.niche ? `Niche: ${r.niche}` : `${r.trade} · not mapped`) : r.trade;
+          return `<tr>
+            <td class="lead-company"><span class="font-medium text-[var(--foreground)]">${escapeHtml(r.company)}</span><span class="block text-[11px] text-[var(--muted-foreground)]">${escapeHtml(sub)}</span></td>
+            <td data-label="Trigger" class="text-[var(--foreground)]">${escapeHtml(r.trigger)}</td>
+            <td data-label="Date" class="font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.date ? escapeHtml(r.date) : `<span class="text-[var(--muted-foreground)]">no date</span>`}</td>
+            <td data-label="Place" class="text-[var(--foreground)]">${escapeHtml(r.place)}</td>
+            <td data-label="Status" class="text-[var(--muted-foreground)]">${escapeHtml(r.status)}</td>
+            <td data-label="Source">${src}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+      html += lists.map(n => `<p class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(LEAD_STATUS_NOTE[n])}</p>`).join("");
+      return html;
+    }
+    function openLeadsNiche(name) {
+      state.leadsNiche = name;
+      switchTab("leads");
+      const d = document.getElementById("leadsDetail");
+      if (d && window.innerWidth < 1024) d.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function switchTab(tabId) {
       state.activeTab = tabId;
       if (tabId !== "matrix") closeSidebar();
@@ -1949,6 +2267,7 @@
       if (tabId === "shortlist") { renderShortlistTab(); renderFulfilment(); }
       if (tabId === "telegram") renderTelegramMessage();
       if (tabId === "pitches") renderPitchStudio();
+      if (tabId === "leads") renderLeadsTab();
     }
 
     function switchChartView(view) {
@@ -2831,6 +3150,16 @@
             <span class="font-semibold text-[var(--foreground)] block">Buying Trigger</span>
             <p class="text-[var(--foreground)]">${escapeHtml(trig.trigger)}</p>
             <p class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Where:</strong> ${escapeHtml(trig.where)}</p>
+          </div>
+        `;
+      }
+
+      const leadCount = ind.name === "Private equity" ? LEADS.filter(l => l.list === 1).length : leadsForNiche(ind.name).length;
+      if (leadCount || queuedFor(ind.name)) {
+        html += `
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[var(--foreground)]"><strong>Leads:</strong> ${leadCount ? `${leadCount} on the ${escapeHtml(LEADS_DATA_DATE)} lists` : "queued, no list yet"}</span>
+            <button type="button" data-lead-niche="${escapeHtml(ind.name)}" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[11px] font-medium text-[var(--foreground)]">Open in Leads</button>
           </div>
         `;
       }
@@ -4793,6 +5122,13 @@ Best,
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
       document.getElementById("badgeShortlist").addEventListener("click", () => switchTab("shortlist"));
+      document.addEventListener("click", e => {
+        const nb = e.target.closest("[data-lead-niche]");
+        if (nb) { openLeadsNiche(nb.dataset.leadNiche); return; }
+        const tb = e.target.closest("[data-go-tab]");
+        if (tb) switchTab(tb.dataset.goTab);
+      });
+      document.getElementById("leadsShowEmpty").addEventListener("change", renderLeadsTab);
       document.getElementById("badgeReadiness").addEventListener("click", () => switchTab("reality"));
 
       let currentTextScale = 1;
@@ -5149,8 +5485,10 @@ Best,
       if (location.hash === "#3d" || new URLSearchParams(location.search).get("view") === "3d") {
         state.chartView = "3d";
       }
-      const openPitchesTab = location.hash === "#pitches" || new URLSearchParams(location.search).get("tab") === "pitches";
-      switchTab(openPitchesTab ? "pitches" : "matrix");
+      const tabParam = new URLSearchParams(location.search).get("tab");
+      const openPitchesTab = location.hash === "#pitches" || tabParam === "pitches";
+      const openLeadsTab = location.hash === "#leads" || tabParam === "leads";
+      switchTab(openPitchesTab ? "pitches" : openLeadsTab ? "leads" : "matrix");
       switchChartView(state.chartView);
     }
 
