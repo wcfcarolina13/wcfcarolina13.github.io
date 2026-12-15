@@ -191,7 +191,7 @@
             </span>
           </div>
           <p id="headerMatrixSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            Shared partner workspace: 144-Industry Matrix × 2027 Top 13 × 2-Phase Roll-Up Strategy
+            Shared partner workspace: 145-Industry Matrix × 2027 Top 13 × 2-Phase Roll-Up Strategy
           </p>
         </div>
 
@@ -221,7 +221,7 @@
       <!-- Tab Strip -->
       <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pt-1 border-t border-[var(--card-border)]" aria-label="Explorer sections">
         <button id="tabBtnMatrix" data-tab="matrix" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
-          1. 144-Industry Matrix
+          1. 145-Industry Matrix
         </button>
         <button data-tab="reality" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors shrink-0">
           2. Strategy, Alignment &amp; Capacity
@@ -252,14 +252,14 @@
               <button id="btnView3D" type="button" class="px-2.5 py-1 rounded-md font-medium">3D Knowledge Web</button>
             </div>
             <div class="flex flex-wrap items-center gap-1">
-              <button data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 144</button>
+              <button data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 145</button>
               <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE</button>
               <button data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste (6)</button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <input id="matrixSearch" type="search" placeholder="Search 144 industries..." class="w-44 sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <input id="matrixSearch" type="search" placeholder="Search 145 industries..." class="w-44 sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
             <button id="openFiltersSidebarBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">
               <span>Filters &amp; Tools</span>
               <span id="sidebarFilterBadge" class="hidden px-1.5 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums text-[10px]">1</span>
@@ -269,6 +269,7 @@
             </button>
           </div>
         </div>
+        <div id="matrixSearchResults" class="hidden mt-2 flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Search results"></div>
       </div>
 
       <!-- Full-Width Chart Canvas -->
@@ -277,7 +278,7 @@
           <div id="matrix2dWrap" class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
               <div class="flex flex-wrap items-center gap-3">
-                <span id="chartMatchCount" class="font-mono tabular-nums">Showing 144 of 144 industries</span>
+                <span id="chartMatchCount" class="font-mono tabular-nums">Showing 145 of 145 industries</span>
                 <span class="inline-flex items-center gap-2 text-[11px] opacity-85">
                   <span>● Baseline (120)</span>
                   <span>◆ Researched / Custom</span>
@@ -327,7 +328,7 @@
             </div>
             <div id="hoverTooltip" class="text-xs text-[var(--muted-foreground)] min-h-[20px] flex flex-wrap items-center justify-between gap-2">
               <span>Click any dot or label to inspect in sidebar · Hover to preview coordinates.</span>
-              <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07) + Fractional CFOs (2026-12-13)</span>
+              <span id="chartSourceNote" class="text-xs opacity-75">Baseline: 2027 Readiness × Budget Matrix (120) · Added: Research Expansion (20 · 2026-12-07) + Fractional CFOs (2026-12-13) + CPA &amp; Accounting Firms (2026-12-15)</span>
             </div>
           </div>
 
@@ -413,7 +414,7 @@
             <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
               <span class="font-semibold text-[var(--foreground)] block">Market Lenses</span>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button id="lensAllBtn" data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 144</button>
+                <button id="lensAllBtn" data-lens="all" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">All 145</button>
                 <button data-lens="pebridge" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Blue-Collar → PE Bridge</button>
                 <button id="lensWasteBtn" data-lens="waste" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Waste &amp; Environmental (6)</button>
                 <button id="lensAddedBtn" data-lens="added" class="lens-btn px-2.5 py-1 rounded-full text-xs border transition-colors">Added Research (20+)</button>
@@ -875,22 +876,22 @@
           <div>
             <h2 class="text-base font-semibold text-[var(--foreground)]">Cold Pitch Builder &amp; Industry Sifter</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
-              Sift across all 144 market segments by likely pain points, clear benefits, and proof wedge, then compare Agentic defaults against your saved versions.
+              Sift across all 145 market segments by likely pain points, clear benefits, and proof wedge, then compare Agentic defaults against your saved versions.
             </p>
           </div>
 
           <div class="space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium text-[var(--foreground)]">Select market segment / industry:</span>
-              <span id="pitchFilterCount" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">1 / 144</span>
+              <span id="pitchFilterCount" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">1 / 145</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="pitchIndustrySearch" type="search" placeholder="Search 144 industries..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <input id="pitchIndustrySearch" type="search" placeholder="Search 145 industries..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
               <button id="pitchPrevBtn" type="button" title="Previous industry" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">← Prev</button>
               <button id="pitchNextBtn" type="button" title="Next industry" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 shrink-0">Next →</button>
             </div>
             <div class="flex flex-wrap gap-1">
-              <button type="button" data-pitch-filter="all" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">All (144)</button>
+              <button type="button" data-pitch-filter="all" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">All (145)</button>
               <button type="button" data-pitch-filter="pinned" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">Pinned</button>
               <button type="button" data-pitch-filter="curated" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">✦ Curated</button>
               <button type="button" data-pitch-filter="pebridge" class="pitch-filter-btn px-2 py-0.5 rounded-full text-[11px] border transition-colors">Blue-Collar → PE</button>
@@ -1233,7 +1234,10 @@
       ["Cybersecurity compliance", 64, 66, "tech"],
 
       // Added 2026-12-13 (provisional placement)
-      ["Fractional CFOs", 63, 51, "prof"]
+      ["Fractional CFOs", 63, 51, "prof"],
+
+      // Added 2026-12-15 (partner calibration: x like Tax preparers, y near Insurance agencies, below Electricians/Roofers)
+      ["CPA & Accounting Firms", 67, 46, "prof"]
     ];
 
     // Agentic Recommended Adjustments (preserved independently from Original Defaults & Human Overrides)
@@ -1369,7 +1373,25 @@
       }
     };
 
+    // Extra words people type for a niche. Order breaks ties in search results.
+    const SEARCH_ALIASES = {
+      "CPA & Accounting Firms": ["cpa", "cpas", "certified public accountant", "certified public accountants", "accountant", "accountants", "accounting", "bookkeeping", "tax"],
+      "Accounting firms": ["cpa", "cpas", "certified public accountant", "certified public accountants", "accountant", "accountants", "accounting", "tax"],
+      "Tax preparers": ["cpa", "cpas", "certified public accountant", "certified public accountants", "accountant", "accountants", "accounting", "bookkeeping", "tax"],
+      "Bookkeeping firms": ["bookkeeper", "bookkeepers", "bookkeeping", "accountant", "accountants", "accounting"]
+    };
+
     const EXTRA_NOTES = {
+      "CPA & Accounting Firms": {
+        verdict: "Small Local CPA Practices · Calibrated 15 Dec",
+        tone: "warning",
+        note: "Calibration note: placed from a partner read on the 15 Dec call, not from survey data. About as ready to buy as Tax preparers, with a bit more budget, closer to Insurance agencies and still below electrical and roofing contractors. Larger firms (10–150 staff) are scored separately under Accounting firms, which also holds the CPA leads list."
+      },
+      "Tax preparers": {
+        verdict: "Ready, Small Budgets",
+        tone: "warning",
+        note: "Seasonal tax-return shops. For certified public accountants, see CPA & Accounting Firms: similar readiness, slightly higher budget."
+      },
       "Banks": {
         verdict: "Slow Procurement Trap for Pilot #1",
         tone: "error",
@@ -1742,6 +1764,9 @@
       ["Accounting firms", "Private equity", "capital"],
       ["Accounting firms", "Family offices", "capital"],
       ["Accounting firms", "Tax preparers", "capital"],
+      ["Accounting firms", "CPA & Accounting Firms", "subsector"],
+      ["CPA & Accounting Firms", "Tax preparers", "subsector"],
+      ["CPA & Accounting Firms", "Bookkeeping firms", "subsector"],
       ["Accounting firms", "Bookkeeping firms", "capital"],
       ["M&A advisors & business brokers", "Banks", "capital"],
       ["M&A advisors & business brokers", "Accounting firms", "capital"],
@@ -2040,7 +2065,8 @@
       zoom: "full",
       cat: "all",
       search: "",
-      selectedName: "Private equity",
+      selectedName: "Private equity", // niche open in Inspect; null = nothing open
+      lastInspected: null,
       pinned: [...DEFAULT_PINS],
       scoperKey: "Waste Management Pilot (~$3.5M · Pre-Exit)",
       triageView: "compare",
@@ -2070,7 +2096,7 @@
       const tabInspectBtn = document.getElementById("sidebarTabInspectBtn");
       const tabToolsBtn = document.getElementById("sidebarTabToolsBtn");
       const inspLbl = document.getElementById("openInspectorBtnLabel");
-      if (inspLbl) inspLbl.textContent = `Inspect: ${state.selectedName}`;
+      if (inspLbl) inspLbl.textContent = `Inspect: ${state.selectedName || "none"}`;
 
       if (sb) sb.classList.toggle("is-closed", !state.sidebarOpen);
       if (bd) bd.classList.toggle("hidden", !state.sidebarOpen);
@@ -2095,8 +2121,10 @@
       }
     }
 
+    let sidebarOpenedAt = -Infinity;
     function openSidebar(tabName) {
       if (tabName) state.sidebarTab = tabName;
+      if (!state.sidebarOpen) sidebarOpenedAt = performance.now();
       state.sidebarOpen = true;
       syncSidebarUI();
     }
@@ -2106,11 +2134,49 @@
       syncSidebarUI();
     }
 
-    function selectIndustryFromChart(name) {
-      if (!name) return;
-      state.selectedName = name;
+    function setInspected(name) {
+      if (state.selectedName && state.selectedName !== name) state.lastInspected = state.selectedName;
+      state.selectedName = name || null;
+    }
+
+    function clearInspect() {
+      setInspected(null);
       renderMatrix();
       renderInspector();
+      renderSearchResults();
+    }
+
+    // Unpinning also lets go of the niche in Inspect, so the panel visibly changes.
+    function unpinNiche(name) {
+      state.pinned = state.pinned.filter(n => n !== name);
+      updateShortlistCount();
+      if (state.selectedName === name) setInspected(null);
+      renderMatrix();
+      renderInspector();
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const box = document.getElementById("matrixSearchResults");
+      const q = state.search.trim();
+      box.classList.toggle("hidden", !q);
+      if (!q) { box.innerHTML = ""; return; }
+      const results = getSearchResults();
+      const shown = results.slice(0, 8);
+      box.innerHTML = results.length
+        ? `<span class="text-[var(--muted-foreground)]">Inspect:</span>` + shown.map(i => {
+            const on = i.name === state.selectedName;
+            return `<button type="button" data-search-result="${escapeHtml(i.name)}" aria-pressed="${on}" class="px-2.5 py-1.5 rounded-lg border text-left ${on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]"}">${escapeHtml(i.name)}</button>`;
+          }).join("") + (results.length > shown.length ? `<span class="text-[var(--muted-foreground)]">+${results.length - shown.length} more on the chart</span>` : "")
+        : `<span class="text-[var(--muted-foreground)]">No industries match "${escapeHtml(q)}".</span>`;
+    }
+
+    function selectIndustryFromChart(name) {
+      if (!name) return;
+      setInspected(name);
+      renderMatrix();
+      renderInspector();
+      renderSearchResults();
       openSidebar("inspect");
       const sb = document.getElementById("explorerSidebar");
       if (sb) {
@@ -2509,11 +2575,28 @@
       "Junk removal", "Security companies", "Government", "Hospital systems"
     ]);
 
+    function matchesNicheQuery(name, q) {
+      return name.toLowerCase().includes(q) || (SEARCH_ALIASES[name] || []).some(a => a.includes(q));
+    }
+
+    // Best match first: name starts with the query, name contains it, then alias matches.
+    function getSearchResults() {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return [];
+      const aliasOrder = Object.keys(SEARCH_ALIASES);
+      const rank = name => {
+        const at = name.toLowerCase().indexOf(q);
+        return at === 0 ? 0 : at > 0 ? 1 : 2 + aliasOrder.indexOf(name);
+      };
+      return getFilteredIndustries().sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    }
+
     function getFilteredIndustries() {
       const q = state.search.trim().toLowerCase();
+      // A typed search covers every niche, so an active lens or category can't hide the match.
+      if (q) return INDUSTRIES.filter(ind => matchesNicheQuery(ind.name, q));
       return INDUSTRIES.filter(ind => {
         if (state.cat !== "all" && ind.cat !== state.cat) return false;
-        if (q && !ind.name.toLowerCase().includes(q)) return false;
         if (state.lens === "pebridge" && !PE_BRIDGE_SET.has(ind.name)) return false;
         if (state.lens === "waste" && !WASTE_SET.has(ind.name)) return false;
         if (state.lens === "added" && ind.source === "baseline") return false;
@@ -2532,7 +2615,7 @@
       sizeMatrixSvg();
       const matches = getFilteredIndustries();
       const matchSet = new Set(matches.map(m => m.name));
-      document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of ${INDUSTRIES.length} industries`;
+      document.getElementById("chartMatchCount").textContent = `Showing ${matches.length} of ${INDUSTRIES.length} industries${state.search.trim() ? " · search covers all lenses" : ""}`;
 
       const coarseVals = [25, 75];
       const fineVals = [10, 20, 30, 40, 60, 70, 80, 90];
@@ -3036,9 +3119,32 @@
       return "Broke & behind";
     }
 
+    function renderEmptyInspector(panel) {
+      const last = INDUSTRIES.find(i => i.name === state.lastInspected);
+      const lastPinned = last && state.pinned.includes(last.name);
+      panel.innerHTML = `
+        <div class="p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] text-xs space-y-2">
+          <h2 class="text-base font-semibold text-[var(--foreground)]">Nothing in Inspect</h2>
+          <p class="text-[var(--muted-foreground)]">${last && !lastPinned ? `${escapeHtml(last.name)} is not pinned. ` : ""}Click a dot, or search for a niche, to open it here.</p>
+          ${last ? `<button id="pinToggleBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]">${lastPinned ? "Inspect" : "+ Pin"} ${escapeHtml(last.name)} again</button>` : ""}
+        </div>
+      `;
+      if (!last) return;
+      document.getElementById("pinToggleBtn").addEventListener("click", () => {
+        if (!state.pinned.includes(last.name)) state.pinned.push(last.name);
+        updateShortlistCount();
+        selectIndustryFromChart(last.name);
+      });
+    }
+
     function renderInspector() {
       const panel = document.getElementById("inspectorPanel");
-      const ind = INDUSTRIES.find(i => i.name === state.selectedName) || INDUSTRIES[0];
+      const ind = INDUSTRIES.find(i => i.name === state.selectedName);
+      if (!ind) {
+        renderEmptyInspector(panel);
+        return;
+      }
+      const hiddenByFilter = !getFilteredIndustries().some(i => i.name === ind.name);
       const isPinned = state.pinned.includes(ind.name);
       const cat = CATEGORIES[ind.cat];
       const quadBadgeColor = ind.quad === "buying" ? "var(--success)"
@@ -3059,11 +3165,13 @@
             <button id="openPitchFromInspectorBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]" title="Open Cold Pitch Studio for this industry">
               Cold Pitch →
             </button>
-            <button id="pinToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border shrink-0 ${isPinned ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]"}">
+            <button id="pinToggleBtn" type="button" aria-pressed="${isPinned}" title="${isPinned ? "Unpin: removes it from the shortlist and from Inspect" : "Add to the shortlist"}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border shrink-0 ${isPinned ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]"}">
               ${isPinned ? "Pinned ✓" : "+ Pin to Shortlist"}
             </button>
+            <button id="clearInspectBtn" type="button" title="Clear Inspect (Esc). Keeps the shortlist." class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0">Clear</button>
           </div>
         </div>
+        ${hiddenByFilter ? `<p id="inspectHiddenNotice" class="px-2.5 py-1.5 rounded-lg border border-[var(--warning)] text-xs text-[var(--foreground)]">Not in the current filter. ${isPinned ? "Use Pinned ✓ to unpin it, or Clear to close it." : "Use Clear to close it."}</p>` : ""}
 
         <div class="flex flex-wrap gap-1.5 text-xs">
           <span id="inspQuadBadge" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-medium" style="color:${quadBadgeColor}">
@@ -3072,7 +3180,7 @@
           <span id="inspCoordBadge" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-mono tabular-nums text-[var(--muted-foreground)]">
             Readiness ${ind.x}/100 · Budget ${ind.y}/100
           </span>
-          ${ind.source !== "baseline" ? `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">${ind.source === "custom" ? "◆ Custom" : ind.name === "Fractional CFOs" ? "◆ Added Dec 13" : "◆ Researched Dec 7"}</span>` : ""}
+          ${ind.source !== "baseline" ? `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">${ind.source === "custom" ? "◆ Custom" : ind.name === "Fractional CFOs" ? "◆ Added Dec 13" : ind.name === "CPA & Accounting Firms" ? "◆ Added Dec 15" : "◆ Researched Dec 7"}</span>` : ""}
           ${ind.top13 ? `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] font-medium">2027 Top 13 #${ind.top13.rank}</span>` : ""}
           ${M365_SET.has(ind.name) ? `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">Microsoft 365 shop</span>` : ""}
         </div>
@@ -3288,12 +3396,13 @@
         state.pitchDirty = false;
         switchTab("pitches");
       });
+      document.getElementById("clearInspectBtn").addEventListener("click", clearInspect);
       document.getElementById("pinToggleBtn").addEventListener("click", () => {
         if (state.pinned.includes(ind.name)) {
-          state.pinned = state.pinned.filter(n => n !== ind.name);
-        } else {
-          state.pinned.push(ind.name);
+          unpinNiche(ind.name);
+          return;
         }
+        state.pinned.push(ind.name);
         updateShortlistCount();
         renderMatrix();
         renderInspector();
@@ -3466,7 +3575,7 @@
           overrides.custom = overrides.custom.filter(c => c.name !== ind.name);
           delete overrides.moved[ind.name];
           state.pinned = state.pinned.filter(n => n !== ind.name);
-          state.selectedName = "Private equity";
+          state.selectedName = null;
           saveOverrides();
           rebuildIndustries();
           updateShortlistCount();
@@ -3494,9 +3603,10 @@
         btn.addEventListener("click", () => {
           const target = btn.dataset.target;
           if (!target) return;
-          state.selectedName = target;
+          setInspected(target);
           renderMatrix();
           renderInspector();
+          renderSearchResults();
           if (state.chartView === "3d") focus3DNode(target);
         });
       });
@@ -3722,7 +3832,7 @@
       const compliance = name === "Private equity" ? "Moderate–High (PE diligence / portfolio IT)"
         : (name === "PI law firms" || ind.cat === "health") ? "High (HIPAA / Privilege)"
         : (name === "Banks" || name === "Wealth management" || name === "Insurance carriers") ? "High (Regulated / Procurement)"
-        : (name === "Accounting firms" || name === "Insurance agencies") ? "Moderate (Tax / E&O rules)"
+        : (name === "Accounting firms" || name === "CPA & Accounting Firms" || name === "Insurance agencies") ? "Moderate (Tax / E&O rules)"
         : "Low (Internal ops / B2B)";
       const deliverable = SCOPER_PRESETS[name] ? SCOPER_PRESETS[name].inputOutput.split("→")[1].trim()
         : t ? t.workflows : "1 bounded admin/document workflow";
@@ -3750,7 +3860,7 @@
             <tbody>
               ${rows.map(r => `
                 <tr class="border-b border-[var(--card-border)] align-top">
-                  <td class="py-2.5 pr-3 font-semibold text-[var(--foreground)]">${escapeHtml(r.ind.name)}</td>
+                  <td class="py-2.5 pr-3 font-semibold text-[var(--foreground)]"><button type="button" data-inspect="${escapeHtml(r.ind.name)}" title="Open in Inspect" class="text-left font-semibold underline decoration-dotted underline-offset-2">${escapeHtml(r.ind.name)}</button></td>
                   <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">
                     <span class="text-[var(--foreground)] block">${quadLabel(r.ind.quad)}</span>
                     ${r.ind.top13 ? `<span class="text-xs">#${r.ind.top13.rank} · ${escapeHtml(r.ind.top13.read)}</span>` : ""}
@@ -3768,11 +3878,14 @@
         `;
         wrap.querySelectorAll(".unpin-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.pinned = state.pinned.filter(n => n !== btn.dataset.unpin);
-            updateShortlistCount();
-            renderMatrix();
-            renderInspector();
+            unpinNiche(btn.dataset.unpin);
             renderShortlistTab();
+          });
+        });
+        wrap.querySelectorAll("[data-inspect]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            switchTab("matrix");
+            selectIndustryFromChart(btn.dataset.inspect);
           });
         });
       }
@@ -4763,7 +4876,7 @@ Best,
         if (q) {
           const catLbl = (CATEGORIES[ind.cat] && CATEGORIES[ind.cat].label || "").toLowerCase();
           const wf = ind.top13 ? `${ind.top13.workflows} ${ind.top13.buyer}`.toLowerCase() : "";
-          if (!ind.name.toLowerCase().includes(q) && !catLbl.includes(q) && !wf.includes(q)) return false;
+          if (!matchesNicheQuery(ind.name, q) && !catLbl.includes(q) && !wf.includes(q)) return false;
         }
         return true;
       }).sort((a, b) => {
@@ -4831,7 +4944,7 @@ Best,
 
       if (listEl) {
         if (!list.length) {
-          listEl.innerHTML = `<p class="text-[11px] text-[var(--muted-foreground)] p-2">No industries match this filter. Try clearing search or picking All (144).</p>`;
+          listEl.innerHTML = `<p class="text-[11px] text-[var(--muted-foreground)] p-2">No industries match this filter. Try clearing search or picking All (145).</p>`;
         } else {
           listEl.innerHTML = list.map(item => {
             const selected = item.name === state.pitchIndustry;
@@ -5209,6 +5322,7 @@ Best,
         btn.addEventListener("click", () => {
           state.lens = btn.dataset.lens;
           renderMatrix();
+          renderInspector();
         });
       });
       document.querySelectorAll(".zoom-btn").forEach(btn => {
@@ -5225,11 +5339,29 @@ Best,
         btn.addEventListener("click", () => {
           state.cat = btn.dataset.cat;
           renderMatrix();
+          renderInspector();
         });
       });
-      document.getElementById("matrixSearch").addEventListener("input", e => {
+      const matrixSearchEl = document.getElementById("matrixSearch");
+      matrixSearchEl.addEventListener("input", e => {
         state.search = e.target.value;
+        // Inspect follows the search: if the current niche doesn't match, move to the best match.
+        const results = getSearchResults();
+        if (state.search.trim() && !results.some(i => i.name === state.selectedName)) {
+          setInspected(results.length ? results[0].name : null);
+        }
         renderMatrix();
+        renderInspector();
+        renderSearchResults();
+      });
+      matrixSearchEl.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        const top = getSearchResults()[0];
+        if (top) selectIndustryFromChart(top.name);
+      });
+      document.getElementById("matrixSearchResults").addEventListener("click", e => {
+        const btn = e.target.closest("[data-search-result]");
+        if (btn) selectIndustryFromChart(btn.dataset.searchResult);
       });
       const toggleCatBtn = document.getElementById("toggleCatFilters");
       if (toggleCatBtn) {
@@ -5308,11 +5440,20 @@ Best,
         window.addEventListener("resize", () => { if (saved != null) apply(saved, false); else apply(null, false); });
       })();
       document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
-      document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+      // On touch, the tap that opens the sidebar also sends a click that lands on the new backdrop. Ignore that one.
+      document.getElementById("sidebarBackdrop").addEventListener("click", () => {
+        if (performance.now() - sidebarOpenedAt > 400) closeSidebar();
+      });
       document.getElementById("sidebarTabInspectBtn").addEventListener("click", () => { renderInspector(); openSidebar("inspect"); });
       document.getElementById("sidebarTabToolsBtn").addEventListener("click", () => openSidebar("tools"));
       window.addEventListener("keydown", e => {
-        if (e.key === "Escape" && state.sidebarOpen) closeSidebar();
+        if (e.key !== "Escape" || state.activeTab !== "matrix") return;
+        // In the search box, Escape only clears the typed search.
+        if (e.target.id === "matrixSearch" && e.target.value) return;
+        // Blur first so a note being typed in Inspect is saved before the panel empties.
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+        closeSidebar();
+        if (state.selectedName) clearInspect();
       });
 
       document.getElementById("triageBtnCompare").addEventListener("click", () => setTriageView("compare"));
@@ -5466,7 +5607,7 @@ Best,
         saveOverrides();
         rebuildIndustries();
         if (!INDUSTRIES.some(i => i.name === state.selectedName)) {
-          state.selectedName = "Private equity";
+          state.selectedName = null;
         }
         renderMatrix();
         renderInspector();
