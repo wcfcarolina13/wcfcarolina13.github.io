@@ -211,6 +211,10 @@ button,input{font-family:inherit}
 /* Hero */
 .hero{
   padding:56px 0 38px;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:center;
+  column-gap:44px;
 }
 h1{
   margin:0 0 18px;
@@ -247,40 +251,14 @@ h1{
   color:var(--ink-muted);
   max-width:740px;
 }
-.solo-strip{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  padding:14px 18px;
-  border-radius:15px;
-  background-color:var(--surface-1);
-  background-image:var(--sheen);
-  border:1px solid var(--hairline-strong);
-  box-shadow:var(--highlight), var(--shadow-soft);
-  max-width:700px;
-  margin-bottom:26px;
-}
-.solo-strip img{
-  width:80px;
-  height:80px;
-  border-radius:14px;
+.hero-portrait{
+  width:160px;
+  height:160px;
+  border-radius:22px;
   object-fit:cover;
   object-position:center 15%;
-  border:1.5px solid rgba(255,255,255,.22);
-  flex:0 0 auto;
-}
-.solo-strip-text{
-  font-size:17px;
-  font-weight:600;
-  color:var(--cream);
-  line-height:1.4;
-}
-.solo-strip-text span{
-  display:block;
-  margin-top:4px;
-  font-size:15px;
-  font-weight:500;
-  color:var(--ink-subtle);
+  border:1px solid var(--hairline-strong);
+  box-shadow:var(--shadow-soft);
 }
 .hero-actions{
   display:flex;
@@ -675,6 +653,8 @@ input[type="range"]{
 }
 
 @media (max-width: 900px){
+  .hero{column-gap:28px}
+  .hero-portrait{width:128px;height:128px;border-radius:18px}
   .pain-grid, .grid-3, .math-grid{
     grid-template-columns:1fr;
   }
@@ -692,9 +672,8 @@ input[type="range"]{
   .brand-name{line-height:1.1}
   .loc-pill{padding:0;border:none;background:none;font-size:10.5px;line-height:1.1;justify-self:start}
   .hero{padding:36px 0 28px}
-  .solo-strip{padding:12px 14px;gap:12px}
-  .solo-strip img{width:64px;height:64px;border-radius:12px}
-  .solo-strip-text{font-size:15.5px}
+  .hero{grid-template-columns:1fr}
+  .hero-portrait{grid-row:1;width:72px;height:72px;border-radius:16px;margin-bottom:18px}
   .btn-lg{width:100%;min-height:52px;font-size:16.5px}
   .pain-btn{min-height:76px;padding:14px 16px}
   .math-card{padding:18px 16px}
@@ -728,6 +707,7 @@ input[type="range"]{
 <main class="wrap">
   <!-- Hero -->
   <section class="hero">
+    <div class="hero-copy">
     <h1>
       Answer faster. Quote faster.<br>
       Stop losing <span class="trust-accent">time &amp; money</span> to busywork.
@@ -736,18 +716,12 @@ input[type="range"]{
       Simple setups inside your own software so leads hear back right away, quotes go out same-day, and billing mistakes get caught first.
     </p>
 
-    <div class="solo-strip">
-      <img src="./assets/headshot.webp" alt="Bradley Stone" width="80" height="80">
-      <div class="solo-strip-text">
-        You deal with me — one guy, no hand-offs.
-        <span>Fixed price · Your own accounts · Off switch included</span>
-      </div>
-    </div>
-
     <div class="hero-actions">
       <a class="btn btn-primary btn-lg" id="fast-hero-cal" href="https://cal.com/bradley-stone-8zvc5z/30min" target="_blank" rel="noopener">Book a Free 30-Min Call →</a>
       <a class="btn btn-secondary btn-lg" href="#picker">Your cost for doing nothing ↓</a>
     </div>
+    </div>
+    <img class="hero-portrait" src="./assets/headshot.webp" alt="Bradley Stone" width="160" height="160">
   </section>
 
   <!-- 1-Tap Pain Picker + Do Your Own Math -->
