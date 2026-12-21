@@ -2,7 +2,7 @@
 # Deploy this site to the Cloudflare Pages project "stonework-ops".
 #
 #   scripts/deploy-pages.sh --env staging   # preview branch "staging", noindex,nofollow, includes v2-preview.html
-#   scripts/deploy-pages.sh --env prod      # production branch "main", excludes v2-preview.html (serves 404.html)
+#   scripts/deploy-pages.sh --env prod      # production branch "main", indexable index.html, excludes v2-preview.html (serves 404.html)
 #
 # Options: --dry-run  build the bundle and print its file list without uploading
 #          --yes      skip the production confirmation prompt
@@ -63,6 +63,9 @@ for page in dist.rglob('*.html'):
     if env == 'staging':
         html = set_tag(html, r'<meta\s+name="robots"[^>]*>', '<meta name="robots" content="noindex, nofollow">')
     elif page == dist / 'index.html':
+        # The repo copy says noindex so the github.io duplicate stays out of search;
+        # the pages.dev production copy must be indexable.
+        html = re.sub(r'[ \t]*<meta\s+name="robots"[^>]*>\n?', '', html, flags=re.I)
         html = set_tag(html, r'<link\s+rel="canonical"[^>]*>', f'<link rel="canonical" href="{prod_url}">')
     page.write_text(html, encoding='utf-8')
 PY
