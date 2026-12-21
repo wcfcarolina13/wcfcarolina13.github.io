@@ -32,8 +32,12 @@ case "$ENV" in
 esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DIST="$(mktemp -d "${TMPDIR:-/tmp}/stonework-pages-${ENV}.XXXXXX")"
-trap 'rm -rf "$DIST"' EXIT
+# Wrangler runs from its own scratch dir: this repo has no package.json, so run from
+# here it walks up to $HOME, creates ~/.wrangler/ and then loses the saved login.
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/stonework-pages-${ENV}.XXXXXX")"
+DIST="$WORK/site"
+mkdir "$DIST"
+trap 'rm -rf "$WORK"' EXIT
 
 EXCLUDES=(--exclude='.git' --exclude='.git/' --exclude='.DS_Store' --exclude='scripts/'
           --exclude='/m/' --exclude='/archive/' --exclude='/motion-studio/'
@@ -83,6 +87,7 @@ fi
 COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 DIRTY=()
 [[ -n "$(git -C "$ROOT" status --porcelain)" ]] && DIRTY=(--commit-dirty=true)
+cd "$WORK"
 npx -y wrangler@latest pages deploy "$DIST" \
   --project-name "$PROJECT" --branch "$BRANCH" \
   --commit-hash "$COMMIT" --commit-message "$(git -C "$ROOT" log -1 --format=%s)" "${DIRTY[@]+"${DIRTY[@]}"}"
